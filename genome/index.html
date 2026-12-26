@@ -1,0 +1,528 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><title>Язык генома</title><meta name="description" content="Как коротким текстом описать живое существо. Почти на каждом экране есть что нажать."><link rel="canonical" href="https://elqver.github.io/morphogenesis/genome/"><meta property="og:type" content="website"><meta property="og:locale" content="ru_RU"><meta property="og:title" content="Язык генома"><meta property="og:description" content="Как коротким текстом описать живое существо. Почти на каждом экране есть что нажать."><meta property="og:url" content="https://elqver.github.io/morphogenesis/genome/"><meta property="og:image" content="https://elqver.github.io/morphogenesis/previews/genome.jpg"><meta name="twitter:card" content="summary_large_image">
+
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Onest:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1a1233);--pink:light-dark(#ffd3e1,#3d1c47);--vio:light-dark(#35236f,#0f0922);--ink:light-dark(#241650,#f6efff);--dim:light-dark(#5d5185,#bdb0dc);--box:light-dark(#fff,#291d4b);--line:light-dark(#35236f33,#ffffff2e);--hot:light-dark(#d01f63,#ff7fae);--mint:#1fc7a6;
+--ban:light-dark(#00796a,#4fe0c4);--thicken:light-dark(#a84800,#ffa857);--tip:light-dark(#cf1b62,#ff86b2);--stem:light-dark(#5b35c9,#b7a0ff);--age:light-dark(#4c5a70,#b9c6da);--stop:light-dark(#a3271f,#ff9d8f);--rest:light-dark(#2563a8,#8fc2ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 Onest,system-ui,sans-serif}
+section{padding:clamp(24px,4vh,56px) var(--px);display:grid;align-content:safe center;gap:clamp(18px,3vw,40px)}section:not(.pink,.vio){--box:light-dark(#ffeaf1,#291d4b)}
+section>*{width:100%;max-width:1160px;margin-inline:auto}.pink{background:var(--pink)}.vio{background:var(--vio);color:#f6efff;--ink:#f6efff;--dim:#cbbdf0;--box:#ffffff17;--line:#ffffff33;--hot:#ff8db8;--ban:#4fe0c4;--thicken:#ffa857;--tip:#ff8db8;--stem:#bda8ff;--age:#c3cee0;--stop:#ff9d8f;--rest:#8fc2ff}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(18px,4vw,56px);align-items:center}
+h1,h2{font-weight:800;line-height:1.08;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance}h1{font-size:clamp(36px,6vw,64px)}h2{font-size:clamp(30px,4.4vw,46px)}
+p{margin:0 0 12px;max-width:34em}.dim,small{color:var(--dim);font-size:15px}b{font-weight:600}
+.tag{display:inline-block;font-size:14px;font-weight:600;border-radius:99px;padding:3px 12px;margin-bottom:14px;border:1.5px solid currentColor}.yes{background:var(--mint);color:#062a24;border-color:var(--mint)}
+canvas{display:block;width:100%;aspect-ratio:1.25;touch-action:manipulation}code,.code,.gene{font-family:"JetBrains Mono",ui-monospace,monospace;font-weight:500}
+.gene{line-height:1.55;font-size:16px}.gene i{font-style:normal}.gene .k{color:var(--dim)}.gene .n{font-weight:700}.gene .p{font-weight:700}.big{font-size:clamp(20px,2.7vw,32px);font-weight:700}
+.box{background:var(--box);border-radius:18px;padding:clamp(14px,2vw,24px)}
+button{font:inherit;font-weight:600;font-size:16px;min-height:44px;border:0;border-radius:99px;padding:0 20px;background:var(--ink);color:var(--bg);cursor:pointer}.vio button{color:#2b1d5c}button.alt{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}button:disabled{opacity:.5}
+:is(button,input,a,canvas):focus-visible{outline:3px solid var(--hot);outline-offset:2px}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+input[type=range]{touch-action:pan-y;width:100%;height:44px;accent-color:var(--hot);margin:0}.sl{display:grid;grid-template-columns:84px minmax(0,1fr) 56px;gap:12px;align-items:center;font-size:16px}.sl output{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.bar{height:14px;border-radius:9px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;border-radius:9px;background:var(--c,var(--hot))}
+.f{display:flex;flex-wrap:wrap;gap:8px;font-weight:600}.f span{background:var(--box);border-radius:12px;padding:8px 14px}
+.lines{display:grid;gap:2px}.lines label{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;align-items:center;min-height:44px;cursor:pointer;border-radius:10px}.lines input,.sw input{appearance:none;width:40px;height:24px;border-radius:20px;background:var(--line);margin:0;position:relative;cursor:pointer;flex:none}.lines input::after,.sw input::after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff}:is(.lines,.sw) input:checked{background:var(--mint)}:is(.lines,.sw) input:checked::after{left:19px}.lines .no{opacity:.45;text-decoration:line-through}.sw{display:inline-flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}
+#bytes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) ;gap:6px}#bytes button{border-radius:10px;padding:0;background:var(--box);color:var(--ink);font-family:"JetBrains Mono",monospace;font-size:19px;min-height:50px}#bytes .z{opacity:.5}#bytes [aria-pressed=true]{background:var(--hot);color:light-dark(#fff,#2b0a1a);opacity:1}.grp{display:grid;grid-template-columns:116px minmax(0,1fr);gap:6px 12px;align-items:center;font-size:15px;color:var(--dim)}.grp>div{display:grid;gap:6px;grid-template-columns:repeat(4,minmax(0,1fr))}
+.strip{display:flex;gap:4px}.strip i{flex:1;height:44px;border-radius:7px;background:var(--stem)}.strip i.hit{background:var(--hot)}.strip i.dead{background:var(--line)}
+.ticks{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:4px;align-items:end;height:130px}.ticks i{display:block;border-radius:5px 5px 0 0;background:var(--ban);min-height:3px}.ticks i.go{background:var(--hot)}
+.ways{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;text-align:center;font-size:15px}.ways svg{width:100%;max-width:120px}
+.mut{display:grid;gap:0}.mut>div{display:grid;grid-template-columns:190px minmax(0,1fr);gap:4px 20px;padding:12px 0;border-top:1.5px solid var(--line)}.mut .gene{font-size:15px}
+.kids{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.kids button{background:var(--box);border-radius:14px;padding:4px;min-height:0;color:var(--ink);font-size:14px;box-shadow:none}.kids canvas{aspect-ratio:2.5}.kids .best{box-shadow:0 0 0 3px var(--mint)}
+.words{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 40px}.words div{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px;padding:8px 0;border-top:1.5px solid var(--line);font-size:16px}.words code{font-weight:700;overflow-wrap:break-word}
+.asks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.asks h3{margin:0 0 8px;font-size:21px;line-height:1.2}.asks p{font-size:16px;margin:0}.asks p+p{margin-top:8px}.ask{background:var(--pink)}.asks .gene{min-height:6.4em}
+pre{margin:0;overflow-x:auto;font:500 15px/1.6 "JetBrains Mono",monospace}#life{width:100%;aspect-ratio:auto;height:150px}
+.syn u{text-decoration:none;color:var(--hot);font-style:normal}.syn s{text-decoration:none;color:var(--dim);font-weight:400}#syn{display:grid}#syn>div{display:grid;grid-template-columns:130px minmax(0,1fr);gap:4px 20px;padding:11px 0;border-top:1.5px solid var(--line)}#syn code{font-weight:700;font-size:16px;line-height:1.6}#syn small{display:block}#i19{width:100%;min-height:50px;border:1.5px solid var(--line);border-radius:12px;background:var(--box);color:var(--ink);padding:0 14px;font-size:17px;margin-top:6px}
+/* каркас: рельс идей слева, экран, полоска экранов снизу */
+:root{--px:clamp(36px,5vw,72px);--peek:44px;--rail:212px;--night:#241650}
+.vio .dim{color:var(--dim)}.how{display:flex;flex-wrap:wrap;gap:8px 22px;font-weight:600;margin-top:18px}.how b{color:var(--hot);font-size:22px;margin-right:4px}
+body{display:grid;grid-template:"rail deck" minmax(0,1fr) "rail bar" auto/var(--rail) minmax(0,1fr);height:100vh;height:100dvh;overflow:hidden}
+#deck{grid-area:deck;overflow:hidden auto;scroll-snap-type:y mandatory;scrollbar-width:none;overscroll-behavior:none}
+.idea{height:100%;display:flex;overflow:auto hidden;scroll-snap-type:x mandatory;scroll-snap-align:start;scroll-snap-stop:always;scrollbar-width:none;overscroll-behavior-x:contain}
+#deck::-webkit-scrollbar,.idea::-webkit-scrollbar{display:none}
+.idea>section{flex:0 0 calc(100% - var(--peek));height:100%;overflow:hidden auto;scroll-snap-align:start;scroll-snap-stop:always;scrollbar-width:thin}.idea>section:last-of-type{flex-basis:100%}.idea>section+section{box-shadow:inset 1.5px 0 0 var(--line)}
+#rail,#bar{background:var(--night);color:#fff}#rail{grid-area:rail;display:flex;flex-direction:column;justify-content:safe center;gap:4px;padding:12px 10px;overflow-y:auto;scrollbar-width:none;border-right:1px solid #ffffff24}
+#rail button{display:grid;grid-template-columns:22px minmax(0,1fr);align-items:center;gap:0 8px;text-align:left;width:100%;min-height:54px;padding:6px 10px;border-radius:14px;background:none;color:#d9cdf7;font-size:16px;line-height:1.2;flex:none}
+#rail b{font-variant-numeric:tabular-nums}#rail i{grid-column:2;display:flex;gap:4px;margin-top:5px}#rail i u{width:14px;height:4px;border-radius:4px;background:currentColor;opacity:.35}#rail i u.on{opacity:1}
+#rail button:hover{background:#ffffff14}#rail [aria-current]{background:#ffd3e1!important;color:#241650}
+#bar{grid-area:bar;position:relative;display:flex;align-items:center;gap:10px;padding:8px 14px;border-top:1px solid #ffffff24}
+#bar>button{background:#ffffff1f;color:#fff;min-height:48px;flex:none}#bar #next{background:#ffd3e1;color:#241650;min-width:136px}#prev{width:48px;padding:0}#mapb{display:flex;gap:10px;align-items:center}#pos{font-size:20px;font-variant-numeric:tabular-nums}
+#strip{flex:1}#iname{display:none}#segs{display:flex;gap:8px}#segs button{flex:1 1 0;max-width:340px;min-height:48px;padding:0 2px;background:none;color:#d9cdf7;border-radius:6px;font-size:14px;line-height:1.2;text-align:left;display:grid;align-content:center;gap:6px}
+#segs button::before{content:"";height:6px;border-radius:6px;background:#ffffff3d}#segs .was::before{background:#ff7fae80}#segs [aria-current]{color:#fff}#segs [aria-current]::before{background:#ff7fae}#segs span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.edge{position:fixed;z-index:3;right:8px;bottom:calc(50dvh + 10px);width:44px;padding:0;background:var(--night);color:#fff;box-shadow:0 0 0 1px #ffffff40}#eb{right:auto;left:calc(var(--rail) + 8px)}.edge[hidden]{display:none}#bar::before{content:"";position:absolute;inset:-34px 0 100%;background:linear-gradient(#24165000,#24165059);opacity:0;transition:opacity .2s;pointer-events:none}#bar.low::before{opacity:1}
+#rail :focus-visible,#bar :focus-visible{outline-color:#fff;outline-offset:-3px}#bar #next:focus-visible{outline-color:#241650}
+/* карта: ствол из идей вниз, ветки из экранов вправо, столбцы ровные */
+#map{width:100vw;max-width:none;height:100dvh;max-height:none;border:0;margin:0;padding:0;background:var(--night);color:#fff;overflow:hidden}#map[open]{display:flex;flex-direction:column}#map::backdrop{background:var(--night)}
+.mh{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:12px 20px}.mh h2{margin:0;font-size:28px}.mh p{margin:0;flex:1;max-width:none;color:#d9cdf7;font-size:15px}.mh button{background:#ffffff1f;color:#fff}.mh kbd,#mapb kbd{font:700 14px "JetBrains Mono",monospace;border:1.5px solid currentColor;border-radius:6px;padding:0 6px;opacity:.8}
+#maprows{--n:190px;--g:18px;flex:1;min-height:0;overflow:auto;padding:4px 20px 20px;display:grid;grid-auto-rows:minmax(66px,1fr);overscroll-behavior:contain}
+.mr{display:grid;grid-template-columns:var(--n) repeat(var(--cols),minmax(132px,1fr));gap:0 var(--g);position:relative;min-width:calc(var(--n) + var(--cols)*(132px + var(--g)))}
+.mr>*{align-self:center;position:relative}.mr>b{position:sticky;left:-20px;z-index:2;align-self:stretch;margin-left:-20px;padding-left:20px;background:var(--night);display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px;align-items:center;font-size:17px;line-height:1.2;font-weight:600}
+.mr>b::before{content:"";position:absolute;left:37px;top:0;bottom:0;width:2px;background:#ffffff4d}.mr:first-child>b::before{top:50%}.mr:last-child>b::before{bottom:50%}
+.mr>b u{position:relative;text-decoration:none;width:36px;height:36px;border-radius:50%;background:#4a3590;display:grid;place-items:center}.mr.on>b u{background:#ff7fae;color:#241650}
+.mr button{height:calc(100% - 12px);min-height:54px;border-radius:12px;padding:6px 12px;font-size:15px;line-height:1.2;text-align:left;background:light-dark(#fff,#4a3590);color:light-dark(#241650,#fff);display:flex;flex-direction:column;justify-content:center;gap:2px}
+.mr button.pink{background:light-dark(#ffd3e1,#6b2f63)}.mr button.vio{background:#5b3fb0;color:#fff}.mr button small{font-size:13px;color:inherit;opacity:.8;font-variant-numeric:tabular-nums}
+.mr button::before{content:"";position:absolute;right:100%;top:50%;width:var(--g);height:2px;background:#ffffff4d}.mr button:hover{box-shadow:0 0 0 2px #ffffff80}.mr [aria-current]{box-shadow:0 0 0 4px #ff7fae!important}#map :focus-visible{outline:3px solid #fff;outline-offset:4px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:760px){#rule{order:-1}body{font-size:17px}.two{grid-template-columns:minmax(0,1fr)}.words,.asks{grid-template-columns:minmax(0,1fr)}.mut>div,#syn>div{grid-template-columns:minmax(0,1fr)}.words div{grid-template-columns:118px minmax(0,1fr)}.grp{grid-template-columns:minmax(0,1fr)}canvas{aspect-ratio:1.4}}
+@media(max-width:1100px){:root{--rail:56px;--peek:26px}#eb{display:none}#rail{padding:8px 6px}#rail button{display:flex;flex-direction:column;justify-content:center;gap:5px;padding:4px 0;min-height:50px}#rail span{display:none}#rail i{margin:0;gap:2px}#rail i u{width:6px}}
+@media(max-width:760px){:root{--px:36px}}
+@media(max-width:600px){:root{--rail:32px;--peek:12px;--px:14px}body{grid-template-areas:"rail deck" "bar bar"}
+#rail{padding:6px 2px;gap:2px;overflow:visible;z-index:2}#rail button{position:relative;min-height:44px;flex:0 1 54px;border-radius:9px;font-size:15px}#rail button::after{content:"";position:absolute;inset:0 -14px 0 -2px}#rail i u{width:4px}
+#bar{padding:6px 8px;gap:8px}#mapb{padding:0 12px}#mapb span,#segs span{display:none}#iname{display:block;font-size:14px;line-height:1.2;font-weight:600;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#segs{gap:5px}#segs button{min-height:30px;position:relative}#segs button::after{content:"";position:absolute;inset:-14px 0 0}#bar #next{min-width:52px;padding:0}#next span{display:none}
+.edge{width:20px;min-height:44px;right:0;border-radius:10px 0 0 10px;font-size:14px;pointer-events:none}.sl{grid-template-columns:76px minmax(0,1fr) 64px;gap:10px}
+#maprows{--n:104px;--g:12px;padding-inline:12px}.mr>b{left:-12px;margin-left:-12px;padding-left:12px;grid-template-columns:26px minmax(0,1fr);gap:6px;font-size:14px}.mr>b u{width:26px;height:26px}.mr>b::before{left:24px}.mr button{padding:6px 10px;font-size:14px}.mh{padding:8px 12px}.mh h2{font-size:24px;flex:1}.mh p,.mh kbd{display:none}}
+@media(max-height:520px){#rail{justify-content:start;overflow:hidden auto}#rail button{min-height:44px;flex:none}}
+@media(max-width:1100px){#maprows{overflow:hidden auto}.mr{min-width:0;grid-template-columns:var(--n);grid-auto-flow:column;grid-auto-columns:132px;justify-content:start;overflow:auto hidden;scrollbar-width:none;overscroll-behavior-x:contain}.mr>b{left:0;margin-left:0;padding-left:0}.mr>b::before{left:17px}}
+@media(max-width:600px){.mr>b::before{left:12px}}
+@media(max-height:860px),(max-width:1100px){.mr button{display:block;font-size:14px;line-height:1.15;padding:4px 10px}.mr button small{margin-right:6px}}
+.cell{align-items:start}.cell .plot{aspect-ratio:auto;height:210px}.cell .loop{aspect-ratio:1}.cell .note{min-height:3em;margin:0 0 6px}.cell .pick{margin-bottom:14px}.cell .lines label{min-height:36px}
+.cell .under{display:grid;grid-template-columns:minmax(0,1fr) 132px;gap:16px;margin-top:12px;align-items:start}.cell .under .dim{margin:8px 0 10px}
+.cell :is(.pick,.drop) button{padding:0 16px}.cell .pick [aria-pressed=false],.cell .drop button{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}.cell .drop button{min-width:48px}.cell .drop b{font-family:"JetBrains Mono",monospace;font-weight:700}
+@media(max-width:760px){.cell .right{order:-1}}
+
+</style></head><body>
+<!-- Одна идея это один div.idea, её экраны идут вправо. Новый экран: добавь <section> внутрь нужной идеи.
+     Номера, рельс, полоска и карта строятся сами. data-short у section это короткое имя для полоски. Справка всегда последняя. -->
+<main id="deck">
+<div class="idea" data-name="Начало">
+<section class="pink"><div class="two"><div><h1>Геном, который можно мутировать</h1><p>Тринадцать коротких предложений. Из них и одной клетки вырастает этот червь.</p><p class="dim">Он растёт прямо сейчас, в упрощённой плоской модели. Настоящий движок объёмный, и язык в нём пока старый.</p><p class="dim">Метка <b>Решено</b> значит, что это уже выбрано. <b>Предлагаю</b> значит, что решать тебе.</p><p class="how"><span><b>↓</b> новая идея</span><span><b>→</b> та же идея подробнее</span></p></div><canvas id="c1" role="img" aria-label="Червь растёт из одной клетки"></canvas></div></section>
+</div>
+<div class="idea" data-name="Клетка и белки">
+<section data-short="Мешок с белками"><div class="two"><canvas id="c2" tabindex="0" role="img" aria-label="Червь, клетки можно выбирать"></canvas><div><h2>Клетка это мешок с белками</h2><p>Нажми на любую клетку. У неё нет имени и роли, только количества от 0 до 1.</p><div class="box" id="bag"></div><p style="margin-top:14px">Кончик червя это просто клетка, где много <b style="color:var(--tip)">tip</b>.</p></div></div></section>
+<section data-short="Одно правило" class="pink"><div class="two"><div><span class="tag yes">Решено</span><h2>Белок один, правило одно</h2><div class="f"><span>было</span><span style="color:var(--ban)">+ притекло</span><span style="color:var(--stem)">− распалось</span><span style="color:var(--tip)">+ сделал ген</span></div><div style="margin:12px 0 4px"><label class="sl">spread<input type="range" id="sp" min="0" max="100" value="60"><output></output></label><label class="sl">decay<input type="range" id="dc" min="0" max="100" value="17"><output></output></label><label class="sl">make<input type="range" id="mk" min="0" max="100" value="50"><output></output></label></div><div class="row"><label class="sw"><input type="checkbox" id="on3" checked>ген включён</label><button id="p3">Пауза</button><button class="alt" id="z3">Сначала</button></div><p style="margin-top:14px">В центре клетка с работающим геном. Выключи его, и пятно растает само. Нажми на поле, чтобы капнуть белка.</p><p class="dim">При spread 0 белок остаётся в своей клетке. Правило то же, но движку не нужно смотреть на соседей.</p></div><div id="rule"><canvas id="c3" role="img" aria-label="Белок растекается от клетки в центре" style="cursor:pointer"></canvas><canvas id="h3" role="img" aria-label="Сколько всего белка, по времени" style="aspect-ratio:auto;height:56px;margin-top:10px"></canvas><p class="dim" id="n3" style="margin:4px 0 0"></p></div></div></section>
+<section class="vio" data-cell="0" data-short="Одна волна"><div><h2>Одна клетка, одна волна</h2><p>Деление и смерть выключены. Клетка одна, и внутри неё белки передают друг другу эстафету.</p></div><div class="two cell"></div></section>
+<section class="vio" data-cell="2,1" data-short="Клетка тикает"><div><h2>Одна клетка уже умеет тикать</h2><p>Если белки ещё и гасят друг друга, получаются часы. Выключи любой ген и посмотри, остановятся ли они.</p></div><div class="two cell"></div></section>
+<section class="vio" data-cell="3" data-short="Часы в часах"><div><h2>Часы внутри часов</h2><p>Из простых колебаний собираются сложные. Правило всё то же, только генов семь.</p></div><div class="two cell"></div></section>
+<section class="vio" data-cell="4" data-short="Случайные гены"><div><h2>Случайные гены тоже тикают</h2><p>Я собрал 1600 случайных клеток по пять белков и девять генов. Примерно каждая восьмая колебалась сама и не затухала.</p></div><div class="two cell"></div></section>
+
+</div>
+<div class="idea" data-name="Ген">
+<section><div><span class="tag">Предлагаю</span><h2>Ген это одно предложение</h2><div class="gene big" id="g4"></div></div><div class="two"><div><p><b>make</b>: какой белок делать.<br><b>when</b>: пока выполнено условие. Нет условия, ген работает всегда.</p><label class="sl"><b style="color:var(--tip)">tip</b><input type="range" id="t4" min="0" max="100" value="30"><output></output></label></div><div class="box"><p><b id="s4"></b></p><div class="bar" style="height:44px;border-radius:14px"><i id="o4" style="border-radius:14px;--c:var(--stem)"></i></div><p class="dim" style="margin:12px 0 0">Переведи tip через 0,5. Ген щёлкает: либо работает, либо нет.</p></div></div></section>
+<section class="pink"><div class="two"><div><span class="tag yes">Решено</span><h2>Одно условие на ген</h2><p>Нужно два условия? Заводим промежуточный белок. Он работает как сирена: его включает любой, кто против, а слушает один ген.</p><p>Задача: пусть делится только <b style="color:var(--tip)">кончик</b>, и только пока он <b style="color:var(--age)">молодой</b>.</p><label class="sl"><b style="color:var(--tip)">tip</b><input type="range" id="t5a" min="0" max="100" value="90"><output></output></label><label class="sl"><b style="color:var(--age)">age</b><input type="range" id="a5a" min="0" max="100" value="30"><output></output></label></div><div class="box" id="g5a"></div></div></section>
+<section><div class="two"><div><span class="tag yes">Решено</span><h2>«Или» это просто второй ген</h2><p>Отдельного слова нет. Два гена делают один белок, и побеждает самый сильный.</p><div class="row"><label class="sw"><input type="checkbox" id="t5" checked>много tip</label><label class="sw"><input type="checkbox" id="m5">много stem</label></div></div><div class="box" id="g5"></div></div></section>
+</div>
+<div class="idea" data-name="Червь">
+<section><div class="two"><div><span class="tag">Предлагаю</span><h2>Деление тоже делает ген</h2><div class="gene big" id="g6"></div><p style="margin-top:12px">Каждый шаг ген доливает в клетку «готовность». Набралась единица, клетка делится.</p><label class="sl">сила<input type="range" id="d6" min="5" max="100" value="25"><output></output></label><p class="dim">Гибель устроена так же: <code>make die</code>.</p></div><div><div class="ticks" id="k6" role="img" aria-label="Готовность к делению по шагам"></div><p class="dim" id="n6" style="margin-top:8px"></p><div class="ways" id="w6"></div></div></div></section>
+<section class="pink"><div class="two"><div><h2>Весь червь целиком</h2><p>Выключи любой ген и посмотри, что сломается.</p><div class="lines gene" id="l7"></div></div><div><canvas id="c7" role="img" aria-label="Червь с выбранными генами"></canvas><p class="dim" id="n7"></p></div></div></section>
+<section><div class="two"><div><h2>Мьютекс из белков</h2><p>Кончик разливает по телу <b style="color:var(--ban)">ban</b>, запрет. Где запрета почти нет, клетка сама становится кончиком.</p><div class="box gene" id="g6a"></div><label class="sl" style="grid-template-columns:150px minmax(0,1fr) 84px;margin-top:10px">запрет достаёт<input type="range" id="r6" min="0" max="5" value="5"><output></output></label><div class="row"><button id="x6">Срезать кончик</button><button class="alt" id="z6">Сначала</button></div><p id="n6a" role="status" style="font-weight:600;margin:14px 0 0;min-height:3em"></p></div><canvas id="c6" role="img" aria-label="Червь, окрашенный по количеству запрета"></canvas></div><p class="dim">Нетронутый червь держит ровно один кончик. После среза у молодого червя новый вырастает через 7–14 шагов, у взрослого больше чем через сотню. Но чаще их сразу несколько: соседи просыпаются одновременно. Это пока не вылечено. Отбор сам такой запрет не придумал, хотя я дал ему 24 запуска по 60 поколений.</p></section>
+</div>
+<div class="idea" data-name="Байты и мутации">
+<section class="vio"><div class="two"><div><span class="tag">Предлагаю</span><h2>Тот же ген в байтах</h2><div class="gene" id="g8" style="min-height:3.2em"></div><div id="b8" style="display:grid;gap:8px;margin:14px 0"></div><p id="w8" style="min-height:3em;margin:0"></p><input type="range" id="v8" min="0" max="255" aria-label="Значение байта"></div><div><canvas id="c8" role="img" aria-label="Что вырастет из изменённого гена"></canvas><div class="row"><button id="r8">Случайная мутация</button><button class="alt" id="u8">Вернуть</button><button class="alt" id="x8">Другой ген</button></div></div></div><p class="dim">Ген всегда занимает 6 байт. Текст и байты это два вида одной записи, их можно переводить туда и обратно. Имена белков лежат рядом в словарике, для расчёта они не нужны.</p></section>
+<section><div><span class="tag">Предлагаю</span><h2>Почему не сплошная лента битов</h2><p>Каждый кирпич это ген. Мутация попадает в случайное место.</p></div><div class="two"><div><p><b>Лента.</b> Потерялся один бит, всё дальше сдвинулось.</p><div class="strip" id="a9"></div></div><div><p><b>Записи по 6 байт.</b> Меняется один ген, остальные целы.</p><div class="strip" id="b9"></div></div></div><div class="row"><button id="r9">Ударить мутацией</button><span class="dim" id="n9" role="status"></span></div><p>Эволюции нужны маленькие шаги. Если почти каждая мутация ломает всё, выбирать не из чего.</p></section>
+<section class="pink"><div><span class="tag">Предлагаю</span><h2>Какие бывают мутации</h2></div><div class="mut" id="m10"></div><p>Удвоение самое ценное. Копия сначала ничего не меняет, потому что она не сильнее оригинала. Зато дальше она может меняться свободно, а старый ген продолжает работать.</p></section>
+</div>
+<div class="idea" data-name="Когда ген молчит">
+<section><div><h2>Ген может молчать по двум причинам</h2></div><div class="two"><div class="box" style="background:var(--pink)"><p><b>Он выключен</b></p><div class="gene" id="g11"></div><p class="dim" style="margin:12px 0 0">Слово <code>off</code> это один бит. Ген хранится и мутирует, но не работает. Другая мутация может его вернуть.</p></div><div class="box" style="background:var(--pink)"><p><b>Он ждёт сигнала</b></p><div id="q11"></div><label class="sw"><input type="checkbox" id="s11">дать белок leg</label><p class="dim" style="margin:6px 0 0">Один главный белок включает целую программу. У мухи похожий ген запускает постройку глаза.</p></div></div></section>
+<section class="vio"><div class="two"><div><h2>Стадии получаются сами</h2><p>Особой команды нет. Белок-часы <b style="color:var(--age)">age</b> растёт, и по нему включаются разные гены.</p><p id="n12" style="font-weight:600;min-height:3em"></p><input type="range" id="t12" min="0" max="140" value="0" aria-label="Шаг роста"><button id="p12">Прожить жизнь</button></div><canvas id="c12" style="aspect-ratio:1.8" role="img" aria-label="Организм на выбранной стадии"></canvas></div><canvas id="life" role="img" aria-label="Какие гены работают на каждом шаге"></canvas></section>
+</div>
+<div class="idea" data-name="Эволюция">
+<section class="pink"><div class="two"><div><h2>Эволюция в миниатюре</h2><p>Самый большой это родитель, остальные восемь это его дети с мутациями. Нажми на ребёнка, и он станет родителем.</p><div class="row"><button id="e13">30 поколений к кругу</button><button class="alt" id="z13">Сначала</button></div><p id="n13" role="status" style="margin-top:12px;font-weight:600;min-height:3em;margin-bottom:0"></p><canvas id="c13" role="img" aria-label="Родитель" style="aspect-ratio:1.9"></canvas></div><div class="kids" id="k13"></div></div><p class="dim">Процент показывает, насколько форма совпала с кругом. Плавная оценка важна: по ответу «похоже или нет» отбор не понял бы, куда идти. В объёме я бы тоже начал с шара и чаши, а не с уха.</p></section>
+</div>
+<div class="idea" data-name="Что решить">
+<section class="pink"><div><span class="tag">Предлагаю</span><h2>Мир отдельно, организм отдельно</h2><p>Правила мира не мутируют. Один мир подходит разным геномам.</p></div><div class="two" style="align-items:start"><div class="box"><p><b>Мир</b></p><pre>substeps 8
+grid 128
+ticks 300</pre></div><div class="box"><p><b>Организм</b></p><pre>protein tip  split daughter  egg 1
+make tip     when tip > 0.5</pre></div></div></section>
+<section class="vio"><div><h2>Что осталось решить</h2><p>Главное уже выбрано: один белок, одно условие, ген либо работает, либо нет.</p></div><div class="asks"><div class="box"><h3>Одно число, один байт?</h3><p>Я за. Каждый шаг меняет число на 4,4 %, у нуля шаги мельче.</p><p class="dim">Раковина различает 0,0134 и 0,014. Это ровно один шаг, то есть впритык.</p></div><div class="box"><h3>50 белков хватит?</h3><p>Думаю, да. Раковине нужно около 26: 14 своих и 12 промежуточных.</p><p class="dim">Это подсчёт по её правилам, сама раковина на новом языке ещё не выращена.</p></div><div class="box"><h3>Сколько генов разрешить?</h3><p>Предлагаю до 128. Раковине нужно около 57, раньше было 13.</p><p class="dim">Потолок нужен из-за удвоений: без него геном растёт бесконечно.</p></div></div><div><p><b>Что выяснилось, пока я собирал эту модель</b></p><p>Вместе с белком нужно передавать и его выработку. Иначе мать отдаст роль кончика и тут же сделает её снова.</p><p>Гены должны сработать раньше первого распада. Иначе белок из яйца исчезнет, и рост не начнётся.</p><p class="dim">Когда решим: перевожу язык и движок, заново подстраиваю формы, сверяю быстрый расчёт с полным. Память при 50 белках выйдет около 370 байт на клетку, это расчёт на бумаге.</p></div></section>
+</div>
+<div class="idea" data-name="Справка">
+<section><div><span class="tag">Предлагаю</span><h2>Все слова языка</h2></div><div class="words" id="w14"></div></section>
+<section class="pink"><div><span class="tag">Предлагаю</span><h2>Весь синтаксис</h2><p class="f syn" style="font-size:15px"><span><code><u>&lt;имя&gt;</u></code> подставь своё</span><span><code><s>[</s> <s>]</s></code> можно пропустить</span><span><code><s>{</s> a <s>|</s> b <s>}</s></code> выбери одно</span></p></div><div class="syn" id="syn"></div><div><label class="dim" for="i19">Напиши строку и проверь</label><input id="i19" class="code" autocomplete="off" autocapitalize="off" spellcheck="false" value="make divide 0.34 toward ban when stop &lt; 0.5"><p id="o19" role="status" style="margin:10px 0 0;font-weight:600;min-height:3em;max-width:none"></p></div><p class="dim">Все числа от 0 до 1 и округляются до ближайшего из 256 значений. Белков до 50. Одна строка это один белок или один ген, после <code>#</code> идёт комментарий.</p></section>
+</div>
+</main>
+<nav id="rail" aria-label="Идеи"></nav>
+<div id="bar" role="group" aria-label="Экраны этой идеи"><button id="mapb" aria-haspopup="dialog"><b id="pos"></b><span>Карта <kbd>M</kbd></span></button><div id="strip"><p id="iname"></p><div id="segs"></div></div><button id="prev" aria-label="Назад"></button><button id="next"></button></div>
+<button class="edge" id="eb" aria-label="Предыдущий экран идеи" tabindex="-1">←</button><button class="edge" id="en" aria-label="Идея продолжается вправо" tabindex="-1">→</button>
+<dialog id="map" aria-labelledby="mapt"><div class="mh"><h2 id="mapt">Карта</h2><p>Вниз идут идеи, вправо их продолжение. Стрелки ходят по карте, Enter открывает экран.</p><button id="mapx">Закрыть <kbd>M</kbd></button></div><div id="maprows"></div></dialog>
+<p id="live" role="status" class="vh"></p>
+<script>
+// Язык генома из этого документа. Геном: 50 строк белков по 4 байта и гены по 6 байт: включён, что делать, сила, сторона, на что смотреть со знаком, порог.
+const NP = 50, FREE = 50, NOISE = 51, DIVIDE = 50, DIE = 51;
+const SPLIT = ['half', 'copy', 'mother', 'daughter'], WAY = ['', 'toward', 'away', 'across'];
+// байт -> доля: 0 это ноль, дальше каждый шаг больше прошлого на 4,4 %, 255 это единица
+const lv = b => b ? 2 ** ((b - 255) / 16) : 0;
+const enc = x => x <= 0 ? 0 : Math.max(1, Math.min(255, Math.round(255 + 16 * Math.log2(x))));
+const num = x => x >= .995 ? '1' : String(+x.toPrecision(2));
+const hex = b => b.toString(16).toUpperCase().padStart(2, '0');
+
+function parse(src) {
+  const names = [], P = new Uint8Array(NP * 4), genes = [];
+  for (let i = 0; i < NP; i++) P[i * 4 + 1] = 255;
+  const id = n => { const i = names.indexOf(n); if (i < 0) throw Error('нет белка ' + n); return i; };
+  for (const raw of src.split('\n')) {
+    const w = raw.split('#')[0].trim().split(/\s+/); if (!w[0]) continue;
+    if (w[0] === 'protein') {
+      const i = names.push(w[1]) - 1;
+      for (let k = 2; k < w.length; k += 2) { const j = ['spread', 'decay', 'split', 'egg'].indexOf(w[k]); P[i * 4 + j] = j === 2 ? SPLIT.indexOf(w[k + 1]) : enc(+w[k + 1]); }
+    } else {
+      const g = new Uint8Array(6); let k = 0; g[0] = 1; if (w[k] === 'off') { g[0] = 0; k++; }
+      k++; g[1] = w[k] === 'divide' ? DIVIDE : w[k] === 'die' ? DIE : id(w[k]); k++;
+      g[2] = 255; if (w[k] && !isNaN(w[k])) g[2] = enc(+w[k++]);
+      if (WAY.indexOf(w[k]) > 0) { g[3] = WAY.indexOf(w[k]) << 6 | id(w[k + 1]); k += 2; }
+      if (w[k] === 'when') { g[4] = (w[k + 2] === '>' ? 1 : 2) << 6 | (w[k + 1] === 'free' ? FREE : w[k + 1] === 'noise' ? NOISE : id(w[k + 1])); g[5] = enc(+w[k + 3]); k += 4; }
+      if (w[k]) throw Error('у гена одно условие: ' + raw);
+      genes.push(g);
+    }
+  }
+  return { names, P, genes };
+}
+const pname = (G, i) => G.names[i] ?? 'p' + i;
+// условие одно: байт 4 хранит знак (старшие биты) и белок, байт 5 хранит порог
+const cond = g => { const op = g[4] >> 6; return op === 1 || op === 2 ? { i: g[4] & 63, op, b: g[5] } : null; };
+const iname = (G, i) => i < NP ? pname(G, i) : i === FREE ? 'free' : i === NOISE ? 'noise' : 'nothing';
+const product = g => g[1] & 63;
+// Ген словами: куски [текст, номер байта]
+function words(G, g) {
+  const o = [], p = product(g), t = (s, b, k) => o.push([s, b, k]);
+  if (!(g[0] & 1)) t('off', 0, 'k');
+  t('make', 0, 'k'); t(p === DIVIDE ? 'divide' : p === DIE ? 'die' : p < NP ? pname(G, p) : 'nothing', 1, p >= NP ? 'a' : 'p');
+  if (g[2] < 255) t(num(lv(g[2])), 2, 'n');
+  if (p === DIVIDE && g[3] >> 6) { t(WAY[g[3] >> 6], 3, 'k'); t(iname(G, g[3] & 63), 3, 'p'); }
+  const c = cond(g); if (c) { t('when', 4, 'k'); t(iname(G, c.i), 4, 'p'); t(c.op === 1 ? '>' : '<', 4, 'k'); t(num(lv(c.b)), 5, 'n'); }
+  return o;
+}
+const text = (G, g) => words(G, g).map(x => x[0]).join(' ');
+const copy = G => ({ names: G.names, P: G.P.slice(), genes: G.genes.map(g => g.slice()) });
+
+// Плоская упрощённая модель роста: шестиугольная решётка, 4 подшага, дробные числа.
+const N = 81, DX = [1, 0, -1, -1, 0, 1], DY = [0, 1, 1, 0, -1, -1], CAP = 900;
+const UX = [1, .5, -.5, -1, -.5, .5], UY = [0, .866, .866, 0, -.866, -.866];
+const rnd = v => { v ^= v >>> 16; v = Math.imul(v, 0x85ebca6b); v ^= v >>> 13; v = Math.imul(v, 0xc2b2ae35); return ((v ^ v >>> 16) >>> 0) / 4294967296; };
+// ген двоичный: условие либо выполнено, либо нет
+const holds = (x, op, th) => op === 1 ? x > th : x < th;
+class Grow {
+  constructor(G) {
+    this.G = G; const used = new Set();
+    for (let i = 0; i < NP; i++) if (G.P[i * 4 + 3]) used.add(i);
+    for (const g of G.genes) if (g[0] & 1 && product(g) < NP) used.add(product(g));
+    this.ids = [...used]; const K = this.K = this.ids.length, slot = this.slot = new Int8Array(64).fill(-1); this.ids.forEach((p, s) => slot[p] = s);
+    this.sp = this.ids.map(p => lv(G.P[p * 4]) / 6); this.dc = this.ids.map(p => lv(G.P[p * 4 + 1])); this.in = this.ids.map(p => G.P[p * 4 + 2] & 3);
+    this.live = G.genes.map((g, n) => ({ n, p: product(g), s: lv(g[2]), way: g[3] >> 6, by: slot[g[3] & 63], c: (q => q && { ...q, th: lv(q.b), s: slot[q.i] })(cond(g)), on: g[0] & 1 }));
+    this.grid = new Int32Array(N * N).fill(-1); this.at = []; this.v = []; this.mk = []; this.acc = []; this.die = []; this.tick = 0; this.hist = [];
+    this.add((N >> 1) * N + (N >> 1), Float64Array.from(this.ids, p => lv(G.P[p * 4 + 3])), new Float64Array(K));
+  }
+  add(at, v, mk) { this.grid[at] = this.at.push(at) - 1; this.v.push(v); this.mk.push(mk); this.acc.push(0); this.die.push(0); }
+  nb(at, d) { const x = at % N + DX[d], y = (at / N | 0) + DY[d]; return x < 0 || y < 0 || x >= N || y >= N ? -1 : y * N + x; }
+  // убрать клетки, где белка p больше половины
+  cut(p) { const k = this.slot[p]; if (k >= 0) this.at.forEach((a, c) => { if (a >= 0 && this.v[c][k] > .5) { this.grid[a] = -1; this.at[c] = -1; } }); }
+  count(p) { const k = this.slot[p]; return k < 0 ? 0 : this.at.reduce((n, a, c) => n + (a >= 0 && this.v[c][k] > .5), 0); }
+  step() {
+    const { K, at, grid } = this, n = at.length;
+    const nbr = at.map(a => a < 0 ? null : [0, 1, 2, 3, 4, 5].map(d => { const s = this.nb(a, d); return s < 0 ? -2 : grid[s]; }));
+    // сначала гены и деления, потом четыре подшага растекания
+    const active = new Float64Array(this.live.length), want = []; let alive = 0;
+    for (let c = 0; c < n; c++) {
+      if (!nbr[c]) continue; alive++;
+      const v = this.v[c], mk = new Float64Array(K); let div = 0, dg = null, die = 0;
+      const free = nbr[c].filter(b => b === -1).length / 6, noise = rnd(at[c] * 7919 + this.tick * 104729 + 1);
+      for (const g of this.live) {
+        const q = g.c; if (!g.on || q && !holds(q.i === FREE ? free : q.i === NOISE ? noise : q.s >= 0 ? v[q.s] : 0, q.op, q.th)) continue;
+        active[g.n]++; const a = g.s;
+        if (g.p < NP) { const k = this.slot[g.p]; if (a > mk[k]) mk[k] = a; } else if (g.p === DIVIDE) { if (a > div) { div = a; dg = g; } } else if (g.p === DIE) die = Math.max(die, a);
+      }
+      this.mk[c] = mk; this.acc[c] = Math.min(1, this.acc[c] + div); this.die[c] += die;
+      if (this.die[c] >= .999) want.push([c, -1]);
+      else if (this.acc[c] >= .999 && dg && free) {
+        let gx = 0, gy = 0; if (dg.way && dg.by >= 0) for (let d = 0; d < 6; d++) { const b = nbr[c][d]; if (b >= 0) { const q = this.v[b][dg.by] - v[dg.by]; gx += UX[d] * q; gy += UY[d] * q; } }
+        const l = Math.hypot(gx, gy) || 1; let best = -9, to = -1;
+        for (let d = 0; d < 6; d++) if (nbr[c][d] === -1) { const t = (gx * UX[d] + gy * UY[d]) / l, q = (dg.way === 1 ? t : dg.way === 2 ? -t : dg.way === 3 ? -Math.abs(t) : 0) + .35 * rnd(at[c] * 6 + d + this.tick * 65537); if (q > best) { best = q; to = this.nb(at[c], d); } }
+        want.push([c, to]);
+      }
+    }
+    this.hist.push([...active].map(a => a / Math.max(1, alive))); this.alive = alive;
+    want.sort((a, b) => rnd(at[a[0]] + this.tick * 31) - rnd(at[b[0]] + this.tick * 31));
+    for (const [c, to] of want) {
+      if (to < 0) { grid[at[c]] = -1; at[c] = -1; continue; }
+      if (grid[to] >= 0 || at.length >= CAP) continue;
+      const v = this.v[c], m = this.mk[c], v2 = v.slice(), m2 = m.slice();
+      // вместе с белком передаётся и его выработка, иначе мать тут же сделает отданную роль заново
+      for (let k = 0; k < K; k++) { const i = this.in[k]; if (i === 0) v[k] = v2[k] = v[k] / 2; else if (i === 2) v2[k] = m2[k] = 0; else if (i === 3) v[k] = m[k] = 0; }
+      this.acc[c] = 0; this.add(to, v2, m2);
+    }
+    const near = at.map(a => a < 0 ? null : [0, 1, 2, 3, 4, 5].map(d => { const s = this.nb(a, d); return s < 0 ? -2 : grid[s]; }));
+    for (let r = 0; r < 4; r++) {
+      const old = this.v; this.v = old.map((v, c) => {
+        if (!near[c]) return v; // распадается то, что осталось после обмена: так количество не уходит в минус при любых spread и decay
+        const o = new Float64Array(K);
+        for (let k = 0; k < K; k++) {
+          let q = 0; if (this.sp[k]) for (const b of near[c]) if (b >= 0) q += old[b][k] - v[k];
+          o[k] = Math.max(0, Math.min(1, (v[k] + q * this.sp[k]) * (1 - this.dc[k]) + this.mk[c][k]));
+        }
+        return o;
+      });
+    }
+    this.tick++;
+  }
+}
+const PROT = `
+protein ban      spread 0.9  decay 0.001
+protein thicken  spread 0.5  decay 0.06
+protein tip      split daughter  egg 1
+protein stem     split mother
+protein age      decay 0  split copy
+protein stop     split copy
+protein rest     split copy`;
+const WORM = PROT + `
+make tip  when tip > 0.5
+make tip  when ban < 0.12
+make ban 0.1  when tip > 0.5
+make stem  when tip > 0.5
+make stem  when stem > 0.5
+make age 0.002
+make stop  when age > 0.6
+make stop  when tip < 0.5
+make divide 0.34 toward ban  when stop < 0.5
+make thicken 0.1  when stem > 0.5
+make rest  when thicken < 0.3
+make rest  when tip > 0.5
+make divide 0.17  when rest < 0.5`;
+const TUBE = PROT + `
+protein thin     split copy
+protein keep     split copy
+make age 0.002
+make tip  when tip > 0.5
+make ban 0.1  when tip > 0.5
+make stem  when tip > 0.5
+make stem  when stem > 0.5
+make stop  when age > 0.4
+make stop  when tip < 0.5
+make divide 0.34 toward ban  when stop < 0.5
+make thin  when age < 0.4
+make thin  when stem < 0.5
+make thicken 0.1  when thin < 0.5
+make rest  when thicken < 0.2
+make rest  when tip > 0.5
+make rest  when age > 0.7
+make divide 0.17  when rest < 0.5
+make keep  when age < 0.84
+make keep  when stem < 0.5
+make die 0.2  when keep < 0.5`;
+// Одна случайная мутация. Возвращает, что случилось, словами.
+function mutate(G, R = Math.random) {
+  const pick = n => Math.floor(R() * n), g = G.genes[pick(G.genes.length)], c = cond(g), kind = R(), before = text(G, g);
+  const shift = b => Math.max(1, Math.min(255, b + (pick(2) ? 1 : -1) * (1 + pick(14))));
+  const used = [...new Set([...G.names.keys(), ...G.genes.map(product).filter(p => p < NP)])], prot = () => R() < .12 ? FREE : R() < .9 ? used[pick(used.length)] : pick(NP);
+  const done = type => ({ type, was: before, now: text(G, g) });
+  if (kind < .5) { // сдвинуть число
+    const spots = [[g, 2]]; if (c) spots.push([g, 5], [g, 5]); for (const i of used) if (lv(G.P[i * 4]) || lv(G.P[i * 4 + 1]) < 1) spots.push([G.P, i * 4 + (lv(G.P[i * 4]) && pick(2) ? 0 : 1)]);
+    const [a, k] = spots[pick(spots.length)]; a[k] = shift(a[k]); return done('сдвиг числа');
+  }
+  if (kind < .6) { g[0] ^= 1; return done('выключатель'); }
+  if (kind < .78 && c) { g[4] = g[4] & 192 | prot(); return done('другой белок'); }
+  if (kind < .84 && c) { g[4] ^= 192; return done('другой знак'); }
+  if (G.genes.length >= 48) { G.genes.splice(pick(G.genes.length), 1); return done('потеря гена'); }
+  if (kind < .92) { G.genes.push(g.slice()); return done('удвоение'); }
+  const p = R() < .3 ? DIVIDE : R() < .8 ? used[pick(used.length)] : pick(NP); // новый ген
+  G.genes.push(Uint8Array.of(1, p, p === DIVIDE ? enc(.17) : pick(2) ? 255 : enc(.1), 0, 1 + pick(2) << 6 | prot(), 180 + pick(76))); return done('новый ген');
+}
+const DISC = 7.6;
+// Насколько форма похожа на круг: общая часть, делённая на всё вместе. От 0 до 1.
+function likeDisc(s) {
+  let n = 0, cx = 0, cy = 0; const p = []; for (const a of s.at) if (a >= 0) { const y = a / N | 0, x = a % N + y / 2, Y = y * .866; p.push([x, Y]); cx += x; cy += Y; n++; }
+  if (!n) return 0; cx /= n; cy /= n; let inn = 0; for (const [x, y] of p) inn += Math.hypot(x - cx, y - cy) <= DISC;
+  return inn / (n + Math.PI * DISC * DISC / .866 - inn);
+}
+{const $=i=>document.getElementById(i),calm=matchMedia('(prefers-reduced-motion: reduce)').matches,ru=x=>String(x).replace('.',',');
+const css=(el,n)=>{const s=document.createElement('i');s.style.color=`var(--${n})`;el.append(s);const c=getComputedStyle(s).color;s.remove();return c};
+const known=['ban','thicken','tip','stem','age','stop','rest'];
+const html=(G,g,on=-1)=>words(G,g).map(([t,b,k])=>`<i class="${k}"${known.includes(t)?` style="color:var(--${t})"`:''}${b===on?' data-on':''}>${t.replace('<','&lt;')}</i>`).join(' ');
+const one=(line,G=worm)=>{const t=known.map(n=>'protein '+n+'\n').join('')+line,q=parse(t);return html({...q,names:known},q.genes[0])};
+// рисует выросшее: кончик, стержень, остальные
+function draw(cv,s,o={}){
+  const d=Math.min(devicePixelRatio||1,2),W=cv.clientWidth*d|0,H=cv.clientHeight*d|0;if(!W)return;if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
+  const x=cv.getContext('2d');x.clearRect(0,0,W,H);const pts=[];let a=1e9,b=-1e9,e=1e9,f=-1e9;
+  s.at.forEach((q,c)=>{if(q<0)return;const j=q/N|0,X=q%N+j/2,Y=j*.866;pts.push([X,Y,c]);a=Math.min(a,X);b=Math.max(b,X);e=Math.min(e,Y);f=Math.max(f,Y)});
+  if(!pts.length)return;const need=o.fit||7,cx=(a+b)/2,cy=(e+f)/2,k=Math.min(W/(Math.max(b-a,need)+2.4),H/(Math.max(f-e,need*.8)+2.4));cv.view=[cx,cy,k,W,H,d];
+  const col=cv.cols??=Object.fromEntries(known.map(n=>[n,css(cv.parentElement,n)])),skin='#f29bbb',st=s.slot[3],ti=s.slot[2];
+  if(o.disc){x.beginPath();x.arc(W/2,H/2,DISC*k,0,7);x.lineWidth=2*d;x.setLineDash([6*d,6*d]);x.strokeStyle=col.stem;x.stroke();x.setLineDash([])}
+  for(const [X,Y,c] of pts){const v=s.v[c];x.beginPath();x.arc(W/2+(X-cx)*k,H/2+(Y-cy)*k,k*.47,0,7);x.fillStyle=ti>=0&&v[ti]>.5?col.tip:o.ban?col.ban:st>=0&&v[st]>.5?col.stem:skin;if(o.ban&&!(v[ti]>.5))x.globalAlpha=.12+.88*Math.min(1,v[s.slot[0]]);x.fill();x.globalAlpha=1;if(o.pick===c){x.lineWidth=k*.16;x.strokeStyle=css(cv.parentElement,'ink');x.stroke()}}
+}
+const vis=new Map(),eye=new IntersectionObserver(es=>es.forEach(q=>vis.set(q.target,q.isIntersecting)));
+// чашка: растит геном на глазах, пока экран виден
+class Dish{constructor(cv,end=130,o={}){Object.assign(this,{cv,end,o});eye.observe(cv);Dish.all.push(this)}
+  set(G){this.s=new Grow(G);this.wait=0;if(calm)while(this.s.tick<this.end)this.s.step();draw(this.cv,this.s,this.o)}
+  tick(){if(!this.s||!vis.get(this.cv))return;if(this.s.tick<this.end){this.s.step();draw(this.cv,this.s,this.o);this.done?.(this.s)}else if(this.o.loop&&!calm&&++this.wait>90)this.set(this.s.G)}}
+Dish.all=[];let odd=0;const loop=()=>{if(++odd&1)for(const q of Dish.all)q.tick();requestAnimationFrame(loop)};
+const worm=parse(WORM);new Dish($('c1'),130,{loop:1,fit:18}).set(worm);
+// 2: мешок
+{const s=new Grow(worm);while(s.tick<62)s.step();let pick=s.at.findIndex((a,c)=>s.v[c][s.slot[2]]>.5);
+const show=()=>{draw($('c2'),s,{pick});$('bag').innerHTML=known.map((n,i)=>{const v=s.v[pick][s.slot[i]];return`<div class="sl"><b style="color:var(--${n})">${n}</b><div class="bar"><i style="width:${v*100}%;--c:var(--${n})"></i></div><output>${ru(v.toFixed(2))}</output></div>`}).join('')};
+$('c2').onclick=e=>{const [cx,cy,k,W,H,d]=$('c2').view,r=$('c2').getBoundingClientRect(),X=((e.clientX-r.left)*d-W/2)/k+cx,Y=((e.clientY-r.top)*d-H/2)/k+cy;let b=9;s.at.forEach((q,c)=>{const j=q/N|0,l=Math.hypot(q%N+j/2-X,j*.866-Y);if(l<b){b=l;pick=c}});show()};
+$('c2').onkeydown=e=>{const q={ArrowRight:1,ArrowLeft:-1}[e.key];if(q){pick=(pick+q+s.at.length)%s.at.length;show();e.stopPropagation()}};addEventListener('resize',show);show()}
+// 3: одно правило во времени. Каждый кадр это один подшаг, картинка рисуется прямо из количеств
+{const R=11,c=[];for(let y=-R;y<=R;y++)for(let x=-R;x<=R;x++)if(Math.abs(x+y)<=R)c.push([x,y]);const id=new Map(c.map((q,i)=>[q+'',i])),nb=c.map(([x,y])=>DX.map((d,i)=>id.get([x+d,y+DY[i]]+'')).filter(i=>i>=0)),src=id.get('0,0');
+let v=new Float64Array(c.length),n=0,hist=[],run=!calm,sp,dc,mk;const cv=$('c3'),gr=$('h3');eye.observe(cv);
+const read=()=>{sp=$('sp').value/100;dc=($('dc').value/100)**2;mk=$('mk').value/100;for(const [k,x] of [['sp',sp],['dc',dc],['mk',mk]])$(k).nextElementSibling.value=ru(x.toFixed(x&&x<.1?4:2))};
+const step=()=>{v=v.map((q,i)=>{let f=0;for(const j of nb[i])f+=v[j]-q;return(q+f*sp/6)*(1-dc)});if($('on3').checked)v[src]=Math.min(1,v[src]+mk);n++;hist.push(v.reduce((a,b)=>a+b));if(hist.length>240)hist.shift()};
+const size=q=>{const d=Math.min(devicePixelRatio||1,2),W=q.clientWidth*d|0,H=q.clientHeight*d|0;if(q.width!==W||q.height!==H){q.width=W;q.height=H}const x=q.getContext('2d');x.clearRect(0,0,W,H);return[x,W,H,d]};
+const show=()=>{const [x,W,H]=size(cv),k=Math.min(W/24,H/21),box=cv.skin??=css(cv.parentElement,'box'),hot=cv.hot??=css(cv.parentElement,'ban');
+c.forEach(([X,Y],i)=>{x.beginPath();x.arc(W/2+(X+Y/2)*k,H/2+Y*.866*k,k*.47,0,7);x.globalAlpha=1;x.fillStyle=box;x.fill();x.globalAlpha=Math.sqrt(v[i]);x.fillStyle=hot;x.fill()});
+const [g,w,h,d]=size(gr),top=Math.max(2,...hist);g.fillStyle=hot;hist.forEach((q,i)=>{const l=q/top*(h-2*d);g.fillRect(i*w/240,h-l,w/240+.6,l)});const all=hist.at(-1)||0;$('n3').textContent=`Подшаг ${n}. Всего белка в клетках: ${ru(all.toFixed(all<10?2:0))}`};
+let beat=0;const loop3=()=>{if(run&&vis.get(cv)&&++beat%3===0){step();show()}requestAnimationFrame(loop3)};
+const poke=()=>{read();if(calm){for(let i=0;i<120;i++)step()}show()};for(const k of ['sp','dc','mk','on3'])$(k).oninput=poke;
+$('p3').onclick=()=>{run=!run;$('p3').textContent=run?'Пауза':'Пуск'};$('z3').onclick=()=>{v.fill(0);n=0;hist=[];show()};
+cv.onclick=e=>{const r=cv.getBoundingClientRect(),k=Math.min(r.width/24,r.height/21),X=(e.clientX-r.left-r.width/2)/k,Y=(e.clientY-r.top-r.height/2)/k/.866;let b=2,at=-1;c.forEach(([x,y],i)=>{const l=Math.hypot(x+y/2-X,(y-Y)*.866);if(l<b){b=l;at=i}});if(at>=0){v[at]=1;for(const j of nb[at])v[j]=1;show()}};
+$('p3').textContent=run?'Пауза':'Пуск';addEventListener('resize',()=>{delete cv.skin;delete cv.hot;show()});read();for(let i=0;i<40;i++)step();show();loop3();window.T3=()=>({n,sum:v.reduce((a,b)=>a+b),max:Math.max(...v),min:Math.min(...v)})}
+// 4: ген
+$('g4').innerHTML=one('make stem when tip > 0.5');
+{const go=()=>{const t=$('t4').value/100,on=t>.5;$('t4').nextElementSibling.value=ru(t.toFixed(2));$('o4').style.width=on?'100%':'0';$('s4').textContent=on?'Ген работает, stem вырабатывается':'Ген молчит'};$('t4').oninput=go;go()}
+// 5а: промежуточный белок
+{const go=()=>{const t=$('t5a').value/100,a=$('a5a').value/100,p=t<.5,q=a>.6,stop=p||q;$('t5a').nextElementSibling.value=ru(t.toFixed(2));$('a5a').nextElementSibling.value=ru(a.toFixed(2));
+const l=(g,on)=>`<p class="gene" style="opacity:${on?1:.4};margin:0 0 6px">${one(g)}</p>`;
+$('g5a').innerHTML=l('make stop when tip < 0.5',p)+l('make stop when age > 0.6',q)+`<div style="display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;align-items:center;margin:14px 0"><b style="color:var(--stop)">stop</b><div class="bar"><i style="width:${stop?100:0}%;--c:var(--stop)"></i></div></div>`+l('make divide 0.34 when stop < 0.5',!stop)+`<p style="margin:14px 0 0"><b>${stop?'Сирена воет, клетка не делится':'Тихо, клетка делится'}</b></p>`};$('t5a').oninput=$('a5a').oninput=go;go()}
+// 6а: мьютекс. Дальность запрета это его decay
+{const DEC=[.03,.01,.005,.003,.002,.001],D=new Dish($('c6'),130,{fit:18,ban:1});let cut=0,back=0;$('g6a').innerHTML=one('make ban 0.1 when tip > 0.5')+'<br>'+one('make tip when ban < 0.12');
+const say=()=>{const s=D.s,n=s.count(2);if(cut&&!back&&n)back=s.tick-cut;$('n6a').textContent=`Шаг ${s.tick}. Кончиков: ${n}.`+(cut?back?` Новый появился через ${back}.`:' Запрет выветривается, ждём.':'')},go=()=>{cut=back=0;D.end=130;const i=+$('r6').value;$('r6').nextElementSibling.value=i>4?'далеко':i>2?'средне':'близко';D.set(parse(WORM.replace('decay 0.001','decay '+DEC[i])));say()};
+D.done=say;$('r6').oninput=go;$('z6').onclick=go;$('x6').onclick=()=>{const s=D.s;if(!s.count(2))return;s.cut(2);cut=s.tick;back=0;D.end=s.tick+(s.tick>76?230:80);if(calm)while(s.tick<D.end){s.step();say()}draw(D.cv,s,D.o);say()};go()}
+// 5: или
+{const go=()=>{const t=$('t5').checked,m=$('m5').checked,l=(s,on)=>`<p class="gene" style="opacity:${on?1:.4}">${one(s)}</p>`;$('g5').innerHTML=l('make stem when tip > 0.5',t)+l('make stem when stem > 0.5',m)+`<p style="margin:16px 0 8px"><b>${t||m?'stem вырабатывается':'stem не вырабатывается'}</b></p><div class="bar"><i style="width:${t||m?100:0}%;--c:var(--stem)"></i></div><p class="dim" style="margin:12px 0 0">Второй ген это память: пока белок есть, он делает себя сам.</p>`};$('t5').onchange=$('m5').onchange=go;go()}
+// 6: деление
+{let a=0,n=0,q=[],t=0;const val=()=>$('d6').value/100,step=()=>{a+=val();const g=a>=.999;q.push([Math.min(1,a),g]);if(q.length>16)q.shift();if(g){a=0;n++}t++},show=()=>{$('k6').innerHTML=q.map(([v,g])=>`<i class="${g?'go':''}" style="height:${v*100}%"></i>`).join('');$('n6').textContent=`Шаг ${t}, делений: ${n}. Розовый столбик это деление.`},go=()=>{const s=val();$('d6').nextElementSibling.value=ru(s.toFixed(2));$('g6').innerHTML=one('make divide '+s)};
+$('d6').oninput=()=>{go();if(calm){for(let i=0;i<16;i++)step();show()}};go();for(let i=0;i<16;i++)step();show();eye.observe($('k6'));if(!calm)setInterval(()=>{if(vis.get($('k6'))){step();show()}},350);
+const dot=(x,y,c,o=1)=>`<circle cx="${x}" cy="${y}" r="11" fill="var(--${c})" opacity="${o}"/>`,ar=(x,y,r)=>`<path transform="translate(50 36) rotate(${r})" d="M14 0h13m-6-6 6 6-6 6" fill="none" stroke="var(--ink)" stroke-width="3"/>`;
+$('w6').innerHTML=[['toward','к белку',[0]],['away','от белка',[180]],['across','поперёк',[90,270]],['','куда попало',[40,160,280]]].map(([w,t,r])=>`<div><svg viewBox="0 0 104 72" aria-hidden="true">${w?dot(91,36,'ban',.999):''}${dot(50,36,'tip')}${r.map(q=>ar(0,0,q)).join('')}</svg><code>${w?w+' ban':'без слова'}</code><br>${t}</div>`).join('')}
+// 7: весь червь
+{const G=copy(worm),D=new Dish($('c7'),130,{fit:18});$('l7').innerHTML=G.genes.map((g,i)=>`<label><input type="checkbox" checked data-i="${i}"><span>${html(G,g)}</span></label>`).join('');
+const say=['Кончик забывает, кто он. Он гаснет и загорается заново, и сразу в нескольких местах.','Пока кончик цел, ничего не меняется. Этот ген выращивает новый взамен потерянного.','Запрета нет, и кончиком становится каждая клетка.','Стержня нет, толстеть не от чего.','Стержень забывает, кто он.','Часы стоят, и кончик не остановится.','Кончик не замечает, что состарился, и ползёт дальше.','Делятся все клетки, а не только кончик.','Кончик не делится.','Сигнала «толстей» нет, остаётся нить.','Бока растут без остановки.','Старый кончик продолжает медленно делиться.','Бока не растут.'];
+$('l7').onchange=e=>{const i=+e.target.dataset.i;G.genes[i][0]=+e.target.checked;e.target.nextElementSibling.className=e.target.checked?'':'no';$('n7').textContent=e.target.checked?'':say[i];D.set(G)};D.done=s=>{if(s.tick===130)$('n7').textContent=$('n7').textContent.replace(/ Вышло.*/,'')+` Вышло клеток: ${s.alive}.`};D.set(G)}
+// 8: байты
+{let G=copy(worm),i=0,k=5;const D=new Dish($('c8'),130,{fit:18}),b=$('b8');
+b.innerHTML=[['что делать',[0,1,2,3]],['условие',[4,5]]].map(([n,a])=>`<div class="grp"><span>${n}</span><div>${a.map(q=>`<button data-k="${q}"></button>`).join('')}</div></div>`).join('');b.querySelectorAll('button').forEach(q=>q.style.cssText='border-radius:10px;padding:0;background:var(--box);color:var(--ink);font-family:JetBrains Mono,monospace');
+const mean=()=>{const g=G.genes[i],v=g[k],p=product(g),c=cond(g);if(k===0)return`${v&1?'Включён':'Выключен'}. Смотрим только на последний бит.`;if(k===1)return`Что делает: ${p===DIVIDE?'деление':p===DIE?'гибель':p<NP?'белок '+pname(G,p):'ничего, такой ген безвреден'}.`;if(k===2)return`Сила: ${ru(num(lv(v)))}.`;if(k===3)return p===DIVIDE?`Куда делиться: ${v>>6?WAY[v>>6]+' '+iname(G,v&63):'куда попало'}.`:'Сторона нужна только делению, здесь байт не читается.';
+if(k===4)return c?`На что смотрит: ${iname(G,c.i)}, знак ${c.op===1?'больше':'меньше'}. Знак и белок делят один байт.`:'Условия нет, ген работает всегда.';return c?`Порог: ${ru(num(lv(v)))}.`:'Условия нет, порог не читается.'};
+const show=()=>{const g=G.genes[i];$('g8').innerHTML=html(G,g);b.querySelectorAll('button').forEach(q=>{const j=+q.dataset.k;q.textContent=hex(g[j]);q.ariaPressed=String(j===k);q.style.background=j===k?'var(--hot)':'var(--box)';q.style.color=j===k?'#2b0a1a':'var(--ink)';q.style.opacity=g[j]||j===k?1:.55});$('w8').textContent=mean();$('v8').value=g[k]};
+b.onclick=e=>{const q=e.target.closest('button');if(q){k=+q.dataset.k;show()}};$('v8').oninput=()=>{G.genes[i][k]=+$('v8').value;show();D.set(G)};
+$('r8').onclick=()=>{const g=G.genes[i],live=[0,1,2,4,...(product(g)===DIVIDE?[3]:[]),...(cond(g)?[5]:[])];k=live[Math.random()*live.length|0];g[k]=Math.random()*256|0;show();D.set(G)};
+$('u8').onclick=()=>{G=copy(worm);show();D.set(G)};$('x8').onclick=()=>{i=(i+1)%G.genes.length;k=2;show()};show();D.set(G)}
+// 9: лента и записи
+{const go=h=>{$('a9').innerHTML=[...Array(10)].map((_,i)=>`<i class="${h<0||i<h?'':i===h?'hit':'dead'}"></i>`).join('');$('b9').innerHTML=[...Array(10)].map((_,i)=>`<i class="${i===h?'hit':''}"></i>`).join('');if(h>=0)$('n9').textContent=`Сломано на ленте: ${10-h} из 10. В записях изменился один.`};go(3);$('r9').onclick=()=>go(Math.random()*10|0)}
+// 10: виды мутаций
+$('m10').innerHTML=[['Сдвинуть число','make stop when age > 0.6','make stop when age > 0.45'],['Выключить или включить','make stem when stem > 0.5','off make stem when stem > 0.5'],['Подменить белок','make thicken 0.1 when stem > 0.5','make thicken 0.1 when tip > 0.5'],['Перевернуть знак','make rest when thicken < 0.3','make rest when thicken > 0.3'],['Удвоить ген','make ban 0.1 when tip > 0.5',''],['Потерять ген или получить новый','','make thicken when ban < 0.4']].map(([t,a,b])=>`<div><b>${t}</b><span class="gene">${a?one(a)+'<br>':''}→ ${b?one(b):one(a)+'<br>→ '+one(a)}</span></div>`).join('');
+// 11: молчащие гены
+$('g11').innerHTML=one('off make thicken 0.1 when stem > 0.5');
+{const go=()=>{const on=$('s11').checked;$('q11').innerHTML=['make thicken 0.1','make divide 0.17 away ban','make age 0.002'].map(s=>`<p class="gene" style="margin:0 0 6px;opacity:${on?1:.4}">${one(s)} <i class="k">when</i> <i class="p">leg</i> <i class="k">&gt;</i> <i class="n">0.5</i></p>`).join('')};$('s11').onchange=go;go()}
+// 12: стадии
+{const G=parse(TUBE),all=[],E=140,s=new Grow(G);const snap=()=>({at:s.at.slice(),v:s.v.slice(),slot:s.slot,alive:s.alive});all.push(snap());while(s.tick<E){s.step();all.push(snap())}
+const st=t=>t<51?'Стадия 1. Кончик ползёт и тянет за собой стержень.':t<106?'Стадия 2. Кончик остановился, тело толстеет.':'Стадия 3. Стержень умирает, внутри остаётся полость.',rows=[['make tip',[1]],['make thicken',[10]],['make divide',[7,14]],['make die',[17]]];
+const go=()=>{const t=+$('t12').value;draw($('c12'),all[t],{fit:16});$('n12').textContent=`Шаг ${t}. ${st(t)}`;const cv=$('life'),d=Math.min(devicePixelRatio||1,2),W=cv.width=cv.clientWidth*d|0,H=cv.height=cv.clientHeight*d|0,x=cv.getContext('2d'),L=Math.min(130*d,W*.32),h=H/rows.length;x.font=`500 ${15*d}px JetBrains Mono,monospace`;x.textBaseline='middle';
+rows.forEach(([n,g],r)=>{x.globalAlpha=1;x.fillStyle='#f6efff';x.fillText(n,0,h*(r+.5));x.fillStyle=css(cv.parentElement,['tip','thicken','ban','stem'][r]);for(let q=0;q<E;q++){const a=g.reduce((n,i)=>n+s.hist[q][i],0);if(a>0){x.globalAlpha=q<=t?1:.3;const l=Math.max(.12,Math.min(1,Math.sqrt(a)))*h*.8;x.fillRect(L+(W-L)*q/E,h*(r+.5)-l/2,(W-L)/E+1,l)}}});x.globalAlpha=1;x.fillStyle='#fff';x.fillRect(L+(W-L)*Math.min(t/E,.998)-d,0,2*d,H)};
+let run=0;const play=()=>{if(!run)return;const t=+$('t12').value+1;$('t12').value=t;go();if(t>=E){run=0;return}setTimeout(play,45)};$('p12').onclick=()=>{if(calm){$('t12').value=E;return go()}$('t12').value=0;if(!run){run=1;play()}};$('t12').oninput=()=>{run=0;go()};$('t12').value=95;addEventListener('resize',go);document.fonts?.ready.then(go);go()}
+// 13: эволюция
+{let P,gen,kids=[],busy=0;const E=130,grow=G=>{const s=new Grow(G);while(s.tick<E&&s.alive!==0)s.step();return{G,s,f:likeDisc(s)}},pc=f=>Math.round(f*100)+' %';
+const child=()=>{const c=copy(P.G),m=mutate(c);if(Math.random()<.4)mutate(c);return Object.assign(grow(c),{m})},k=$('k13');k.innerHTML=[...Array(8)].map((_,i)=>`<button data-i="${i}"><canvas></canvas><span></span></button>`).join('');
+const show=()=>{draw($('c13'),P.s,{fit:20,disc:1});[...k.children].forEach((b,i)=>{const q=kids[i];b.classList.toggle('best',!!q&&q.f>P.f&&q.f===Math.max(...kids.map(z=>z.f)));if(q){draw(b.firstChild,q.s,{fit:20});b.lastChild.textContent=`${q.m.type}, ${pc(q.f).replace(' ','\u00a0')}`}})};
+const brood=()=>{kids=[...Array(8)].map(child);show()},say=t=>$('n13').textContent=t||`Поколение ${gen}. Родитель похож на круг на ${pc(P.f)}.`;
+const zero=()=>{P=grow(copy(worm));gen=0;brood();say()};
+k.onclick=e=>{const b=e.target.closest('button');if(b&&!busy){P=kids[+b.dataset.i];gen++;brood();say()}};
+$('e13').onclick=()=>{if(busy)return;busy=1;$('e13').disabled=$('z13').disabled=true;const from=P.f;let n=30;const go=()=>{brood();const b=kids.reduce((a,q)=>q.f>=a.f?q:a);if(b.f>=P.f)P=b;gen++;say();if(--n)setTimeout(go,30);else{brood();busy=0;$('e13').disabled=$('z13').disabled=false;say(`Было ${pc(from)}, стало ${pc(P.f)}. Отбор просто оставлял лучшего из девяти, 30 раз подряд.`)}};go()};
+$('z13').onclick=zero;const o=new IntersectionObserver(q=>{if(q[0].isIntersecting&&!P){zero()}},{root:$('deck'),rootMargin:'100% 0px'});o.observe(k);addEventListener('resize',()=>P&&show())}
+// 14: слова
+$('w14').innerHTML=[['protein','объявить белок'],['spread','какая доля течёт к соседям, без слова 0'],['decay','какая доля распадается, без слова всё сразу'],['split','кому белок при делении: half, copy, mother, daughter'],['egg','сколько белка в первой клетке'],['make','что делает ген и с какой силой'],['when','одно условие: > или <'],['off','ген хранится, но не работает'],['divide','ген толкает клетку к делению'],['die','ген толкает клетку к гибели'],['toward, away, across','куда делиться относительно белка'],['free','сколько места вокруг, только в условиях'],['noise','случайное число, только в условиях']].map(([a,b])=>`<div><code>${a}</code><span>${b.replace('<','&lt;')}</span></div>`).join('');
+// 19: синтаксис. Угловые, квадратные и фигурные скобки это разметка, знаки сравнения это часть языка
+{const mark=t=>t.replace(/«(.+?)»/g,'<u>&lt;$1&gt;</u>').replace(/[[\]{}|]/g,'<s>$&</s>').replace(/ LT/g,' &lt;').replace(/GT/g,'&gt;');
+$('syn').innerHTML=[['Белок','protein «имя» [spread «доля»] [decay «доля»] [split {half | copy | mother | daughter}] [egg «доля»]','Без слова: spread 0, decay 1, split half, egg 0. Порядок слов любой.'],['Ген белка','[off] make «белок» [«сила»] [when «условие»]','Без силы она равна 1. Без when ген работает всегда.'],['Ген деления','[off] make divide [«сила»] [{toward | away | across} «белок»] [when «условие»]','Без стороны дочка встаёт куда попало.'],['Ген гибели','[off] make die [«сила»] [when «условие»]',''],['Условие','{«белок» | free | noise} {GT | LT} «порог»','Ровно одно на ген.'],['Мир','substeps «целое»  grid «целое»  ticks «целое»','Отдельный файл, каждое слово по разу.']].map(([n,t,d])=>`<div><b>${n}</b><div><code>${mark(t)}</code>${d?`<small>${d}</small>`:''}</div></div>`).join('');
+const unit=t=>/^(0|1|[01]?\.\d+)$/.test(t||'')&&+t<=1,key=['protein','spread','decay','split','egg','make','when','off','divide','die','toward','away','across','free','noise'];
+const check=line=>{const w=line.split('#')[0].trim().split(/\s+/).filter(Boolean);let i=0;const bad=t=>{throw Error(t)},numb=n=>{if(!unit(w[i]))bad(`${n}: нужно число от 0 до 1`);i++},prot=()=>{if(!w[i])bad('Не хватает имени белка');if(!known.includes(w[i]))bad(`Белок ${w[i]} не объявлен. Здесь есть: ${known.join(', ')}`);i++};
+if(!w.length)bad('Пустая строка, это можно');
+if(w[0]==='protein'){i=2;if(!/^[a-z]\w*$/i.test(w[1]||'')||key.includes(w[1]))bad('После protein нужно имя, не занятое языком');const seen=new Set;while(i<w.length){const k=w[i++];if(!['spread','decay','split','egg'].includes(k))bad(`Слово ${k} здесь не подходит`);if(seen.has(k))bad(`${k} уже был`);seen.add(k);if(k==='split'){if(!SPLIT.includes(w[i]))bad('split: half, copy, mother или daughter');i++}else numb(k)}const q=parse(w.join(' '));return'Верно, это белок. Байты: '+[...q.P.slice(0,4)].map(hex).join(' ')}
+if(w[i]==='off')i++;if(w[i]!=='make')bad('Строка начинается с protein, make или off make');i++;const d=w[i]==='divide';if(d||w[i]==='die')i++;else prot();
+if(w[i]&&!isNaN(w[i]))numb('Сила');if(WAY.indexOf(w[i])>0){if(!d)bad('Сторона бывает только у divide');i++;prot()}
+if(w[i]==='when'){i++;if(w[i]==='free'||w[i]==='noise')i++;else prot();if(w[i]!=='>'&&w[i]!=='<')bad('В условии нужен знак > или <');i++;numb('Порог')}
+if(i<w.length)bad(w[i]==='and'?'У гена одно условие. Для второго заведи промежуточный белок':`Лишнее: ${w.slice(i).join(' ')}`);
+const q=parse(known.map(n=>'protein '+n).join('\n')+'\n'+w.join(' '));return'Верно, это ген. Байты: '+[...q.genes[0]].map(hex).join(' ')};
+const go=()=>{const o=$('o19');try{o.textContent=check($('i19').value);o.style.color=''}catch(e){o.textContent=e.message;o.style.color='var(--hot)'}};$('i19').oninput=go;go();window.T19=l=>{try{return check(l)}catch(e){return'! '+e.message}}}
+// листание в две стороны: ряд это идея, экраны идеи идут вправо. Всё строится по разметке
+{const deck=$('deck'),rows=[...deck.querySelectorAll('.idea')].map(el=>({el,name:el.dataset.name,s:[...el.querySelectorAll(':scope>section')]})).filter(r=>r.s.length);
+const title=q=>(q.querySelector('h1,h2')?.textContent||'').trim(),mk=(tag,p,t,cls)=>{const e=document.createElement(tag);if(t!=null)e.textContent=t;if(cls)e.className=cls;p?.append(e);return e},clamp=(v,n)=>Math.max(0,Math.min(n-1,v));
+const col=r=>clamp(Math.round(r.el.scrollLeft/(r.s[0].offsetWidth||1)),r.s.length),row=()=>clamp(Math.round(deck.scrollTop/(deck.clientHeight||1)),rows.length);
+let at=[0,0],goal=null,seen='',built=-1,timer;
+// рельс и карта
+const map=$('map'),rail=rows.map((r,i)=>{const b=mk('button',$('rail'));mk('b',b,i+1);mk('span',b,r.name);const p=mk('i',b);r.s.forEach(()=>mk('u',p));b.ariaLabel=`Идея ${i+1}. ${r.name}`;b.title=r.name;b.onclick=()=>i===at[0]?go(i,0):go(i,col(r));return b});
+$('maprows').style.setProperty('--cols',Math.max(...rows.map(r=>r.s.length)));
+const cards=rows.map((r,i)=>{const d=mk('div',$('maprows'),null,'mr'),n=mk('b',d);mk('u',n,i+1);mk('span',n,r.name);return r.s.map((q,j)=>{const b=mk('button',d,null,q.classList.contains('vio')?'vio':q.classList.contains('pink')?'pink':'');mk('small',b,`${i+1}.${j+1}`);mk('span',b,title(q));b.onclick=()=>{map.close();go(i,j)};return b})});
+const mark=(b,on)=>on?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current');
+const low=()=>$('bar').classList.toggle('low',room(1));
+const paintNav=()=>{const [i,j]=goal||at,r=rows[i],key=i+'-'+j;if(key===seen)return;seen=key;
+$('pos').textContent=`${i+1}.${j+1}`;$('iname').textContent=r.name;$('mapb').ariaLabel=`Экран ${i+1}.${j+1}. Открыть карту`;
+rail.forEach((b,k)=>{mark(b,k===i);[...b.lastChild.children].forEach((u,m)=>u.classList.toggle('on',m===(k===i?j:col(rows[k]))))});
+if(built!==i){built=i;$('segs').replaceChildren(...r.s.map((q,m)=>{const b=mk('button');mk('span',b,q.dataset.short||title(q));b.title=title(q);b.ariaLabel=`${i+1}.${m+1}. ${title(q)}`;b.onclick=()=>go(built,m);return b}))}
+[...$('segs').children].forEach((b,m)=>{mark(b,m===j);b.className=m<j?'was':''});cards.forEach((c,k)=>{c[0].parentElement.classList.toggle('on',k===i);c.forEach(b=>mark(b,b===cards[i][j]))});
+const more=j<r.s.length-1,end=!more&&i===rows.length-1,to=more?title(r.s[j+1]):end?'':rows[i+1].name;
+const R=$('rail'),y=rail[i].offsetTop-R.offsetTop;if(y<R.scrollTop||y+rail[i].offsetHeight>R.scrollTop+R.clientHeight)R.scrollTop=y-60;
+const n=$('next');n.replaceChildren(mk('span',null,'Дальше '),more?'→':'↓');n.disabled=end;n.ariaLabel=end?'Это последний экран':`Дальше: ${more?'':'новая идея, '}${to}`;n.title=to;
+$('prev').textContent=j?'←':'↑';$('prev').disabled=!i&&!j;$('en').hidden=!more;$('eb').hidden=!j;$('en').title=more?to:'';
+$('live').textContent=`Идея ${i+1} из ${rows.length}, экран ${j+1} из ${r.s.length}. ${title(r.s[j])}`};
+const save=()=>{const h=`#s${at[0]+1}-${at[1]+1}`;if(location.hash!==h)try{location.replace(h)}catch{}};
+// позицию берём из прокрутки, кнопки знают цель заранее, поэтому быстрые нажатия не теряются
+const settle=()=>{goal=null;at=[row(),col(rows[row()])];paintNav();low();save()};
+const read=()=>{if(!goal){at=[row(),0];at[1]=col(rows[at[0]]);paintNav()}clearTimeout(timer);timer=setTimeout(settle,160)};
+const go=(i,j,o={})=>{i=clamp(i,rows.length);j=clamp(j,rows[i].s.length);const [a]=goal||at,r=rows[i],sm=!calm&&!o.now;goal=[i,j];
+if(!o.keep)r.s[j].scrollTop=0;r.el.scrollTo({left:r.s[j].offsetLeft-r.s[0].offsetLeft,behavior:sm&&i===a?'smooth':'instant'});deck.scrollTo({top:i*deck.clientHeight,behavior:sm&&Math.abs(i-a)===1?'smooth':'instant'});paintNav();clearTimeout(timer);timer=setTimeout(settle,160)};
+const line=d=>{const [i,j]=goal||at;if(d>0)j<rows[i].s.length-1?go(i,j+1):i<rows.length-1&&go(i+1,0);else j?go(i,j-1):i&&go(i-1,rows[i-1].s.length-1)};
+const side=d=>{const [i,j]=goal||at;if(rows[i].s[j+d])go(i,j+d)},idea=d=>{const [i]=goal||at;if(rows[i+d])go(i+d,col(rows[i+d]))};
+const room=d=>{const [i,j]=goal||at,s=rows[i].s[j];return d>0?s.scrollTop+s.clientHeight<s.scrollHeight-2:s.scrollTop>2},slide=y=>{const [i,j]=goal||at;rows[i].s[j].scrollBy({top:y,behavior:calm?'instant':'smooth'})};
+$('next').onclick=()=>line(1);$('prev').onclick=()=>line(-1);$('en').onclick=()=>side(1);$('eb').onclick=()=>side(-1);
+// scroll не всплывает, поэтому слушаем на погружении
+deck.addEventListener('scroll',e=>{if(e.target===deck||e.target.className==='idea')read();else low()},{passive:true,capture:true});
+// палец на длинном экране: когда он долистан до края, короткий жест привязка вернула бы назад, поэтому листаем идею сами
+let fin=null;deck.addEventListener('touchstart',e=>{goal=null;const q=e.touches[0];fin=e.touches.length===1?{x:q.clientX,y:q.clientY,i:row(),up:room(-1),down:room(1)}:null},{passive:true});
+deck.addEventListener('touchend',e=>{const f=fin,q=e.changedTouches[0];fin=null;if(!f)return;const dx=q.clientX-f.x,dy=q.clientY-f.y,d=dy<0?1:-1;if(Math.abs(dy)<60||Math.abs(dy)<Math.abs(dx)*1.5||(d>0?f.down:f.up))return;
+if(rows[f.i+d])go(f.i+d,col(rows[f.i+d]))},{passive:true});
+// колесо мыши: одного щелчка мало для привязки, браузер вернул бы экран назад. Поэтому щелчок сразу листает, а слабый жест дотягиваем
+let g=null,gt,hold=0;deck.addEventListener('wheel',e=>{if(e.ctrlKey)return;const now=performance.now(),sx=e.shiftKey&&!e.deltaX,dx=sx?e.deltaY:e.deltaX,dy=sx?0:e.deltaY,u=e.deltaMode?40:1,horiz=Math.abs(dx)>Math.abs(dy),d=Math.sign(horiz?dx:dy);if(!d)return;
+if(now<hold)return e.preventDefault();const turn=()=>horiz?side(d):idea(d);
+if(!g){goal=null;g={at:[row(),col(rows[row()])],sum:0,free:horiz||!room(d),click:Math.abs(horiz?dx:dy)*u>=80};if(g.free&&g.click){e.preventDefault();g=null;hold=now+350;return turn()}}
+g.sum+=(horiz?dx:dy)*u;g.turn=turn;clearTimeout(gt);gt=setTimeout(()=>{const q=g;g=null;if(q.free&&!goal&&Math.abs(q.sum)>=40&&row()===q.at[0]&&col(rows[q.at[0]])===q.at[1])q.turn()},180)},{passive:false});
+addEventListener('keydown',e=>{const k=e.key,t=e.target;if(e.defaultPrevented||e.ctrlKey||e.metaKey||e.altKey)return;
+// M по месту клавиши, чтобы работало и в русской раскладке
+if(e.code==='KeyM'&&!t.matches?.('input:not([type=checkbox],[type=range]),textarea,select,[contenteditable]')){e.preventDefault();return e.repeat||(map.open?map.close():openMap())}
+if(map.open){const v={ArrowRight:[0,1],ArrowLeft:[0,-1],ArrowDown:[1,0],ArrowUp:[-1,0]}[k];if(!v)return;e.preventDefault();const i=cards.findIndex(c=>c.includes(t)),[a,b]=i<0?(goal||at):[clamp(i+v[0],cards.length),cards[i].indexOf(t)+v[1]];const q=cards[a][clamp(b,cards[a].length)];q.focus({preventScroll:true});return q.scrollIntoView({block:'nearest',inline:'center'})}
+if(t.matches?.('input:not([type=checkbox]),textarea,select,[contenteditable]'))return;if(k===' '&&t.matches?.('button,input,a,summary,[role=button]'))return;
+const d={ArrowRight:1,ArrowLeft:-1,ArrowDown:1,ArrowUp:-1,PageDown:1,PageUp:-1,' ':e.shiftKey?-1:1}[k];if(!d)return;e.preventDefault();
+if(k==='ArrowRight'||k==='ArrowLeft')return e.repeat||side(d);
+if(room(d))return slide(d*(k.startsWith('Arrow')?110:deck.clientHeight*.8));if(!e.repeat)k.startsWith('Arrow')?idea(d):line(d)});
+const openMap=()=>{map.showModal();const [i,j]=goal||at;cards[i][j].focus();cards[i][j].scrollIntoView({block:'center',inline:'center'})};$('mapb').onclick=openMap;$('mapx').onclick=()=>map.close();
+const fromHash=()=>{const m=/^#s(\d+)-(\d+)$/.exec(location.hash);return m&&rows[m[1]-1]?[m[1]-1,m[2]-1]:null};
+addEventListener('hashchange',()=>{const h=fromHash();if(h&&(h[0]!==at[0]||h[1]!==at[1]))go(...h,{now:1})});
+let w=0,hh=0;new ResizeObserver(()=>{if(deck.clientWidth===w&&deck.clientHeight===hh)return;w=deck.clientWidth;hh=deck.clientHeight;const g=goal||at;go(...g,{now:1,keep:1})}).observe(deck);
+at=fromHash()||at;at[1]=clamp(at[1],rows[at[0]].s.length);go(...at,{now:1})}
+const paint=()=>{document.querySelectorAll('canvas').forEach(c=>delete c.cols);dispatchEvent(new Event('resize'))};addEventListener('resize',()=>{for(const q of Dish.all)if(q.s)draw(q.cv,q.s,q.o)});new MutationObserver(paint).observe(document.documentElement,{attributeFilter:['data-theme']});matchMedia('(prefers-color-scheme: dark)').addEventListener('change',paint);
+requestAnimationFrame(loop);
+{
+// Одна клетка: та же модель Grow, только среди генов нет divide и die.
+// Вставлять внутрь общего блока страницы после eye, css и words. Экраны находятся по [data-cell], от номера экрана ничего не зависит.
+{const PR=o=>Object.entries(o).map(([n,[d,e]])=>`protein ${n} decay ${d} egg ${e||0}\n`).join(''),hue=['tip','ban','thicken','stem','rest','age'],LEN=360;
+const sets=[['Эстафета','Первый белок поднимает второй, второй поднимает третий, а сам тает. Волна проходит один раз. Капни a, и она пойдёт снова.',PR({a:[.006,1],b:[.01],c:[.01],d:[.01]})+'make b 0.012 when a > 0.6\nmake c 0.012 when b > 0.4\nmake d 0.012 when c > 0.4',4],
+['Качели','Белок a поднимает b, а b гасит a. Они гоняются друг за другом без остановки.',PR({a:[.02],b:[.02]})+'make a 0.02 when b < 0.5\nmake b 0.02 when a > 0.5',2],
+['Кольцо','Каждый гасит следующего. Получаются ровные часы. Такое кольцо из трёх генов собирали в живых бактериях.',PR({a:[.02,1],b:[.02],c:[.02]})+'make a 0.02 when c < 0.5\nmake b 0.02 when a < 0.5\nmake c 0.02 when b < 0.5',3],
+['Часы в часах','Медленное кольцо x, y, z включает и выключает быстрое кольцо a, b, c. Клетка тикает пачками.',PR({a:[.05,1],x:[.006,1],b:[.05],c:[.05],y:[.006],z:[.006]})+'make x 0.006 when z < 0.5\nmake y 0.006 when x < 0.5\nmake z 0.006 when y < 0.5\nmake a 0.05 when c < 0.5\nmake b 0.05 when a < 0.5\nmake c 0.05 when b < 0.5\nmake c 0.05 when x < 0.5',2]];
+const rnd1=()=>{const R=Math.random;for(let n=1;;n++){const P=new Uint8Array(NP*4);for(let i=0;i<NP;i++)P[i*4+1]=255;for(let i=0;i<5;i++){P[i*4+1]=enc(.01*8**R());P[i*4+3]=R()<.5?255:0}
+const genes=[...Array(9)].map((_,i)=>{const p=i<5?i:R()*5|0;return Uint8Array.of(1,p,P[p*4+1],0,1+(R()*2|0)<<6|(R()*5|0),enc(.2+.6*R()))}),G={names:[...'abcde'],P,genes},s=new Grow(G),lo=Array(5).fill(1),hi=Array(5).fill(0);
+for(let i=0;i<700;i++){s.step();if(i>=300)for(let k=0;k<5;k++){const q=s.v[0][s.slot[k]];lo[k]=Math.min(lo[k],q);hi[k]=Math.max(hi[k],q)}}if(hi.filter((h,k)=>h-lo[k]>.2).length>1||n>300){const q=[0,1,2,3,4].sort((a,b)=>hi[b]-lo[b]-hi[a]+lo[a]);return[G,n,q.slice(0,2)]}}};
+const cells=[];const mount=(root,list)=>{const box=root.querySelector('.cell'),el={};box.innerHTML=`<div>${list.length>1?'<div class="row pick" role="group" aria-label="Какая система в клетке"></div>':''}<p class="note"></p><div class="lines gene"></div></div><div class="right"><canvas class="plot" role="img" aria-label="Количество каждого белка по времени"></canvas><div class="under"><div><div class="row drop"></div><p class="dim">Нажми на белок, чтобы капнуть его в клетку.</p><button class="alt stop">Пауза</button>${list[0]===4?' <button class="next1">Другая</button>':''}</div><div><canvas class="loop" role="img" aria-label="Два белка друг против друга"></canvas><small class="axes"></small></div></div></div>`;
+const $=k=>el[k]??=box.querySelector(k);
+let G,s,H=[],run=!calm,main=9,pair=[0,1];const ids=()=>G.names.map((_,i)=>i),col=i=>`var(--${hue[i]})`,cv=$('.plot'),ph=$('.loop');eye.observe(cv);
+const step=()=>{s.step();H.push(G.names.map((_,i)=>s.slot[i]>=0?s.v[0][s.slot[i]]:0));if(H.length>LEN)H.shift()};
+const fit=q=>{const d=Math.min(devicePixelRatio||1,2),W=q.clientWidth*d|0,h=q.clientHeight*d|0;if(q.width!==W||q.height!==h){q.width=W;q.height=h}const x=q.getContext('2d');x.clearRect(0,0,W,h);x.lineJoin='round';return[x,W,h,d]};
+const show=()=>{const c=cv.cols??=hue.map(n=>css(cv.parentElement,n)),[x,W,h,d]=fit(cv),Y=v=>h-3*d-v*(h-6*d);x.strokeStyle='#ffffff33';x.lineWidth=d;for(const v of [0,.5,1]){x.beginPath();x.moveTo(0,Y(v));x.lineTo(W,Y(v));x.stroke()}
+for(const i of ids().reverse()){x.beginPath();H.forEach((q,t)=>x.lineTo(t*W/(LEN-1),Y(q[i])));x.strokeStyle=c[i];x.globalAlpha=i<main?1:.3;x.lineWidth=(i<main?3:1.5)*d;x.stroke()}x.globalAlpha=1;
+const [f,w,e,d2]=fit(ph),X=v=>4*d2+v*(w-8*d2),Z=v=>e-X(v);f.strokeStyle='#ffffff33';f.lineWidth=d2;f.strokeRect(d2/2,d2/2,w-d2,e-d2);f.beginPath();H.forEach(q=>f.lineTo(X(q[pair[0]]),Z(q[pair[1]])));f.strokeStyle='#fff';f.lineWidth=1.5*d2;f.globalAlpha=.6;f.stroke();f.globalAlpha=1;const l=H.at(-1);if(l){f.beginPath();f.arc(X(l[pair[0]]),Z(l[pair[1]]),5*d2,0,7);f.fillStyle=c[pair[0]];f.fill()}};
+const say1=g=>words(G,g).map(([t,b,k])=>`<i class="${k}"${G.names.includes(t)?` style="color:${col(G.names.indexOf(t))}"`:''}>${t.replace('<','&lt;')}</i>`).join(' ');
+const set=i=>{let note;pair=i===3?[0,2]:[0,1];if(i===sets.length){const [g,n,q]=rnd1();G=g;pair=q;main=5;note=`Гены выпали случайно. Эта система нашлась с ${n}-й попытки. `}else{G=parse(sets[i][2]);main=sets[i][3];note=sets[i][1]}
+s=new Grow(G);H=[];$('.note').textContent=note;$('.axes').textContent=`${G.names[pair[1]]} против ${G.names[pair[0]]}`;$('.lines').innerHTML=G.genes.map((g,j)=>`<label><input type="checkbox" checked data-j="${j}"><span>${say1(g)}</span></label>`).join('');
+$('.drop').innerHTML=G.names.map((n,j)=>`<button data-j="${j}" aria-label="Капнуть белок ${n}"><b style="color:${col(j)}">${n}</b></button>`).join('');if($('.pick'))[...$('.pick').children].forEach(b=>b.ariaPressed=String(+b.dataset.i===i));if(calm)for(let t=0;t<LEN;t++)step();show()};
+if($('.pick')){$('.pick').innerHTML=list.map(i=>`<button data-i="${i}">${sets[i][0]}</button>`).join('');$('.pick').onclick=e=>{const b=e.target.closest('button');if(b)set(+b.dataset.i)}}
+if($('.next1'))$('.next1').onclick=()=>set(4);
+const more=()=>{if(calm)for(let t=0;t<120;t++)step();show()};
+$('.lines').onchange=e=>{const g=s.live[+e.target.dataset.j];g.on=+e.target.checked;e.target.nextElementSibling.className=g.on?'':'no';more()};
+$('.drop').onclick=e=>{const b=e.target.closest('button');if(b){const k=s.slot[+b.dataset.j];if(k>=0)s.v[0][k]=1;more()}};
+$('.stop').onclick=()=>{run=!run;$('.stop').textContent=run?'Пауза':'Пуск'};$('.stop').textContent=run?'Пауза':'Пуск';
+let beat=0;const go1=()=>{if(run&&vis.get(cv)&&++beat&1){step();show()}requestAnimationFrame(go1)};addEventListener('resize',show);set(list[0]);go1();
+cells.push({set,run:n=>{for(let i=0;i<n;i++)step();show();const l=H.slice(-250);return G.names.map((q,i)=>q+' '+Math.min(...l.map(h=>h[i])).toFixed(2)+'-'+Math.max(...l.map(h=>h[i])).toFixed(2)).join(', ')+' клеток '+s.at.length}})};
+document.querySelectorAll('[data-cell]').forEach(q=>mount(q,q.dataset.cell.split(',').map(Number)));window.T1=cells}
+
+}
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body></html>

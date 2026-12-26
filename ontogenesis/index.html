@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>Как симулируют онтогенез</title><meta name="description" content="Статья с живыми картинками: как из одной клетки получается тело и как это считают. Лучше начать с неё."><link rel="canonical" href="https://elqver.github.io/morphogenesis/ontogenesis/"><meta property="og:type" content="website"><meta property="og:locale" content="ru_RU"><meta property="og:title" content="Как симулируют онтогенез"><meta property="og:description" content="Статья с живыми картинками: как из одной клетки получается тело и как это считают. Лучше начать с неё."><meta property="og:url" content="https://elqver.github.io/morphogenesis/ontogenesis/"><meta property="og:image" content="https://elqver.github.io/morphogenesis/previews/ontogenesis.jpg"><meta name="twitter:card" content="summary_large_image">
+
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=Unbounded:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6c9d4,#2a0f2e);--ink:light-dark(#2b0f3a,#fde6ec);--soft:light-dark(#fbe2e8,#3b1840);--deep:light-dark(#5b2184,#4a1a63);--line:light-dark(#2b0f3a40,#fde6ec40);--bar:light-dark(#5b2184,#d99be8);--f:light-dark(#ffffff70,#00000038)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Golos Text",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(36px,4.5vw,64px) max(5vw,16px)}.in{max-width:1180px;margin:auto}
+h1,h2{font-family:Unbounded,"Golos Text",sans-serif;font-weight:600;line-height:1.12;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,4.6vw,52px)}h2{font-size:clamp(24px,2.9vw,34px);margin-bottom:16px}
+p{margin:0 0 13px;max-width:66ch}a{color:inherit;text-underline-offset:3px}a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:3px solid #ffc62e;outline-offset:3px}
+sup{line-height:0}canvas,svg{display:block;width:100%}canvas{touch-action:pan-y}figure{margin:0}figcaption{font-size:14px;line-height:1.45;margin-top:12px}
+.hero{padding-block:clamp(20px,3vw,40px)}.hero .in,.ch .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px 56px;align-items:center}
+#emb{aspect-ratio:1;max-height:76vh;cursor:grab}.hero p{font-size:19px;margin:18px 0}
+.ch:nth-of-type(odd){background:var(--soft)}.ch:nth-of-type(even) figure{order:-1}
+.deep{background:var(--deep)!important;color:#fdeaf0;--line:#fdeaf040;--f:#0000002e}
+.dish{aspect-ratio:1;background:#2a0f2e;border-radius:50%;max-width:440px;margin:auto;cursor:pointer}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:16px}.pair b{display:block;text-align:center;margin-top:8px;font-size:15px}
+.f{display:block;overflow-x:auto;white-space:nowrap;font:500 18px/1.6 Cambria,"STIX Two Math",Georgia,serif;margin:0 0 13px;padding:8px 16px;border-radius:10px;background:var(--f)}
+.src{border-top:1px solid var(--line);padding-top:12px;margin-top:18px;font-size:15px;max-width:none}
+.wide .in{display:block}.kinds{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;margin:22px 0 28px}.kinds svg{aspect-ratio:1;border-radius:16px;background:#2a0f2e}.kinds b{display:block;margin-top:10px}.kinds span{font-size:15px;line-height:1.4;display:block}
+.r{display:grid;grid-template-columns:200px minmax(0,1fr);gap:2px 16px;align-items:center;padding:5px 0}.b{display:flex;align-items:center;gap:10px}.b i{height:24px;background:var(--bar);border-radius:0 12px 12px 0;flex:none}.b b{white-space:nowrap;font-size:15px}.goal i{background:#ffc62e}
+.cols{columns:2;column-gap:56px;margin-top:22px}.cols p{break-inside:avoid;max-width:none}
+button{font:600 16px "Golos Text",sans-serif;min-height:44px;padding:8px 18px;border:0;border-radius:22px;background:#ffc62e;color:#2b0f3a;cursor:pointer}
+@media(max-width:820px){.hero .in,.ch .in{grid-template-columns:minmax(0,1fr)}.hero canvas{max-height:52vh;max-width:52vh;margin:auto}.hero canvas,.ch figure{order:-1}.dish{max-width:360px}.pair .dish{max-width:none}.cols{columns:1}.kinds{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.r{grid-template-columns:minmax(0,1fr)}}
+</style></head><body>
+<header class="band hero"><div class="in"><div><h1>Как симулируют онтогенез</h1>
+<p>Онтогенез — это путь от одной клетки до целого тела. Никто не держит в руках чертёж, а форма всё равно получается. Разберём, как это работает и как это считают, от простого к сложному.</p>
+<button id="again">Вырастить заново</button></div>
+<figure><canvas id="emb" role="img" aria-label="Трёхмерный эмбрион растёт из одной клетки"></canvas><figcaption>Живая модель, её можно крутить. Клеток сейчас: <b id="n">1</b>. К концу статьи станет понятно, в чём она жульничает.</figcaption></figure></div></header>
+<main>
+<section class="band ch"><div class="in"><div><h2>Все клетки запускают одну программу</h2>
+<p>У нейрона и клетки кожи один и тот же геном. Разница в том, какие гены сейчас включены. Программисту это знакомо: код общий, состояние у каждого экземпляра своё.</p>
+<p>Ген можно считать функцией, белок переменной. Включённый ген производит белок, а некоторые белки включают и выключают другие гены. Получается сеть с обратными связями, и у неё есть устойчивые состояния. Грубо говоря, тип клетки и есть такое состояние.</p>
+<p>Для симуляции хватает малого. Клетка на каждом шаге читает концентрации и пересчитывает, какие гены включены. Потом она действует: выделяет или поглощает белки, делится, умирает, меняет роль или ждёт.</p>
+<p>Выделение и поглощение здесь главное. Так клетка меняет среду, которую на следующем шаге прочитают соседи. Через эту петлю клетки и договариваются между собой.</p>
+<p class="src">Источники: <a href="https://www.youtube.com/watch?v=1xo3Vbew59w">«Симуляция Онтогенеза», часть 1</a> · <a href="https://lifehacker.ru/beskonechnoe-chislo-samyh-prekrasnyh-form/">книга Шона Кэрролла о генах развития</a>, на русском · <a href="https://biomedical-sciences.ed.ac.uk/news/archives/2014/book-life-unfolding">Davies, Life Unfolding</a></p></div>
+<figure id="gen"></figure></div></section>
+
+<section class="band ch"><div class="in"><div><h2>Градиент говорит клетке, где она</h2>
+<p>Если код один, откуда клетка знает своё место? Самый простой ответ: на краю ткани есть источник белка. Белок расползается и распадается, поэтому рядом его много, а вдали мало. Клетка сравнивает концентрацию с порогами и выбирает роль.</p>
+<span class="f">c(x) = c₀·e<sup>−x/λ</sup>,&emsp;λ = √(D/k)</span>
+<p>Это готовый ответ для одного источника и одной оси. В симуляции источников много, выделять белок может каждая клетка, поэтому концентрацию считают по шагам, разностной схемой:</p>
+<span class="f">c ← c + Δt·( D·Σ(c<sub>соседа</sub> − c)/h² + s − k·c )</span>
+<p>Здесь D — скорость диффузии, k — скорость распада, s — сколько белка выделяет сама клетка, h² — множитель, который зависит от решётки. Из первой формулы видна слабость: λ не зависит от размера тела. Вырасти ткань вдвое, и полосы не растянутся вместе с ней. Пропорции приходится держать отдельным механизмом.</p>
+<p><b>Спорно.</b> Живые градиенты шумят. Ошибка границы равна λ/√n, где n — число молекул, которые клетка успела посчитать, а вдали от источника их почти нет. В нашей детерминированной модели шума не будет, и границы выйдут подозрительно ровными. Я бы добавил шум с фиксированным зерном: запуск повторяется, но геном учится быть устойчивым.</p>
+<p class="src">Источники: <a href="https://www.youtube.com/watch?v=C-QdAkdivac">часть 2, HOX-гены</a> · <a href="https://uhra.herts.ac.uk/id/eprint/13275/1/902862.pdf">Knabe и др., 2008</a>: клетки сами создают градиенты · <a href="https://vimeo.com/145743469">ролик Рене Дурса</a> и <a href="https://riuma.uma.es/xmlui/bitstream/handle/10630/6846/EmbryomorphicEngineering.pdf?sequence=1">его статья</a></p></div>
+<figure><canvas class="dish" id="flag" role="img" aria-label="Диск клеток с тремя полосами по градиенту"></canvas><figcaption>Белок (жёлтый фон) идёт слева, и клетки меняют роль, когда он проходит порог. Потом появляется рана: соседи делятся, а новые клетки читают роль из градиента. Ранить можно и кликом, цикл идёт по кругу.</figcaption></figure></div></section>
+
+<section class="band ch"><div class="in"><div><h2>Клетка видит число, а не карту</h2>
+<p>Знает ли клетка градиент? Для выбора роли обычно хватает концентрации. Белок садится на рецепторы, сигнал идёт в ядро, а генная сеть превращает плавное число в чёткое решение. Важно и время: долгий сигнал действует не так, как короткий.</p>
+<p>Направление клетка узнаёт иначе: сравнивает свои края. Амёба замечает разницу всего в 1–5%. В ткани мухи градиент сдвигает белок к одному краю клетки, она вытягивается и делится вдоль этой оси.</p>
+<p><b>Спорно.</b> Для крыла мухи предлагали, что клетки растут в ответ на крутизну градиента, но против этого есть сильные данные. Поэтому я бы разделил: делиться ли, решают гены по концентрации, а градиент подсказывает только сторону.</p>
+<p class="src">Источники: <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5516147/">как клетки читают сигнал</a> · <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2572938">точность амёбы</a> · <a href="https://genesdev.cshlp.org/content/25/2/131.full">ось деления у мухи</a> · <a href="https://pmc.ncbi.nlm.nih.gov/articles/pmid/20182606">спор о крыле</a> · подробный разбор с вариантами в базе</p></div>
+<figure id="rec"></figure></div></section>
+
+<section class="band ch"><div class="in"><div><h2>Узор может возникнуть и без источника</h2>
+<p>В 1952 году Тьюринг показал странную вещь: диффузия, которая обычно всё размазывает, может создавать узор. Нужны два вещества. Одно усиливает само себя, второе его подавляет и расползается быстрее. Тогда небольшая неровность вырастает в пятно, а вокруг него новые пятна появиться не могут.</p>
+<p>У такого узора есть собственный шаг, его задают скорости реакций и диффузии. Поэтому на большом теле полос будет больше. У градиента наоборот: число зон постоянно, но плывут пропорции. В живых эмбрионах эти два механизма часто работают вместе.</p>
+<p><b>Спорно.</b> Модель на картинке часто называют узором Тьюринга, но строго это не так. У Тьюринга однородная ткань теряет устойчивость от малейшего шума. Здесь пустое состояние устойчиво, и без начальной капли не случится ничего.</p>
+<p class="src">Источники: <a href="https://www.mit.edu/~kardar/research/seminars/EPB/Turing.pdf">Тьюринг, 1952</a>, и <a href="https://embryo.asu.edu/pages/chemical-basis-morphogenesis-1952-alan-m-turing">короткий пересказ</a> · <a href="https://cob.silverchair.com/dev/article-pdf/1840574/dev114991.pdf">Green и Sharpe, 2015</a>: как сочетаются узоры и градиенты</p></div>
+<figure><canvas class="dish" id="tur" role="img" aria-label="Узор реакции и диффузии"></canvas><figcaption>Близкий родственник, модель Грея и Скотта: здесь вещество поедает «корм», а не встречает подавителя. Кликни, чтобы добавить каплю.</figcaption></figure></div></section>
+
+<section class="band ch"><div class="in"><div><h2>Расти можно изнутри или с края</h2>
+<p>Пока мы красили готовую ткань. Теперь пусть она растёт. Если клетки неподвижны, поделиться может только та, у которой рядом пусто. Растёт одна поверхность, и число клеток увеличивается примерно как t³. Если клетки раздвигают соседей, делятся все, и рост идёт как 2<sup>t</sup>.</p>
+<p>Разница огромная. Миллион клеток при удвоении получается за 20 поколений. Шар из миллиона неподвижных клеток имеет радиус около 55 клеток, значит, поколений нужно не меньше 55.</p>
+<p>Мы выбрали неподвижные клетки. Это проще считать, но наше тело будет расти скорее как коралл, чем как эмбрион.</p>
+<p><b>Спорно.</b> Есть компромисс: сдвигать цепочку соседей до ближайшей пустоты, как справа на картинке. Рост изнутри вернётся, но параллельный счёт усложнится: две цепочки могут претендовать на одно место.</p>
+<p class="src">Источники: <a href="https://arxiv.org/pdf/0705.1309">Devert и др., 2007</a>: рост на сетке, который сам останавливается · <a href="https://www.embl.org/news/science/digital-zebrafish-embryo-provides-the-first-complete-developmental-blueprint-of-a-vertebrate/">цифровой эмбрион рыбки данио</a>: все клетки за 24 часа</p></div>
+<figure><div class="pair"><div><canvas class="dish" id="eden" role="img" aria-label="Рост только с края"></canvas><b>Неподвижные: <span id="ne"></span></b></div><div><canvas class="dish" id="push" role="img" aria-label="Рост с расталкиванием соседей"></canvas><b>Толкаются: <span id="np"></span></b></div></div><figcaption>Одинаковая вероятность деления. Чем светлее клетка, тем больше делений у неё в роду.</figcaption></figure></div></section>
+
+<section class="band ch"><div class="in"><div><h2>Складки делает физика, а не геном</h2>
+<p>Мозг, кишечник и ухо — это изогнутые листы ткани. Записывать каждую извилину в геном не нужно. Если лист растёт быстрее, чем позволяет место вокруг, он сомнётся сам. Гены задают скорость роста и жёсткость, остальное делает механика.</p>
+<p>Правила простые: клетка тянется к середине между соседями и отталкивается от всех, кто слишком близко. На похожих правилах Энди Ломас вырастил формы из 50 с лишним миллионов клеток, совсем без генов.</p>
+<p>Нам это важно вот почему. Неподвижные клетки не могут согнуть лист. Форму уха можно нарастить с края и подрезать гибелью клеток, но тогда каждый изгиб придётся закодировать сигналами.</p>
+<p><b>Спорно.</b> «Физика, а не геном» — это преувеличение. Механика объясняет, почему складки есть и какой у них шаг. Но крупные складки у особей одного вида ложатся похоже, и тут без разметки генами, скорее всего, не обойтись.</p>
+<p class="src">Источники: <a href="https://vimeo.com/134814340">Hybrid Forms</a> и <a href="https://vimeo.com/93056665">Cellular Forms</a>, смотреть обязательно · <a href="https://andylomas.com/extra/andylomas_paper_cellular_forms_aisb50.pdf">как это сделано</a> · <a href="https://ddd.uab.cat/pub/artpub/2024/pmc_11788879/pmc_11788879.pdf">какие формы даёт одна механика</a> · <a href="https://www.nhbs.com/biological-physics-of-the-developing-embryo-book">книга о физике эмбриона</a></p></div>
+<figure><canvas class="dish" id="fold" role="img" aria-label="Растущая линия клеток складывается в извилины"></canvas><figcaption>Замкнутая цепочка клеток, которым тесно. Кликни, чтобы начать сначала.</figcaption></figure></div></section>
+
+<section class="band ch wide"><div class="in"><h2>Клетку в программе рисуют четырьмя способами</h2><p>Чем честнее механика, тем дороже каждая клетка. Отсюда и разброс в масштабах.</p>
+<div class="kinds" id="kinds"></div>
+<p>Сколько клеток было в работах. Каждый равный отрезок полосы — это рост в 10 раз.</p><div id="bars"></div>
+<div class="cols"><p>Модели с генами пока маленькие, а большие обходятся без генов или почти без них. Память тут ни при чём: миллион клеток по 16 белков в двух копиях занимает 128 МБ. Дороже обмен с соседями при диффузии и, главное, поиск генома. Сложные формы редки и хрупки, поэтому нужны тысячи запусков.</p>
+<p>У сетки есть ловушка: она сама искажает форму, и шар легко становится гранёным. Поэтому проверка «шар или куб» нам нужна с первого дня.</p></div>
+<p class="src">Источники: <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5330541">пять подходов на одинаковых задачах</a> · <a href="https://ddd.uab.cat/pub/artpub/2021/pmc_33626036/pmc_33626036.pdf">почему сложные формы редки</a> · код: <a href="https://github.com/PhantomOtter/Gell">Gell</a>, <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5841829/">PhysiCell</a>, <a href="https://arxiv.org/abs/2301.06984">BioDynaMo</a>, <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11052725/">SimuCell3D</a>, <a href="https://morpheus.gitlab.io">Morpheus</a></p></div></section>
+
+<section class="band ch wide deep"><div class="in"><h2>Теперь соберём всё вместе</h2><div class="cols">
+<p><b>В чём жульничает эмбрион сверху.</b> Его план тела лежит снаружи: клетка просто проверяет, хватает ли сигнала в соседней точке, а сигнал нарисовал я. Это лепка, а не онтогенез. В настоящем развитии поле создают сами клетки.</p>
+<p><b>Что уже умеют.</b> В jax-morph клетка читает концентрации и градиенты, а связи генов подбирает обучение. Клеток там около 120. В нейронных автоматах одно обученное правило растит картинку из одной клетки и залечивает раны.</p>
+<p><b>Что хотим мы.</b> Гены, градиенты и миллионы клеток в 3D сразу. В этом поиске такого не нашлось. Разумный путь: искать геном на тысячах клеток, а на миллионе снимать.</p>
+<p><b>Что решить первым.</b> Можно ли клеткам толкаться? От ответа зависит, растёт ли тело изнутри и появятся ли складки. Я бы начал с неподвижных и вырастил шар, потом вытянутое тело, потом ухо.</p></div>
+<p class="src">Источники: <a href="https://arxiv.org/html/2407.06295v1">jax-morph, 2024</a>, и <a href="https://github.com/fmottes/jax-morph/">код</a> · <a href="https://distill.pub/2020/growing-ca">Growing Neural Cellular Automata</a>, интерактивная статья, и <a href="https://arxiv.org/abs/2103.08737v2">то же в 3D</a> · <a href="https://www.youtube.com/watch?v=Pp1y8FpifSE">«Симуляция Онтогенеза», часть 3</a> · учебник: <a href="https://msupress.com/en/catalogue/books/book/osnovy-obshchey-embriologii">Белоусов, «Основы общей эмбриологии»</a></p>
+<p class="src">Модели на странице упрощённые, оценки для нашего проекта посчитал я. Ролики я не смотрел, статьи читал не целиком, код не запускал. Остальные источники и список непроверенного лежат в базе. 25 декабря 2026.</p></div></section></main>
+<script>{
+const $=i=>document.getElementById(i),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+$('bars').innerHTML=[['jax-morph, с генами',120,'около 120'],['Автомат Minecraft',3000,'больше 3000 блоков'],['EmbryoMaker, с генами',5000,'до 5000'],['SimuCell3D',125000,'125 тысяч'],['PhysiCell',1e6,'до 1 млн'],['Gell',1e6,'почти 1 млн'],['Наша цель',3e6,'миллионы, с генами',1],['Энди Ломас',5.4e7,'52–56 млн'],['BioDynaMo',1.72e9,'1,72 млрд агентов']].map(([t,n,s,g])=>`<div class="r${g?' goal':''}"><span>${t}</span><div class="b"><i style="width:${Math.log10(n)*(innerWidth<561?6:7.4)}%"></i><b>${s}</b></div></div>`).join('').replace(/^/,'');
+// общий запуск: считаем только то, что на экране
+const run=(c,step,part=0)=>{let on=false;const io=new IntersectionObserver(e=>{const w=on;on=e.at(-1).isIntersecting;if(on&&!w)requestAnimationFrame(f)},{threshold:part});const f=t=>{if(!on)return;step(t);requestAnimationFrame(f)};io.observe(c)};
+const fit=(c,s)=>{c.width=c.height=s;return c.getContext('2d')};
+const at=(c,e,s)=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)/r.width*s,(e.clientY-r.top)/r.height*s]};
+
+{ // эмбрион на решётке с 12 соседями
+const S=900,c=$('emb'),x=fit(c,S),N=[];for(const a of[-1,1])for(const b of[-1,1])N.push([a,b,0],[a,0,b],[0,a,b]);
+const src=[];for(let i=0;i<=26;i++){const u=i/26,a=-2.25+u*4.3,R=12.5;src.push([Math.cos(a)*-R*.95,Math.sin(a)*R,0,u<.2?6.6-u*6:u<.7?5.1:5.1*(1-(u-.7)*2.5),u])}
+for(const[k,z]of[[10,1],[10,-1],[19,1],[19,-1]]){const s=src[k];for(let q=1;q<5;q++)src.push([s[0]+q*1.1,s[1]+q*.3,z*(3+q*1.35),2.5,s[4]])}
+const pal=['#ffc62e','#ff9a3c','#f4623a','#e23a62','#b92e86','#8a2f9e','#5b2184'];
+const spr=pal.map(p=>{const k=document.createElement('canvas'),g=fit(k,64),h=g.createRadialGradient(23,20,2,32,32,31);h.addColorStop(0,'#fff');h.addColorStop(.22,p);h.addColorStop(.75,p);h.addColorStop(1,'#2b0f3a');g.fillStyle=h;g.beginPath();g.arc(32,32,31,0,7);g.fill();return k});
+const role=(X,Y,Z)=>{let b=9,u=0;for(const s of src){const d=Math.hypot(X-s[0],Y-s[1],Z-s[2])/s[3];if(d<b){b=d;u=s[4]}}return b<1?u:-1};
+let cells,map,front,ang=.5,tilt=.1,drag=0;
+const add=(i,j,k)=>{const u=role(i,j,k);if(u<0)return;const o={p:[i,j,k],c:Math.min(6,u*7|0),age:0};map.set(i+','+j+','+k,o);cells.push(o);front.push(o)};
+const reset=()=>{cells=[];map=new Map();front=[];const s=src[13];let i=Math.round(s[0]),j=Math.round(s[1]);if((i+j)&1)i++;add(i,j,0)};
+const grow=()=>{for(let m=Math.max(1,Math.min(26,cells.length*.035|0));m--&&front.length;){const q=Math.random()*front.length|0,o=front[q],f=N.map(d=>o.p.map((v,i)=>v+d[i])).filter(p=>!map.has(p+'')&&role(...p)>=0);if(!f.length){front.splice(q,1);continue}add(...f[Math.random()*f.length|0])}};
+const draw=()=>{x.clearRect(0,0,S,S);const a=Math.cos(ang),b=Math.sin(ang),e=Math.cos(tilt),h=Math.sin(tilt),v=[];
+for(const o of cells){o.age=Math.min(1,o.age+.07);if(o.age==1&&!o.in)o.in=N.every(d=>map.has(o.p.map((v,i)=>v+d[i])+''));if(o.in)continue;const[X,Y,Z]=[o.p[0]+4,o.p[1],o.p[2]],q=X*a+Z*b,z=-X*b+Z*a;v.push([z*e+Y*h,q,Y*e-z*h,o])}
+v.sort((m,n)=>m[0]-n[0]);for(const[z,X,Y,o]of v){const k=21*(1+z/110),r=k*.86*(.35+.65*o.age);x.drawImage(spr[o.c],S/2+X*k-r,S/2+Y*k-r,2*r,2*r)}$('n').textContent=cells.length.toLocaleString('ru')};
+reset();while(front.length&&(still||cells.length<900))grow();cells.forEach(o=>o.age=1);draw();
+c.onpointerdown=e=>{drag=1;c.setPointerCapture(e.pointerId)};c.onpointerup=c.onpointercancel=()=>drag=0;c.onpointermove=e=>{if(drag){ang-=e.movementX*.01;tilt=Math.max(-1.2,Math.min(1.2,tilt+e.movementY*.01));if(still)draw()}};
+$('again').onclick=()=>{reset();if(still){while(front.length)grow();cells.forEach(o=>o.age=1);draw()}};
+if(!still)run(c,()=>{grow();if(!drag)ang+=.004;draw()});}
+
+{ // градиент, роли, заживление
+const S=600,c=$('flag'),x=fit(c,S),G=31,s=S/G,A=[];for(let j=0;j<36;j++)for(let i=0;i<G+1;i++){const X=(i+(j&1)/2)*s,Y=j*s*.866;A.push({X,Y,g:Math.exp(-X/S*2.2),ok:Math.hypot(X-S/2,Y-S/2)<S*.47,on:1,a:1})}
+for(const o of A)o.nb=A.filter(b=>b!==o&&b.ok&&Math.hypot(b.X-o.X,b.Y-o.Y)<s*1.1);
+const D=A.filter(o=>o.ok),hit=(X,Y)=>{for(const o of D)if(Math.hypot(o.X-X,o.Y-Y)<S*.13)o.on=o.a=0};
+let C,Z,T;const start=()=>{C=new Float32Array(240);Z=C.slice();C[0]=1;T=0;for(const o of D)o.on=o.a=1};
+// белок: источник слева, диффузия и распад, честный расчёт по столбцам в 6 точек
+const flow=n=>{for(;n--;){for(let i=1;i<239;i++)Z[i]=C[i]+.25*(C[i-1]+C[i+1]-2*C[i])-.000121*C[i];Z[0]=1;[C,Z]=[Z,C]}};
+const step=()=>{T++;flow(70);if(T==230)hit(S*.62,S*.4);if(T==390)hit(S*.36,S*.66);if(T==560)start();
+for(const o of D)if(!o.on&&Math.random()<.045&&o.nb.some(b=>b.on&&b.a>.9)){o.on=1;o.a=.2}
+x.clearRect(0,0,S,S);for(let i=0;i<100;i++){x.fillStyle=`rgba(255,198,46,${C[i]*.75})`;x.fillRect(i*6,0,6,S)}
+for(const o of D){if(!o.on)continue;o.a=Math.min(1,o.a+.05);const g=C[Math.max(0,o.X/6|0)];x.fillStyle=g>.5?'#ffc62e':g>.235?'#fde6ec':'#e23a62';x.beginPath();x.arc(o.X,o.Y,s*.43*o.a,0,7);x.fill()}};
+start();if(still){flow(26000);T=1000;step()}c.onclick=e=>{hit(...at(c,e,S));if(still){let k=200;const f=()=>{step();if(k--)requestAnimationFrame(f)};f()}};if(!still)run(c,step,.5)}
+
+{ // Грей и Скотт
+const n=150,c=$('tur'),x=fit(c,n),im=x.createImageData(n,n);let U=new Float32Array(n*n).fill(1),V=new Float32Array(n*n),P=U.slice(),Q=V.slice();
+const drop=(X,Y,r=5)=>{for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++)if(i*i+j*j<=r*r){const k=((Y+j+n)%n|0)*n+((X+i+n)%n|0);V[k]=.5;U[k]=.3}};
+for(let i=0;i<16;i++)drop(Math.random()*n|0,Math.random()*n|0,4);
+const it=()=>{for(let j=0;j<n;j++){const u=(j+n-1)%n*n,d=(j+1)%n*n,r=j*n;for(let i=0;i<n;i++){const k=r+i,l=r+(i+n-1)%n,g=r+(i+1)%n,a=U[k],b=V[k],w=a*b*b;P[k]=a+.2*(U[l]+U[g]+U[u+i]+U[d+i]-4*a)-w+.037*(1-a);Q[k]=b+.1*(V[l]+V[g]+V[u+i]+V[d+i]-4*b)+w-.097*b}}[U,P]=[P,U];[V,Q]=[Q,V]};
+const show=()=>{for(let k=0;k<n*n;k++){const t=Math.min(1,V[k]*3.2);im.data.set([74+t*181,26+t*172,99-t*53,255],k*4)}x.putImageData(im,0,0)};
+for(let i=0;i<1500;i++)it();show();c.onclick=e=>{const p=at(c,e,n);drop(p[0]|0,p[1]|0,8);show()};if(!still)run(c,()=>{for(let i=0;i<10;i++)it();show()})}
+
+{ // растущая складчатая линия
+const S=600,c=$('fold'),x=fit(c,S);let p;const R=15,reset=()=>{p=[];for(let i=0;i<50;i++){const a=i/50*6.283;p.push([S/2+60*Math.cos(a),S/2+60*Math.sin(a)])}};
+const sim=()=>{const H=new Map(),n=p.length,m=p.map(()=>[0,0]);p.forEach((q,i)=>{const k=(q[0]/R|0)*999+(q[1]/R|0);(H.get(k)||H.set(k,[]).get(k)).push(i)});
+p.forEach((q,i)=>{const a=p[(i+n-1)%n],b=p[(i+1)%n],f=m[i];f[0]+=((a[0]+b[0])/2-q[0])*.3;f[1]+=((a[1]+b[1])/2-q[1])*.3;const X=q[0]/R|0,Y=q[1]/R|0;for(let u=-1;u<2;u++)for(let v=-1;v<2;v++)for(const j of H.get((X+u)*999+Y+v)||[])if(j!=i){const dx=q[0]-p[j][0],dy=q[1]-p[j][1],d=Math.hypot(dx,dy)||.1;if(d<R){f[0]+=dx/d*(R-d)*.09;f[1]+=dy/d*(R-d)*.09}}const dx=q[0]-S/2,dy=q[1]-S/2,d=Math.hypot(dx,dy);if(d>S*.43){f[0]-=dx/d*(d-S*.43)*.4;f[1]-=dy/d*(d-S*.43)*.4}});
+p.forEach((q,i)=>{q[0]+=m[i][0];q[1]+=m[i][1]});if(n<950)for(let t=0;t<3;t++){const i=Math.random()*p.length|0,b=p[(i+1)%p.length];p.splice(i+1,0,[(p[i][0]+b[0])/2,(p[i][1]+b[1])/2])}};
+const draw=()=>{x.clearRect(0,0,S,S);x.beginPath();p.forEach(q=>x.lineTo(...q));x.closePath();x.fillStyle='#b92e86';x.fill();x.fillStyle='#ffc62e';for(const q of p){x.beginPath();x.arc(q[0],q[1],4.2,0,7);x.fill()}};
+reset();for(let i=0;i<(still?500:400);i++)sim();draw();c.onclick=()=>{reset();if(still)for(let i=0;i<500;i++)sim();draw()};if(!still)run(c,()=>{sim();draw()})}
+{ // один геном, три состояния
+const G=['A','B','C','D','E'],T=[['нейрон',[1,0,1,0,0],'#8a2f9e'],['мышца',[0,1,1,0,1],'#e23a62'],['кожа',[0,0,1,1,0],'#ff9a3c']];
+$('gen').innerHTML=`<svg viewBox="0 0 560 420" role="img" aria-label="Три клетки с одним геномом и разными включёнными генами">${T.map(([t,g,c],i)=>{const x=[150,410,280][i],y=[125,125,300][i];return`<g transform="translate(${x} ${y})"><path d="M-112 6C-118-60-62-108 6-106 78-104 116-52 110 10 104 74 58 104-6 104-70 102-108 62-112 6Z" fill="${c}"/><path d="M-112 6C-118-60-62-108 6-106-50-84-76-40-70 14-66 58-40 88-6 104-70 102-108 62-112 6Z" fill="#fff" opacity=".16"/><ellipse cy="-6" rx="78" ry="42" fill="#2a0f2e"/>${g.map((v,k)=>`<rect x="${-62+k*26}" y="-24" width="20" height="36" rx="5" fill="${v?'#ffc62e':'#6d4a74'}"/><text x="${-52+k*26}" y="0" text-anchor="middle" font-size="15" font-weight="600" fill="${v?'#2b0f3a':'#fdeaf0'}">${G[k]}</text>`).join('')}<text y="70" text-anchor="middle" font-size="20" font-weight="600" fill="${i==2?'#2b0f3a':'#fff'}">${t}</text></g>`}).join('')}</svg><figcaption>Гены A–E одинаковы у всех, жёлтым показаны включённые. Набор условный.</figcaption>`}
+
+{ // рецепторы клетки в градиенте
+let q=7;const rnd=()=>(q=q*16807%2147483647)/2147483647,dots=[];for(let i=0;i<900&&dots.length<170;i++){const X=rnd()*560,Y=rnd()*400;if(rnd()<Math.exp(-X/230)&&Math.hypot((X-280)/150,(Y-200)/128)>1.12&&dots.every(d=>Math.hypot(d[0]-X,d[1]-Y)>13))dots.push([X,Y])}
+const full=[[1,1,0,1,1,1,1,0,1,1],[1,0,0,1,0,1,1,0,1,0]],R=[];full.forEach((h,k)=>h.forEach((v,i)=>{const a=(i-4.5)*.29+(k?0:Math.PI),c=Math.cos(a),n=Math.sin(a);R.push(`<g transform="translate(${280+140*c} ${200+118*n}) rotate(${Math.atan2(n/118,c/140)*57.3})"><path d="M-6 0H8M8 0L17-7M8 0L17 7" stroke="#fde6ec" stroke-width="4" stroke-linecap="round" fill="none"/>${v?'<circle cx="19" r="6" fill="#ffc62e"/>':''}</g>`)}));
+$('rec').innerHTML=`<svg viewBox="0 0 560 400" role="img" aria-label="Клетка с рецепторами: слева занято 8 из 10, справа 5 из 10" style="border-radius:20px;background:#2a0f2e">${dots.map(d=>`<circle cx="${d[0]}" cy="${d[1]}" r="4.5" fill="#ffc62e" opacity=".75"/>`).join('')}<ellipse cx="280" cy="200" rx="140" ry="118" fill="#b92e86"/><path d="M140 200A140 118 0 0 1 280 82C190 100 172 150 172 200S190 300 280 318A140 118 0 0 1 140 200Z" fill="#fff" opacity=".14"/>${R.join('')}<ellipse cx="280" cy="200" rx="66" ry="50" fill="#5b2184"/><g fill="#fff" text-anchor="middle" font-weight="600"><text x="280" y="195" font-size="19">13 из 20</text><text x="280" y="217" font-size="15">сколько белка</text><text x="180" y="206" font-size="19">8/10</text><text x="380" y="206" font-size="19">5/10</text></g></svg><figcaption>Жёлтые точки — белок, рогатки — рецепторы. Сумма занятых рецепторов говорит, сколько белка вокруг. Разница между краями говорит, с какой стороны его больше. Числа условные.</figcaption>`}
+
+{ // рост с края и рост с расталкиванием
+const S=420,G=37,s=S/G,mid=G>>1,D=[[1,0],[-1,0],[0,1],[0,-1],[1,-1],[-1,1]],pal=['#5b2184','#8a2f9e','#b92e86','#e23a62','#f4623a','#ff9a3c','#ffc62e','#ffe39a'];
+const mk=(id,out,push)=>{const x=fit($(id),S);let m,full;const inside=(q,r)=>Math.max(Math.abs(q),Math.abs(r),Math.abs(q+r))<=mid-1;
+const o={reset(){m=new Map([['0,0',[0,0,0]]]);full=false},step(){for(const[k,c]of[...m]){if(Math.random()>.03)continue;if(!push){const f=D.map(d=>[c[0]+d[0],c[1]+d[1]]).filter(p=>!m.has(p+'')&&inside(...p));if(f.length){const p=f[Math.random()*f.length|0];c[2]++;m.set(p+'',[...p,c[2]])}continue}
+let chain,q,r,e=c,L=1e9;const j=Math.random()*6|0;for(let u=0;u<6;u++){const v=D[(u+j)%6],h=[];let Q=c[0]+v[0],R=c[1]+v[1];while(m.has(Q+','+R)){h.push(m.get(Q+','+R));Q+=v[0];R+=v[1]}if(h.length<L){L=h.length;chain=h;q=Q;r=R;e=v}}const d=e;if(!inside(q,r)){full=true;continue}for(const e of chain.reverse()){e[0]+=d[0];e[1]+=d[1];m.set(e[0]+','+e[1],e)}c[2]++;const n=[c[0]+d[0],c[1]+d[1],c[2]];m.set(n[0]+','+n[1],n)}},
+draw(){x.clearRect(0,0,S,S);for(const c of m.values()){x.fillStyle=pal[Math.min(7,c[2]*.6|0)];x.beginPath();x.arc(S/2+(c[0]+c[1]/2)*s,S/2+c[1]*s*.866,s*.47,0,7);x.fill()}$(out).textContent=m.size},full:()=>full,size:()=>m.size};o.reset();return o};
+const A=mk('eden','ne',0),B=mk('push','np',1);let w=0,t=0;const go=()=>{if(B.full()){if(++w>200){w=0;A.reset();B.reset()}}else{A.step();B.step()}};
+for(let i=0;i<4000&&!B.full()&&(still||B.size()<330);i++)go();A.draw();B.draw();if(!still)run($('eden'),()=>{if(t++%2)return;go();A.draw();B.draw()})}
+
+{ // четыре вида клеток
+const c=['#ffc62e','#ff9a3c','#e23a62','#b92e86','#d99be8'],P=[];for(let j=-1;j<6;j++)for(let i=-1;i<6;i++)P.push([(i+(j&1)/2)*44,j*38,(i*7+j*3+20)%5]);
+const wob=(i,j)=>[Math.sin(i*12.9+j*78.2)*9,Math.sin(i*39.3+j*11.1)*9],hex=(x,y,r,w)=>[0,1,2,3,4,5].map(k=>{const a=k*Math.PI/3+Math.PI/6,X=x+r*Math.cos(a),Y=y+r*Math.sin(a),v=w?wob(Math.round(X),Math.round(Y)):[0,0];return[X+v[0],Y+v[1]]});
+const A=[['Точка сетки','Место фиксировано. Самый дешёвый вариант и наш выбор.',p=>`<polygon points="${hex(p[0],p[1],24)}" fill="${c[p[2]]}" stroke="#2a0f2e" stroke-width="3"/>`],
+['Шарик','Свободно двигается и толкается. Gell, PhysiCell, jax-morph.',p=>{const v=wob(p[0],p[1]);return`<circle cx="${p[0]+v[0]*.6}" cy="${p[1]+v[1]*.6}" r="${20+v[0]*.3}" fill="${c[p[2]]}"/><circle cx="${p[0]+v[0]*.6-6}" cy="${p[1]+v[1]*.6-7}" r="5" fill="#fff" opacity=".6"/>`}],
+['Многоугольник','Общие стенки с натяжением. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4052277">Обзор</a>.',p=>`<polygon points="${hex(p[0],p[1],25.4,1)}" fill="${c[p[2]]}" stroke="#fde6ec" stroke-width="3" stroke-linejoin="round"/>`],
+['Мягкое тело','У каждой своя гибкая оболочка. SimuCell3D.',p=>{const h=hex(p[0],p[1],25.4,1).map(q=>[p[0]+(q[0]-p[0])*.9,p[1]+(q[1]-p[1])*.9]),M=h.map((q,i)=>{const n=h[(i+1)%6];return[(q[0]+n[0])/2,(q[1]+n[1])/2]});return`<path d="M${M[5]}${h.map((q,i)=>`Q${q} ${M[i]}`).join('')}Z" fill="${c[p[2]]}" stroke="#fff" stroke-opacity=".5" stroke-width="2"/><circle cx="${p[0]}" cy="${p[1]}" r="7" fill="#2a0f2e" opacity=".7"/>`}]];
+$('kinds').innerHTML=A.map(([t,d,f])=>`<div><svg viewBox="0 0 190 190" role="img" aria-label="${t}">${P.map(f).join('')}</svg><b>${t}</b><span>${d}</span></div>`).join('')}
+}</script></body></html>

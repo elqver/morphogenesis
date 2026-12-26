@@ -1,0 +1,5096 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <title>Студия роста</title><meta name="description" content="Здесь из роста организма монтируют ролик: срезы, прозрачность, цвет, камера, титры. Удобнее с компьютера."><link rel="canonical" href="https://elqver.github.io/morphogenesis/studio/"><meta property="og:type" content="website"><meta property="og:locale" content="ru_RU"><meta property="og:title" content="Студия роста"><meta property="og:description" content="Здесь из роста организма монтируют ролик: срезы, прозрачность, цвет, камера, титры. Удобнее с компьютера."><meta property="og:url" content="https://elqver.github.io/morphogenesis/studio/"><meta property="og:image" content="https://elqver.github.io/morphogenesis/previews/studio.jpg"><meta name="twitter:card" content="summary_large_image">
+    
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;600&display=swap"
+    />
+    <style>
+      :root,
+:root[data-theme] {
+  color-scheme: dark;
+  --bg: #170d1b;
+  --panel: #24152a;
+  --raise: #3a2443;
+  --ink: #fbeef4;
+  --dim: #cdb4c8;
+  --hot: #ff8a6b;
+  --onhot: #2a0c10;
+}
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+[hidden] {
+  display: none !important;
+}
+html,
+body {
+  height: 100%;
+}
+body {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  color: var(--ink);
+  font:
+    15px/1.4 'Golos Text',
+    system-ui,
+    sans-serif;
+  overflow: hidden;
+}
+header,
+#bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+}
+h1 {
+  font-size: 19px;
+  margin: 0 8px 0 0;
+}
+h2 {
+  font-size: 22px;
+  margin: 0 0 12px;
+}
+.gap {
+  flex: 1;
+}
+button,
+select,
+input[type='number'],
+textarea {
+  font: inherit;
+  color: inherit;
+  background: var(--raise);
+  border: 0;
+  border-radius: 8px;
+  min-height: 36px;
+  padding: 0 12px;
+}
+button {
+  cursor: pointer;
+}
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+button.main,
+button[aria-pressed='true'] {
+  background: var(--hot);
+  color: var(--onhot);
+  font-weight: 600;
+}
+:is(button, select, input, textarea, summary, .key):focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+main {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+}
+#stage {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+  background: #0b060e;
+}
+#frame {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+}
+#frame canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+#over {
+  touch-action: none;
+  cursor: grab;
+}
+#over:active {
+  cursor: grabbing;
+}
+#tool,
+#loose {
+  position: absolute;
+  left: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+#tool {
+  top: 12px;
+}
+#loose {
+  bottom: 12px;
+  right: 12px;
+}
+#loosewhat {
+  background: rgba(23, 13, 27, 0.85);
+  border-radius: 8px;
+  padding: 7px 12px;
+}
+#wait {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  gap: 10px;
+  text-align: center;
+  background: rgba(11, 6, 14, 0.8);
+  padding: 20px;
+}
+#wait p {
+  margin: 0;
+  font-size: 18px;
+  max-width: 46ch;
+}
+progress {
+  width: 100%;
+  accent-color: var(--hot);
+}
+aside {
+  background: var(--panel);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+#tabs {
+  display: flex;
+  gap: 6px;
+  padding: 10px 14px;
+}
+#tabs button {
+  flex: 1;
+  padding: 0 6px;
+}
+#view,
+#text {
+  overflow-y: auto;
+  padding: 0 14px 16px;
+  flex: 1;
+  min-height: 0;
+}
+#text {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+#src {
+  flex: 1 0 280px;
+}
+textarea {
+  width: 100%;
+  resize: none;
+  background: #140a18;
+  padding: 10px;
+  font:
+    13px/1.5 ui-monospace,
+    Menlo,
+    monospace;
+  white-space: pre;
+  overflow: auto;
+}
+#err,
+#gerr {
+  color: #ffb3a0;
+  margin: 0;
+}
+pre {
+  overflow-x: auto;
+  background: #140a18;
+  border-radius: 8px;
+  padding: 10px;
+  font-size: 13px;
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+fieldset {
+  border: 0;
+  border-top: 1px solid var(--raise);
+  margin: 0;
+  padding: 10px 0;
+}
+.sect {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+.sect b {
+  font-size: 16px;
+}
+.sect button {
+  min-height: 32px;
+}
+.f {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr) 68px;
+  gap: 8px;
+  align-items: center;
+  min-height: 36px;
+  color: var(--dim);
+}
+.f.two {
+  grid-template-columns: 92px minmax(0, 1fr);
+}
+.f input[type='range'] {
+  width: 100%;
+  accent-color: var(--hot);
+}
+.f input[type='number'] {
+  width: 100%;
+  min-height: 30px;
+  padding: 0 6px;
+  color: var(--ink);
+}
+.f select,
+.f textarea {
+  width: 100%;
+  color: var(--ink);
+}
+.f textarea {
+  height: 58px;
+  font: inherit;
+  margin: 4px 0;
+  white-space: pre-wrap;
+}
+.f input[type='color'] {
+  width: 100%;
+  height: 34px;
+  border: 0;
+  padding: 0;
+  background: none;
+}
+#pt {
+  background: var(--raise);
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin-bottom: 10px;
+}
+#pt :is(input, select, button) {
+  background: var(--bg);
+}
+footer {
+  background: var(--panel);
+  border-top: 2px solid var(--bg);
+}
+#bar label {
+  color: var(--dim);
+}
+#length {
+  width: 74px;
+}
+#clock {
+  font-weight: 600;
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+  min-width: 118px;
+}
+#info {
+  color: var(--dim);
+  font-variant-numeric: tabular-nums;
+}
+#play {
+  min-width: 84px;
+}
+#scroll {
+  overflow: auto;
+  max-height: 34vh;
+}
+#time {
+  position: relative;
+  min-width: 640px;
+  --name: 132px;
+  touch-action: pan-x pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+#ruler {
+  position: relative;
+  margin: 0 18px 0 var(--name);
+  height: 24px;
+  cursor: ew-resize;
+  touch-action: none;
+}
+#ruler span {
+  position: absolute;
+  top: 2px;
+  transform: translateX(-50%);
+  font-size: 13px;
+  color: var(--dim);
+  pointer-events: none;
+}
+.line {
+  display: flex;
+  height: 27px;
+  border-top: 1px solid var(--bg);
+}
+.line > button {
+  width: var(--name);
+  flex: none;
+  background: none;
+  min-height: 0;
+  border-radius: 0;
+  text-align: left;
+  color: var(--dim);
+  padding: 0 0 0 14px;
+}
+.line > button.loose {
+  color: var(--hot);
+}
+.lane {
+  position: relative;
+  flex: 1;
+  margin-right: 18px;
+  background: linear-gradient(var(--raise), var(--raise)) 0 50% / 100% 2px no-repeat;
+}
+.key {
+  position: absolute;
+  top: 4px;
+  height: 18px;
+  min-width: 18px;
+  margin-left: -9px;
+  padding: 0;
+  border-radius: 9px;
+  background: #c98fc0;
+  cursor: grab;
+  touch-action: none;
+}
+.key.on {
+  background: var(--hot);
+  box-shadow: 0 0 0 2px #fff;
+}
+.key i {
+  position: absolute;
+  right: -8px;
+  top: 0;
+  bottom: 0;
+  width: 11px;
+  cursor: ew-resize;
+}
+.key s {
+  position: absolute;
+  left: 22px;
+  right: 8px;
+  top: 0;
+  font-size: 13px;
+  line-height: 18px;
+  text-decoration: none;
+  color: #2a0c26;
+  overflow: hidden;
+  white-space: nowrap;
+  pointer-events: none;
+}
+#head {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  margin-left: -1px;
+  background: #fff;
+  pointer-events: none;
+}
+#head::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -5px;
+  border: 6px solid transparent;
+  border-top-color: #fff;
+}
+dialog {
+  color: var(--ink);
+  background: var(--panel);
+  border: 0;
+  border-radius: 14px;
+  padding: 20px;
+  width: min(620px, 94vw);
+  max-height: 92vh;
+}
+dialog::backdrop {
+  background: rgba(11, 6, 14, 0.7);
+}
+dialog video {
+  width: 100%;
+  max-height: 50vh;
+  display: block;
+  margin: 12px 0;
+  background: #000;
+}
+#dset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+}
+#gsrc {
+  height: 40vh;
+  margin-bottom: 8px;
+}
+@media (max-width: 860px) {
+  body {
+    height: auto;
+    overflow: auto;
+  }
+  main {
+    display: block;
+  }
+  #stage {
+    height: 56vw;
+    min-height: 240px;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+  }
+  main,
+  footer {
+    flex: none;
+  }
+  body {
+    display: grid;
+  }
+  footer {
+    order: 0;
+  }
+  #view {
+    max-height: 46vh;
+  }
+  button,
+  select {
+    min-height: 44px;
+  }
+  .sect button {
+    min-height: 40px;
+  }
+}
+.hint {
+  margin: 2px 0 6px;
+  font-size: 13px;
+  color: var(--dim);
+}
+
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Студия роста</h1>
+      <select id="organism" aria-label="Организм"></select>
+      <button id="own">Свой геном</button>
+      <span class="gap"></span>
+      <button id="undo" title="Ctrl+Z">Отменить</button
+      ><button id="redo" title="Ctrl+Shift+Z">Вернуть</button>
+      <button id="export" class="main">Сохранить видео</button>
+      
+    </header>
+    <main>
+      <div id="stage">
+        <div id="frame"><canvas id="gl"></canvas><canvas id="over"></canvas></div>
+        <div id="tool" role="group" aria-label="Что двигает мышь">
+          <button id="tcam" aria-pressed="true">Крутить камеру</button
+          ><button id="tcut" aria-pressed="false">Двигать срез</button>
+        </div>
+        <div id="loose" hidden>
+          <span id="loosewhat"></span><button id="commit" class="main">Поставить точки</button
+          ><button id="drop">К сценарию</button>
+        </div>
+        <div id="wait">
+          <p id="waitt" role="status">Запускаю видеокарту</p>
+          <progress id="waitp" max="1" value="0"></progress>
+        </div>
+      </div>
+      <aside>
+        <div id="tabs" role="group" aria-label="Панель">
+          <button id="tview" aria-pressed="true">Настройки кадра</button
+          ><button id="ttext" aria-pressed="false">Сценарий текстом</button>
+        </div>
+        <div id="view"></div>
+        <div id="text" hidden>
+          <textarea
+            id="src"
+            spellcheck="false"
+            autocapitalize="off"
+            autocomplete="off"
+            aria-label="Сценарий"
+          ></textarea>
+          <p id="err" role="status"></p>
+          <div class="row">
+            <button id="copy">Скопировать</button><button id="save">Сохранить файлом</button
+            ><button id="open">Открыть файл</button><button id="fresh">Начать с примера</button>
+          </div>
+          <details>
+            <summary>Как писать сценарий</summary>
+            <p>
+              Одна строка это одна точка: время в секундах, дорожка, значения. Что не написано, берётся из
+              прошлой точки той же дорожки.
+            </p>
+            <pre>
+9.5  growth 192 hold 3
+11   cut turn 60 pos 1
+13   cut pos 0 hold 2
+15   look opacity 0.1 above 0.5
+16   color age fire
+18   camera turn 200 zoom 1.4
+18   back #3b1740 #100a18
+19   title "{cells} клеток" hold 3</pre>
+            <p>
+              <code>hold 3</code> останавливает значение на 3 секунды. <code>linear</code> едет ровно,
+              <code>jump</code> переключает сразу. Без них движение плавное.
+            </p>
+            <p>
+              <code>cut</code>: <code>pos</code> от 1 (срез снаружи) через 0 (середина) до −1,
+              <code>turn</code> и <code>tilt</code> поворачивают плоскость, <code>thick 0.1</code> оставляет
+              ломтик, <code>off</code> убирает срез.
+            </p>
+            <p>
+              <code>look</code>: <code>opacity</code> прозрачность всех клеток,
+              <code>above 0.5</code> оставляет плотными клетки, у которых текущий цвет выше половины шкалы.
+            </p>
+            <p><code>color</code>: <span id="modes"></span></p>
+            <p>Палитры: <span id="pals"></span></p>
+            <p>
+              <code>appear</code>: <code>bud</code> отпочковаться, <code>pop</code> выпрыгнуть,
+              <code>fly</code> прилететь, <code>fade</code> проявиться. <code>time</code> в секундах,
+              <code>glow</code> вспышка.
+            </p>
+          </details>
+        </div>
+      </aside>
+    </main>
+    <footer>
+      <div id="bar">
+        <button id="play" class="main">Пуск</button><button id="home">В начало</button>
+        <output id="clock"></output><span id="info"></span><span class="gap"></span>
+        <label>Длина, с <input id="length" type="number" min="1" max="600" step="0.5" /></label>
+        <button id="all">Точка на всех дорожках</button>
+      </div>
+      <div id="scroll">
+        <div id="time">
+          <div id="ruler"></div>
+          <div id="rows"></div>
+          <div id="head"></div>
+        </div>
+      </div>
+    </footer>
+    <dialog id="dlg" aria-labelledby="dlgt">
+      <h2 id="dlgt">Сохранить видео</h2>
+      <div id="dset">
+        <label
+          >Размер
+          <select id="vsize"></select
+        ></label>
+        <label
+          >Кадров в секунду
+          <select id="vfps">
+            <option>24</option>
+            <option>25</option>
+            <option>30</option>
+            <option>50</option>
+            <option>60</option>
+          </select></label
+        >
+      </div>
+      <p id="dsay"></p>
+      <progress id="dprog" max="1" value="0" hidden></progress>
+      <video id="dvid" controls loop playsinline hidden></video>
+      <div class="row">
+        <button id="dgo" class="main">Записать</button
+        ><button id="dsave" class="main" hidden>Скачать MP4</button><button id="dclose">Закрыть</button>
+      </div>
+    </dialog>
+    <dialog id="gdlg" aria-labelledby="gt">
+      <h2 id="gt">Свой геном</h2>
+      <p>Вставь текст генома на нынешнем языке. Он сохранится вместе со сценарием.</p>
+      <textarea id="gsrc" spellcheck="false" aria-label="Текст генома"></textarea>
+      <div class="row">
+        <label>Тиков <input id="gticks" type="number" min="10" max="1020" value="300" /></label
+        ><label
+          >Место
+          <select id="ggrid">
+            <option value="6">обычное</option>
+            <option value="7">просторное</option>
+          </select></label
+        >
+      </div>
+      <p id="gerr" role="status"></p>
+      <div class="row">
+        <button id="ggo" class="main">Вырастить</button><button id="gclose">Закрыть</button>
+      </div>
+    </dialog>
+    <input id="file" type="file" accept=".txt,text/plain" hidden /><input
+      id="pic"
+      type="file"
+      accept="image/*"
+      hidden
+    />
+    <script>
+      "use strict";
+var Mp4Muxer = (() => {
+  var __defProp = Object.defineProperty;
+  var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
+  var __getOwnPropNames = Object.getOwnPropertyNames;
+  var __hasOwnProp = Object.prototype.hasOwnProperty;
+  var __export = (target, all) => {
+    for (var name in all)
+      __defProp(target, name, { get: all[name], enumerable: true });
+  };
+  var __copyProps = (to, from, except, desc) => {
+    if (from && typeof from === "object" || typeof from === "function") {
+      for (let key of __getOwnPropNames(from))
+        if (!__hasOwnProp.call(to, key) && key !== except)
+          __defProp(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable });
+    }
+    return to;
+  };
+  var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
+  var __accessCheck = (obj, member, msg) => {
+    if (!member.has(obj))
+      throw TypeError("Cannot " + msg);
+  };
+  var __privateGet = (obj, member, getter) => {
+    __accessCheck(obj, member, "read from private field");
+    return getter ? getter.call(obj) : member.get(obj);
+  };
+  var __privateAdd = (obj, member, value) => {
+    if (member.has(obj))
+      throw TypeError("Cannot add the same private member more than once");
+    member instanceof WeakSet ? member.add(obj) : member.set(obj, value);
+  };
+  var __privateSet = (obj, member, value, setter) => {
+    __accessCheck(obj, member, "write to private field");
+    setter ? setter.call(obj, value) : member.set(obj, value);
+    return value;
+  };
+  var __privateWrapper = (obj, member, setter, getter) => ({
+    set _(value) {
+      __privateSet(obj, member, value, setter);
+    },
+    get _() {
+      return __privateGet(obj, member, getter);
+    }
+  });
+  var __privateMethod = (obj, member, method) => {
+    __accessCheck(obj, member, "access private method");
+    return method;
+  };
+
+  // src/index.ts
+  var src_exports = {};
+  __export(src_exports, {
+    ArrayBufferTarget: () => ArrayBufferTarget,
+    FileSystemWritableFileStreamTarget: () => FileSystemWritableFileStreamTarget,
+    Muxer: () => Muxer,
+    StreamTarget: () => StreamTarget
+  });
+
+  // src/misc.ts
+  var bytes = new Uint8Array(8);
+  var view = new DataView(bytes.buffer);
+  var u8 = (value) => {
+    return [(value % 256 + 256) % 256];
+  };
+  var u16 = (value) => {
+    view.setUint16(0, value, false);
+    return [bytes[0], bytes[1]];
+  };
+  var i16 = (value) => {
+    view.setInt16(0, value, false);
+    return [bytes[0], bytes[1]];
+  };
+  var u24 = (value) => {
+    view.setUint32(0, value, false);
+    return [bytes[1], bytes[2], bytes[3]];
+  };
+  var u32 = (value) => {
+    view.setUint32(0, value, false);
+    return [bytes[0], bytes[1], bytes[2], bytes[3]];
+  };
+  var i32 = (value) => {
+    view.setInt32(0, value, false);
+    return [bytes[0], bytes[1], bytes[2], bytes[3]];
+  };
+  var u64 = (value) => {
+    view.setUint32(0, Math.floor(value / 2 ** 32), false);
+    view.setUint32(4, value, false);
+    return [bytes[0], bytes[1], bytes[2], bytes[3], bytes[4], bytes[5], bytes[6], bytes[7]];
+  };
+  var fixed_8_8 = (value) => {
+    view.setInt16(0, 2 ** 8 * value, false);
+    return [bytes[0], bytes[1]];
+  };
+  var fixed_16_16 = (value) => {
+    view.setInt32(0, 2 ** 16 * value, false);
+    return [bytes[0], bytes[1], bytes[2], bytes[3]];
+  };
+  var fixed_2_30 = (value) => {
+    view.setInt32(0, 2 ** 30 * value, false);
+    return [bytes[0], bytes[1], bytes[2], bytes[3]];
+  };
+  var ascii = (text, nullTerminated = false) => {
+    let bytes2 = Array(text.length).fill(null).map((_, i) => text.charCodeAt(i));
+    if (nullTerminated)
+      bytes2.push(0);
+    return bytes2;
+  };
+  var last = (arr) => {
+    return arr && arr[arr.length - 1];
+  };
+  var lastPresentedSample = (samples) => {
+    let result = void 0;
+    for (let sample of samples) {
+      if (!result || sample.presentationTimestamp > result.presentationTimestamp) {
+        result = sample;
+      }
+    }
+    return result;
+  };
+  var intoTimescale = (timeInSeconds, timescale, round = true) => {
+    let value = timeInSeconds * timescale;
+    return round ? Math.round(value) : value;
+  };
+  var rotationMatrix = (rotationInDegrees) => {
+    let theta = rotationInDegrees * (Math.PI / 180);
+    let cosTheta = Math.cos(theta);
+    let sinTheta = Math.sin(theta);
+    return [
+      cosTheta,
+      sinTheta,
+      0,
+      -sinTheta,
+      cosTheta,
+      0,
+      0,
+      0,
+      1
+    ];
+  };
+  var IDENTITY_MATRIX = rotationMatrix(0);
+  var matrixToBytes = (matrix) => {
+    return [
+      fixed_16_16(matrix[0]),
+      fixed_16_16(matrix[1]),
+      fixed_2_30(matrix[2]),
+      fixed_16_16(matrix[3]),
+      fixed_16_16(matrix[4]),
+      fixed_2_30(matrix[5]),
+      fixed_16_16(matrix[6]),
+      fixed_16_16(matrix[7]),
+      fixed_2_30(matrix[8])
+    ];
+  };
+  var deepClone = (x) => {
+    if (!x)
+      return x;
+    if (typeof x !== "object")
+      return x;
+    if (Array.isArray(x))
+      return x.map(deepClone);
+    return Object.fromEntries(Object.entries(x).map(([key, value]) => [key, deepClone(value)]));
+  };
+  var isU32 = (value) => {
+    return value >= 0 && value < 2 ** 32;
+  };
+
+  // src/box.ts
+  var box = (type, contents, children) => ({
+    type,
+    contents: contents && new Uint8Array(contents.flat(10)),
+    children
+  });
+  var fullBox = (type, version, flags, contents, children) => box(
+    type,
+    [u8(version), u24(flags), contents ?? []],
+    children
+  );
+  var ftyp = (details) => {
+    let minorVersion = 512;
+    if (details.fragmented)
+      return box("ftyp", [
+        ascii("iso5"),
+        // Major brand
+        u32(minorVersion),
+        // Minor version
+        // Compatible brands
+        ascii("iso5"),
+        ascii("iso6"),
+        ascii("mp41")
+      ]);
+    return box("ftyp", [
+      ascii("isom"),
+      // Major brand
+      u32(minorVersion),
+      // Minor version
+      // Compatible brands
+      ascii("isom"),
+      details.holdsAvc ? ascii("avc1") : [],
+      ascii("mp41")
+    ]);
+  };
+  var mdat = (reserveLargeSize) => ({ type: "mdat", largeSize: reserveLargeSize });
+  var free = (size) => ({ type: "free", size });
+  var moov = (tracks, creationTime, fragmented = false) => box("moov", null, [
+    mvhd(creationTime, tracks),
+    ...tracks.map((x) => trak(x, creationTime)),
+    fragmented ? mvex(tracks) : null
+  ]);
+  var mvhd = (creationTime, tracks) => {
+    let duration = intoTimescale(Math.max(
+      0,
+      ...tracks.filter((x) => x.samples.length > 0).map((x) => {
+        const lastSample = lastPresentedSample(x.samples);
+        return lastSample.presentationTimestamp + lastSample.duration;
+      })
+    ), GLOBAL_TIMESCALE);
+    let nextTrackId = Math.max(...tracks.map((x) => x.id)) + 1;
+    let needsU64 = !isU32(creationTime) || !isU32(duration);
+    let u32OrU64 = needsU64 ? u64 : u32;
+    return fullBox("mvhd", +needsU64, 0, [
+      u32OrU64(creationTime),
+      // Creation time
+      u32OrU64(creationTime),
+      // Modification time
+      u32(GLOBAL_TIMESCALE),
+      // Timescale
+      u32OrU64(duration),
+      // Duration
+      fixed_16_16(1),
+      // Preferred rate
+      fixed_8_8(1),
+      // Preferred volume
+      Array(10).fill(0),
+      // Reserved
+      matrixToBytes(IDENTITY_MATRIX),
+      // Matrix
+      Array(24).fill(0),
+      // Pre-defined
+      u32(nextTrackId)
+      // Next track ID
+    ]);
+  };
+  var trak = (track, creationTime) => box("trak", null, [
+    tkhd(track, creationTime),
+    mdia(track, creationTime)
+  ]);
+  var tkhd = (track, creationTime) => {
+    let lastSample = lastPresentedSample(track.samples);
+    let durationInGlobalTimescale = intoTimescale(
+      lastSample ? lastSample.presentationTimestamp + lastSample.duration : 0,
+      GLOBAL_TIMESCALE
+    );
+    let needsU64 = !isU32(creationTime) || !isU32(durationInGlobalTimescale);
+    let u32OrU64 = needsU64 ? u64 : u32;
+    let matrix;
+    if (track.info.type === "video") {
+      matrix = typeof track.info.rotation === "number" ? rotationMatrix(track.info.rotation) : track.info.rotation;
+    } else {
+      matrix = IDENTITY_MATRIX;
+    }
+    return fullBox("tkhd", +needsU64, 3, [
+      u32OrU64(creationTime),
+      // Creation time
+      u32OrU64(creationTime),
+      // Modification time
+      u32(track.id),
+      // Track ID
+      u32(0),
+      // Reserved
+      u32OrU64(durationInGlobalTimescale),
+      // Duration
+      Array(8).fill(0),
+      // Reserved
+      u16(0),
+      // Layer
+      u16(0),
+      // Alternate group
+      fixed_8_8(track.info.type === "audio" ? 1 : 0),
+      // Volume
+      u16(0),
+      // Reserved
+      matrixToBytes(matrix),
+      // Matrix
+      fixed_16_16(track.info.type === "video" ? track.info.width : 0),
+      // Track width
+      fixed_16_16(track.info.type === "video" ? track.info.height : 0)
+      // Track height
+    ]);
+  };
+  var mdia = (track, creationTime) => box("mdia", null, [
+    mdhd(track, creationTime),
+    hdlr(track.info.type === "video" ? "vide" : "soun"),
+    minf(track)
+  ]);
+  var mdhd = (track, creationTime) => {
+    let lastSample = lastPresentedSample(track.samples);
+    let localDuration = intoTimescale(
+      lastSample ? lastSample.presentationTimestamp + lastSample.duration : 0,
+      track.timescale
+    );
+    let needsU64 = !isU32(creationTime) || !isU32(localDuration);
+    let u32OrU64 = needsU64 ? u64 : u32;
+    return fullBox("mdhd", +needsU64, 0, [
+      u32OrU64(creationTime),
+      // Creation time
+      u32OrU64(creationTime),
+      // Modification time
+      u32(track.timescale),
+      // Timescale
+      u32OrU64(localDuration),
+      // Duration
+      u16(21956),
+      // Language ("und", undetermined)
+      u16(0)
+      // Quality
+    ]);
+  };
+  var hdlr = (componentSubtype) => fullBox("hdlr", 0, 0, [
+    ascii("mhlr"),
+    // Component type
+    ascii(componentSubtype),
+    // Component subtype
+    u32(0),
+    // Component manufacturer
+    u32(0),
+    // Component flags
+    u32(0),
+    // Component flags mask
+    ascii("mp4-muxer-hdlr", true)
+    // Component name
+  ]);
+  var minf = (track) => box("minf", null, [
+    track.info.type === "video" ? vmhd() : smhd(),
+    dinf(),
+    stbl(track)
+  ]);
+  var vmhd = () => fullBox("vmhd", 0, 1, [
+    u16(0),
+    // Graphics mode
+    u16(0),
+    // Opcolor R
+    u16(0),
+    // Opcolor G
+    u16(0)
+    // Opcolor B
+  ]);
+  var smhd = () => fullBox("smhd", 0, 0, [
+    u16(0),
+    // Balance
+    u16(0)
+    // Reserved
+  ]);
+  var dinf = () => box("dinf", null, [
+    dref()
+  ]);
+  var dref = () => fullBox("dref", 0, 0, [
+    u32(1)
+    // Entry count
+  ], [
+    url()
+  ]);
+  var url = () => fullBox("url ", 0, 1);
+  var stbl = (track) => {
+    const needsCtts = track.compositionTimeOffsetTable.length > 1 || track.compositionTimeOffsetTable.some((x) => x.sampleCompositionTimeOffset !== 0);
+    return box("stbl", null, [
+      stsd(track),
+      stts(track),
+      stss(track),
+      stsc(track),
+      stsz(track),
+      stco(track),
+      needsCtts ? ctts(track) : null
+    ]);
+  };
+  var stsd = (track) => fullBox("stsd", 0, 0, [
+    u32(1)
+    // Entry count
+  ], [
+    track.info.type === "video" ? videoSampleDescription(
+      VIDEO_CODEC_TO_BOX_NAME[track.info.codec],
+      track
+    ) : soundSampleDescription(
+      AUDIO_CODEC_TO_BOX_NAME[track.info.codec],
+      track
+    )
+  ]);
+  var videoSampleDescription = (compressionType, track) => box(compressionType, [
+    Array(6).fill(0),
+    // Reserved
+    u16(1),
+    // Data reference index
+    u16(0),
+    // Pre-defined
+    u16(0),
+    // Reserved
+    Array(12).fill(0),
+    // Pre-defined
+    u16(track.info.width),
+    // Width
+    u16(track.info.height),
+    // Height
+    u32(4718592),
+    // Horizontal resolution
+    u32(4718592),
+    // Vertical resolution
+    u32(0),
+    // Reserved
+    u16(1),
+    // Frame count
+    Array(32).fill(0),
+    // Compressor name
+    u16(24),
+    // Depth
+    i16(65535)
+    // Pre-defined
+  ], [
+    VIDEO_CODEC_TO_CONFIGURATION_BOX[track.info.codec](track),
+    track.info.decoderConfig.colorSpace ? colr(track) : null
+  ]);
+  var COLOR_PRIMARIES_MAP = {
+    "bt709": 1,
+    // ITU-R BT.709
+    "bt470bg": 5,
+    // ITU-R BT.470BG
+    "smpte170m": 6
+    // ITU-R BT.601 525 - SMPTE 170M
+  };
+  var TRANSFER_CHARACTERISTICS_MAP = {
+    "bt709": 1,
+    // ITU-R BT.709
+    "smpte170m": 6,
+    // SMPTE 170M
+    "iec61966-2-1": 13
+    // IEC 61966-2-1
+  };
+  var MATRIX_COEFFICIENTS_MAP = {
+    "rgb": 0,
+    // Identity
+    "bt709": 1,
+    // ITU-R BT.709
+    "bt470bg": 5,
+    // ITU-R BT.470BG
+    "smpte170m": 6
+    // SMPTE 170M
+  };
+  var colr = (track) => box("colr", [
+    ascii("nclx"),
+    // Colour type
+    u16(COLOR_PRIMARIES_MAP[track.info.decoderConfig.colorSpace.primaries]),
+    // Colour primaries
+    u16(TRANSFER_CHARACTERISTICS_MAP[track.info.decoderConfig.colorSpace.transfer]),
+    // Transfer characteristics
+    u16(MATRIX_COEFFICIENTS_MAP[track.info.decoderConfig.colorSpace.matrix]),
+    // Matrix coefficients
+    u8((track.info.decoderConfig.colorSpace.fullRange ? 1 : 0) << 7)
+    // Full range flag
+  ]);
+  var avcC = (track) => track.info.decoderConfig && box("avcC", [
+    // For AVC, description is an AVCDecoderConfigurationRecord, so nothing else to do here
+    ...new Uint8Array(track.info.decoderConfig.description)
+  ]);
+  var hvcC = (track) => track.info.decoderConfig && box("hvcC", [
+    // For HEVC, description is a HEVCDecoderConfigurationRecord, so nothing else to do here
+    ...new Uint8Array(track.info.decoderConfig.description)
+  ]);
+  var vpcC = (track) => {
+    if (!track.info.decoderConfig) {
+      return null;
+    }
+    let decoderConfig = track.info.decoderConfig;
+    if (!decoderConfig.colorSpace) {
+      throw new Error(`'colorSpace' is required in the decoder config for VP9.`);
+    }
+    let parts = decoderConfig.codec.split(".");
+    let profile = Number(parts[1]);
+    let level = Number(parts[2]);
+    let bitDepth = Number(parts[3]);
+    let chromaSubsampling = 0;
+    let thirdByte = (bitDepth << 4) + (chromaSubsampling << 1) + Number(decoderConfig.colorSpace.fullRange);
+    let colourPrimaries = 2;
+    let transferCharacteristics = 2;
+    let matrixCoefficients = 2;
+    return fullBox("vpcC", 1, 0, [
+      u8(profile),
+      // Profile
+      u8(level),
+      // Level
+      u8(thirdByte),
+      // Bit depth, chroma subsampling, full range
+      u8(colourPrimaries),
+      // Colour primaries
+      u8(transferCharacteristics),
+      // Transfer characteristics
+      u8(matrixCoefficients),
+      // Matrix coefficients
+      u16(0)
+      // Codec initialization data size
+    ]);
+  };
+  var av1C = () => {
+    let marker = 1;
+    let version = 1;
+    let firstByte = (marker << 7) + version;
+    return box("av1C", [
+      firstByte,
+      0,
+      0,
+      0
+    ]);
+  };
+  var soundSampleDescription = (compressionType, track) => box(compressionType, [
+    Array(6).fill(0),
+    // Reserved
+    u16(1),
+    // Data reference index
+    u16(0),
+    // Version
+    u16(0),
+    // Revision level
+    u32(0),
+    // Vendor
+    u16(track.info.numberOfChannels),
+    // Number of channels
+    u16(16),
+    // Sample size (bits)
+    u16(0),
+    // Compression ID
+    u16(0),
+    // Packet size
+    fixed_16_16(track.info.sampleRate)
+    // Sample rate
+  ], [
+    AUDIO_CODEC_TO_CONFIGURATION_BOX[track.info.codec](track)
+  ]);
+  var esds = (track) => {
+    let description = new Uint8Array(track.info.decoderConfig.description);
+    return fullBox("esds", 0, 0, [
+      // https://stackoverflow.com/a/54803118
+      u32(58753152),
+      // TAG(3) = Object Descriptor ([2])
+      u8(32 + description.byteLength),
+      // length of this OD (which includes the next 2 tags)
+      u16(1),
+      // ES_ID = 1
+      u8(0),
+      // flags etc = 0
+      u32(75530368),
+      // TAG(4) = ES Descriptor ([2]) embedded in above OD
+      u8(18 + description.byteLength),
+      // length of this ESD
+      u8(64),
+      // MPEG-4 Audio
+      u8(21),
+      // stream type(6bits)=5 audio, flags(2bits)=1
+      u24(0),
+      // 24bit buffer size
+      u32(130071),
+      // max bitrate
+      u32(130071),
+      // avg bitrate
+      u32(92307584),
+      // TAG(5) = ASC ([2],[3]) embedded in above OD
+      u8(description.byteLength),
+      // length
+      ...description,
+      u32(109084800),
+      // TAG(6)
+      u8(1),
+      // length
+      u8(2)
+      // data
+    ]);
+  };
+  var dOps = (track) => {
+    let preskip = 3840;
+    let gain = 0;
+    const description = track.info.decoderConfig?.description;
+    if (description) {
+      if (description.byteLength < 18) {
+        throw new TypeError("Invalid decoder description provided for Opus; must be at least 18 bytes long.");
+      }
+      const view2 = ArrayBuffer.isView(description) ? new DataView(description.buffer, description.byteOffset, description.byteLength) : new DataView(description);
+      preskip = view2.getUint16(10, true);
+      gain = view2.getInt16(14, true);
+    }
+    return box("dOps", [
+      u8(0),
+      // Version
+      u8(track.info.numberOfChannels),
+      // OutputChannelCount
+      u16(preskip),
+      u32(track.info.sampleRate),
+      // InputSampleRate
+      fixed_8_8(gain),
+      // OutputGain
+      u8(0)
+      // ChannelMappingFamily
+    ]);
+  };
+  var stts = (track) => {
+    return fullBox("stts", 0, 0, [
+      u32(track.timeToSampleTable.length),
+      // Number of entries
+      track.timeToSampleTable.map((x) => [
+        // Time-to-sample table
+        u32(x.sampleCount),
+        // Sample count
+        u32(x.sampleDelta)
+        // Sample duration
+      ])
+    ]);
+  };
+  var stss = (track) => {
+    if (track.samples.every((x) => x.type === "key"))
+      return null;
+    let keySamples = [...track.samples.entries()].filter(([, sample]) => sample.type === "key");
+    return fullBox("stss", 0, 0, [
+      u32(keySamples.length),
+      // Number of entries
+      keySamples.map(([index]) => u32(index + 1))
+      // Sync sample table
+    ]);
+  };
+  var stsc = (track) => {
+    return fullBox("stsc", 0, 0, [
+      u32(track.compactlyCodedChunkTable.length),
+      // Number of entries
+      track.compactlyCodedChunkTable.map((x) => [
+        // Sample-to-chunk table
+        u32(x.firstChunk),
+        // First chunk
+        u32(x.samplesPerChunk),
+        // Samples per chunk
+        u32(1)
+        // Sample description index
+      ])
+    ]);
+  };
+  var stsz = (track) => fullBox("stsz", 0, 0, [
+    u32(0),
+    // Sample size (0 means non-constant size)
+    u32(track.samples.length),
+    // Number of entries
+    track.samples.map((x) => u32(x.size))
+    // Sample size table
+  ]);
+  var stco = (track) => {
+    if (track.finalizedChunks.length > 0 && last(track.finalizedChunks).offset >= 2 ** 32) {
+      return fullBox("co64", 0, 0, [
+        u32(track.finalizedChunks.length),
+        // Number of entries
+        track.finalizedChunks.map((x) => u64(x.offset))
+        // Chunk offset table
+      ]);
+    }
+    return fullBox("stco", 0, 0, [
+      u32(track.finalizedChunks.length),
+      // Number of entries
+      track.finalizedChunks.map((x) => u32(x.offset))
+      // Chunk offset table
+    ]);
+  };
+  var ctts = (track) => {
+    return fullBox("ctts", 0, 0, [
+      u32(track.compositionTimeOffsetTable.length),
+      // Number of entries
+      track.compositionTimeOffsetTable.map((x) => [
+        // Time-to-sample table
+        u32(x.sampleCount),
+        // Sample count
+        u32(x.sampleCompositionTimeOffset)
+        // Sample offset
+      ])
+    ]);
+  };
+  var mvex = (tracks) => {
+    return box("mvex", null, tracks.map(trex));
+  };
+  var trex = (track) => {
+    return fullBox("trex", 0, 0, [
+      u32(track.id),
+      // Track ID
+      u32(1),
+      // Default sample description index
+      u32(0),
+      // Default sample duration
+      u32(0),
+      // Default sample size
+      u32(0)
+      // Default sample flags
+    ]);
+  };
+  var moof = (sequenceNumber, tracks) => {
+    return box("moof", null, [
+      mfhd(sequenceNumber),
+      ...tracks.map(traf)
+    ]);
+  };
+  var mfhd = (sequenceNumber) => {
+    return fullBox("mfhd", 0, 0, [
+      u32(sequenceNumber)
+      // Sequence number
+    ]);
+  };
+  var fragmentSampleFlags = (sample) => {
+    let byte1 = 0;
+    let byte2 = 0;
+    let byte3 = 0;
+    let byte4 = 0;
+    let sampleIsDifferenceSample = sample.type === "delta";
+    byte2 |= +sampleIsDifferenceSample;
+    if (sampleIsDifferenceSample) {
+      byte1 |= 1;
+    } else {
+      byte1 |= 2;
+    }
+    return byte1 << 24 | byte2 << 16 | byte3 << 8 | byte4;
+  };
+  var traf = (track) => {
+    return box("traf", null, [
+      tfhd(track),
+      tfdt(track),
+      trun(track)
+    ]);
+  };
+  var tfhd = (track) => {
+    let tfFlags = 0;
+    tfFlags |= 8;
+    tfFlags |= 16;
+    tfFlags |= 32;
+    tfFlags |= 131072;
+    let referenceSample = track.currentChunk.samples[1] ?? track.currentChunk.samples[0];
+    let referenceSampleInfo = {
+      duration: referenceSample.timescaleUnitsToNextSample,
+      size: referenceSample.size,
+      flags: fragmentSampleFlags(referenceSample)
+    };
+    return fullBox("tfhd", 0, tfFlags, [
+      u32(track.id),
+      // Track ID
+      u32(referenceSampleInfo.duration),
+      // Default sample duration
+      u32(referenceSampleInfo.size),
+      // Default sample size
+      u32(referenceSampleInfo.flags)
+      // Default sample flags
+    ]);
+  };
+  var tfdt = (track) => {
+    return fullBox("tfdt", 1, 0, [
+      u64(intoTimescale(track.currentChunk.startTimestamp, track.timescale))
+      // Base Media Decode Time
+    ]);
+  };
+  var trun = (track) => {
+    let allSampleDurations = track.currentChunk.samples.map((x) => x.timescaleUnitsToNextSample);
+    let allSampleSizes = track.currentChunk.samples.map((x) => x.size);
+    let allSampleFlags = track.currentChunk.samples.map(fragmentSampleFlags);
+    let allSampleCompositionTimeOffsets = track.currentChunk.samples.map((x) => intoTimescale(x.presentationTimestamp - x.decodeTimestamp, track.timescale));
+    let uniqueSampleDurations = new Set(allSampleDurations);
+    let uniqueSampleSizes = new Set(allSampleSizes);
+    let uniqueSampleFlags = new Set(allSampleFlags);
+    let uniqueSampleCompositionTimeOffsets = new Set(allSampleCompositionTimeOffsets);
+    let firstSampleFlagsPresent = uniqueSampleFlags.size === 2 && allSampleFlags[0] !== allSampleFlags[1];
+    let sampleDurationPresent = uniqueSampleDurations.size > 1;
+    let sampleSizePresent = uniqueSampleSizes.size > 1;
+    let sampleFlagsPresent = !firstSampleFlagsPresent && uniqueSampleFlags.size > 1;
+    let sampleCompositionTimeOffsetsPresent = uniqueSampleCompositionTimeOffsets.size > 1 || [...uniqueSampleCompositionTimeOffsets].some((x) => x !== 0);
+    let flags = 0;
+    flags |= 1;
+    flags |= 4 * +firstSampleFlagsPresent;
+    flags |= 256 * +sampleDurationPresent;
+    flags |= 512 * +sampleSizePresent;
+    flags |= 1024 * +sampleFlagsPresent;
+    flags |= 2048 * +sampleCompositionTimeOffsetsPresent;
+    return fullBox("trun", 1, flags, [
+      u32(track.currentChunk.samples.length),
+      // Sample count
+      u32(track.currentChunk.offset - track.currentChunk.moofOffset || 0),
+      // Data offset
+      firstSampleFlagsPresent ? u32(allSampleFlags[0]) : [],
+      track.currentChunk.samples.map((_, i) => [
+        sampleDurationPresent ? u32(allSampleDurations[i]) : [],
+        // Sample duration
+        sampleSizePresent ? u32(allSampleSizes[i]) : [],
+        // Sample size
+        sampleFlagsPresent ? u32(allSampleFlags[i]) : [],
+        // Sample flags
+        // Sample composition time offsets
+        sampleCompositionTimeOffsetsPresent ? i32(allSampleCompositionTimeOffsets[i]) : []
+      ])
+    ]);
+  };
+  var mfra = (tracks) => {
+    return box("mfra", null, [
+      ...tracks.map(tfra),
+      mfro()
+    ]);
+  };
+  var tfra = (track, trackIndex) => {
+    let version = 1;
+    return fullBox("tfra", version, 0, [
+      u32(track.id),
+      // Track ID
+      u32(63),
+      // This specifies that traf number, trun number and sample number are 32-bit ints
+      u32(track.finalizedChunks.length),
+      // Number of entries
+      track.finalizedChunks.map((chunk) => [
+        u64(intoTimescale(chunk.startTimestamp, track.timescale)),
+        // Time
+        u64(chunk.moofOffset),
+        // moof offset
+        u32(trackIndex + 1),
+        // traf number
+        u32(1),
+        // trun number
+        u32(1)
+        // Sample number
+      ])
+    ]);
+  };
+  var mfro = () => {
+    return fullBox("mfro", 0, 0, [
+      // This value needs to be overwritten manually from the outside, where the actual size of the enclosing mfra box
+      // is known
+      u32(0)
+      // Size
+    ]);
+  };
+  var VIDEO_CODEC_TO_BOX_NAME = {
+    "avc": "avc1",
+    "hevc": "hvc1",
+    "vp9": "vp09",
+    "av1": "av01"
+  };
+  var VIDEO_CODEC_TO_CONFIGURATION_BOX = {
+    "avc": avcC,
+    "hevc": hvcC,
+    "vp9": vpcC,
+    "av1": av1C
+  };
+  var AUDIO_CODEC_TO_BOX_NAME = {
+    "aac": "mp4a",
+    "opus": "Opus"
+  };
+  var AUDIO_CODEC_TO_CONFIGURATION_BOX = {
+    "aac": esds,
+    "opus": dOps
+  };
+
+  // src/target.ts
+  var isTarget = Symbol("isTarget");
+  var Target = class {
+  };
+  isTarget;
+  var ArrayBufferTarget = class extends Target {
+    constructor() {
+      super(...arguments);
+      this.buffer = null;
+    }
+  };
+  var StreamTarget = class extends Target {
+    constructor(options) {
+      super();
+      this.options = options;
+      if (typeof options !== "object") {
+        throw new TypeError("StreamTarget requires an options object to be passed to its constructor.");
+      }
+      if (options.onData) {
+        if (typeof options.onData !== "function") {
+          throw new TypeError("options.onData, when provided, must be a function.");
+        }
+        if (options.onData.length < 2) {
+          throw new TypeError(
+            "options.onData, when provided, must be a function that takes in at least two arguments (data and position). Ignoring the position argument, which specifies the byte offset at which the data is to be written, can lead to broken outputs."
+          );
+        }
+      }
+      if (options.chunked !== void 0 && typeof options.chunked !== "boolean") {
+        throw new TypeError("options.chunked, when provided, must be a boolean.");
+      }
+      if (options.chunkSize !== void 0 && (!Number.isInteger(options.chunkSize) || options.chunkSize < 1024)) {
+        throw new TypeError("options.chunkSize, when provided, must be an integer and not smaller than 1024.");
+      }
+    }
+  };
+  var FileSystemWritableFileStreamTarget = class extends Target {
+    constructor(stream, options) {
+      super();
+      this.stream = stream;
+      this.options = options;
+      if (!(stream instanceof FileSystemWritableFileStream)) {
+        throw new TypeError("FileSystemWritableFileStreamTarget requires a FileSystemWritableFileStream instance.");
+      }
+      if (options !== void 0 && typeof options !== "object") {
+        throw new TypeError("FileSystemWritableFileStreamTarget's options, when provided, must be an object.");
+      }
+      if (options) {
+        if (options.chunkSize !== void 0 && (!Number.isInteger(options.chunkSize) || options.chunkSize <= 0)) {
+          throw new TypeError("options.chunkSize, when provided, must be a positive integer");
+        }
+      }
+    }
+  };
+
+  // src/writer.ts
+  var _helper, _helperView;
+  var Writer = class {
+    constructor() {
+      this.pos = 0;
+      __privateAdd(this, _helper, new Uint8Array(8));
+      __privateAdd(this, _helperView, new DataView(__privateGet(this, _helper).buffer));
+      /**
+       * Stores the position from the start of the file to where boxes elements have been written. This is used to
+       * rewrite/edit elements that were already added before, and to measure sizes of things.
+       */
+      this.offsets = /* @__PURE__ */ new WeakMap();
+    }
+    /** Sets the current position for future writes to a new one. */
+    seek(newPos) {
+      this.pos = newPos;
+    }
+    writeU32(value) {
+      __privateGet(this, _helperView).setUint32(0, value, false);
+      this.write(__privateGet(this, _helper).subarray(0, 4));
+    }
+    writeU64(value) {
+      __privateGet(this, _helperView).setUint32(0, Math.floor(value / 2 ** 32), false);
+      __privateGet(this, _helperView).setUint32(4, value, false);
+      this.write(__privateGet(this, _helper).subarray(0, 8));
+    }
+    writeAscii(text) {
+      for (let i = 0; i < text.length; i++) {
+        __privateGet(this, _helperView).setUint8(i % 8, text.charCodeAt(i));
+        if (i % 8 === 7)
+          this.write(__privateGet(this, _helper));
+      }
+      if (text.length % 8 !== 0) {
+        this.write(__privateGet(this, _helper).subarray(0, text.length % 8));
+      }
+    }
+    writeBox(box2) {
+      this.offsets.set(box2, this.pos);
+      if (box2.contents && !box2.children) {
+        this.writeBoxHeader(box2, box2.size ?? box2.contents.byteLength + 8);
+        this.write(box2.contents);
+      } else {
+        let startPos = this.pos;
+        this.writeBoxHeader(box2, 0);
+        if (box2.contents)
+          this.write(box2.contents);
+        if (box2.children) {
+          for (let child of box2.children)
+            if (child)
+              this.writeBox(child);
+        }
+        let endPos = this.pos;
+        let size = box2.size ?? endPos - startPos;
+        this.seek(startPos);
+        this.writeBoxHeader(box2, size);
+        this.seek(endPos);
+      }
+    }
+    writeBoxHeader(box2, size) {
+      this.writeU32(box2.largeSize ? 1 : size);
+      this.writeAscii(box2.type);
+      if (box2.largeSize)
+        this.writeU64(size);
+    }
+    measureBoxHeader(box2) {
+      return 8 + (box2.largeSize ? 8 : 0);
+    }
+    patchBox(box2) {
+      let endPos = this.pos;
+      this.seek(this.offsets.get(box2));
+      this.writeBox(box2);
+      this.seek(endPos);
+    }
+    measureBox(box2) {
+      if (box2.contents && !box2.children) {
+        let headerSize = this.measureBoxHeader(box2);
+        return headerSize + box2.contents.byteLength;
+      } else {
+        let result = this.measureBoxHeader(box2);
+        if (box2.contents)
+          result += box2.contents.byteLength;
+        if (box2.children) {
+          for (let child of box2.children)
+            if (child)
+              result += this.measureBox(child);
+        }
+        return result;
+      }
+    }
+  };
+  _helper = new WeakMap();
+  _helperView = new WeakMap();
+  var _target, _buffer, _bytes, _maxPos, _ensureSize, ensureSize_fn;
+  var ArrayBufferTargetWriter = class extends Writer {
+    constructor(target) {
+      super();
+      __privateAdd(this, _ensureSize);
+      __privateAdd(this, _target, void 0);
+      __privateAdd(this, _buffer, new ArrayBuffer(2 ** 16));
+      __privateAdd(this, _bytes, new Uint8Array(__privateGet(this, _buffer)));
+      __privateAdd(this, _maxPos, 0);
+      __privateSet(this, _target, target);
+    }
+    write(data) {
+      __privateMethod(this, _ensureSize, ensureSize_fn).call(this, this.pos + data.byteLength);
+      __privateGet(this, _bytes).set(data, this.pos);
+      this.pos += data.byteLength;
+      __privateSet(this, _maxPos, Math.max(__privateGet(this, _maxPos), this.pos));
+    }
+    finalize() {
+      __privateMethod(this, _ensureSize, ensureSize_fn).call(this, this.pos);
+      __privateGet(this, _target).buffer = __privateGet(this, _buffer).slice(0, Math.max(__privateGet(this, _maxPos), this.pos));
+    }
+  };
+  _target = new WeakMap();
+  _buffer = new WeakMap();
+  _bytes = new WeakMap();
+  _maxPos = new WeakMap();
+  _ensureSize = new WeakSet();
+  ensureSize_fn = function(size) {
+    let newLength = __privateGet(this, _buffer).byteLength;
+    while (newLength < size)
+      newLength *= 2;
+    if (newLength === __privateGet(this, _buffer).byteLength)
+      return;
+    let newBuffer = new ArrayBuffer(newLength);
+    let newBytes = new Uint8Array(newBuffer);
+    newBytes.set(__privateGet(this, _bytes), 0);
+    __privateSet(this, _buffer, newBuffer);
+    __privateSet(this, _bytes, newBytes);
+  };
+  var DEFAULT_CHUNK_SIZE = 2 ** 24;
+  var MAX_CHUNKS_AT_ONCE = 2;
+  var _target2, _sections, _chunked, _chunkSize, _chunks, _writeDataIntoChunks, writeDataIntoChunks_fn, _insertSectionIntoChunk, insertSectionIntoChunk_fn, _createChunk, createChunk_fn, _flushChunks, flushChunks_fn;
+  var StreamTargetWriter = class extends Writer {
+    constructor(target) {
+      super();
+      __privateAdd(this, _writeDataIntoChunks);
+      __privateAdd(this, _insertSectionIntoChunk);
+      __privateAdd(this, _createChunk);
+      __privateAdd(this, _flushChunks);
+      __privateAdd(this, _target2, void 0);
+      __privateAdd(this, _sections, []);
+      __privateAdd(this, _chunked, void 0);
+      __privateAdd(this, _chunkSize, void 0);
+      /**
+       * The data is divided up into fixed-size chunks, whose contents are first filled in RAM and then flushed out.
+       * A chunk is flushed if all of its contents have been written.
+       */
+      __privateAdd(this, _chunks, []);
+      __privateSet(this, _target2, target);
+      __privateSet(this, _chunked, target.options?.chunked ?? false);
+      __privateSet(this, _chunkSize, target.options?.chunkSize ?? DEFAULT_CHUNK_SIZE);
+    }
+    write(data) {
+      __privateGet(this, _sections).push({
+        data: data.slice(),
+        start: this.pos
+      });
+      this.pos += data.byteLength;
+    }
+    flush() {
+      if (__privateGet(this, _sections).length === 0)
+        return;
+      let chunks = [];
+      let sorted = [...__privateGet(this, _sections)].sort((a, b) => a.start - b.start);
+      chunks.push({
+        start: sorted[0].start,
+        size: sorted[0].data.byteLength
+      });
+      for (let i = 1; i < sorted.length; i++) {
+        let lastChunk = chunks[chunks.length - 1];
+        let section = sorted[i];
+        if (section.start <= lastChunk.start + lastChunk.size) {
+          lastChunk.size = Math.max(lastChunk.size, section.start + section.data.byteLength - lastChunk.start);
+        } else {
+          chunks.push({
+            start: section.start,
+            size: section.data.byteLength
+          });
+        }
+      }
+      for (let chunk of chunks) {
+        chunk.data = new Uint8Array(chunk.size);
+        for (let section of __privateGet(this, _sections)) {
+          if (chunk.start <= section.start && section.start < chunk.start + chunk.size) {
+            chunk.data.set(section.data, section.start - chunk.start);
+          }
+        }
+        if (__privateGet(this, _chunked)) {
+          __privateMethod(this, _writeDataIntoChunks, writeDataIntoChunks_fn).call(this, chunk.data, chunk.start);
+          __privateMethod(this, _flushChunks, flushChunks_fn).call(this);
+        } else {
+          __privateGet(this, _target2).options.onData?.(chunk.data, chunk.start);
+        }
+      }
+      __privateGet(this, _sections).length = 0;
+    }
+    finalize() {
+      if (__privateGet(this, _chunked)) {
+        __privateMethod(this, _flushChunks, flushChunks_fn).call(this, true);
+      }
+    }
+  };
+  _target2 = new WeakMap();
+  _sections = new WeakMap();
+  _chunked = new WeakMap();
+  _chunkSize = new WeakMap();
+  _chunks = new WeakMap();
+  _writeDataIntoChunks = new WeakSet();
+  writeDataIntoChunks_fn = function(data, position) {
+    let chunkIndex = __privateGet(this, _chunks).findIndex((x) => x.start <= position && position < x.start + __privateGet(this, _chunkSize));
+    if (chunkIndex === -1)
+      chunkIndex = __privateMethod(this, _createChunk, createChunk_fn).call(this, position);
+    let chunk = __privateGet(this, _chunks)[chunkIndex];
+    let relativePosition = position - chunk.start;
+    let toWrite = data.subarray(0, Math.min(__privateGet(this, _chunkSize) - relativePosition, data.byteLength));
+    chunk.data.set(toWrite, relativePosition);
+    let section = {
+      start: relativePosition,
+      end: relativePosition + toWrite.byteLength
+    };
+    __privateMethod(this, _insertSectionIntoChunk, insertSectionIntoChunk_fn).call(this, chunk, section);
+    if (chunk.written[0].start === 0 && chunk.written[0].end === __privateGet(this, _chunkSize)) {
+      chunk.shouldFlush = true;
+    }
+    if (__privateGet(this, _chunks).length > MAX_CHUNKS_AT_ONCE) {
+      for (let i = 0; i < __privateGet(this, _chunks).length - 1; i++) {
+        __privateGet(this, _chunks)[i].shouldFlush = true;
+      }
+      __privateMethod(this, _flushChunks, flushChunks_fn).call(this);
+    }
+    if (toWrite.byteLength < data.byteLength) {
+      __privateMethod(this, _writeDataIntoChunks, writeDataIntoChunks_fn).call(this, data.subarray(toWrite.byteLength), position + toWrite.byteLength);
+    }
+  };
+  _insertSectionIntoChunk = new WeakSet();
+  insertSectionIntoChunk_fn = function(chunk, section) {
+    let low = 0;
+    let high = chunk.written.length - 1;
+    let index = -1;
+    while (low <= high) {
+      let mid = Math.floor(low + (high - low + 1) / 2);
+      if (chunk.written[mid].start <= section.start) {
+        low = mid + 1;
+        index = mid;
+      } else {
+        high = mid - 1;
+      }
+    }
+    chunk.written.splice(index + 1, 0, section);
+    if (index === -1 || chunk.written[index].end < section.start)
+      index++;
+    while (index < chunk.written.length - 1 && chunk.written[index].end >= chunk.written[index + 1].start) {
+      chunk.written[index].end = Math.max(chunk.written[index].end, chunk.written[index + 1].end);
+      chunk.written.splice(index + 1, 1);
+    }
+  };
+  _createChunk = new WeakSet();
+  createChunk_fn = function(includesPosition) {
+    let start = Math.floor(includesPosition / __privateGet(this, _chunkSize)) * __privateGet(this, _chunkSize);
+    let chunk = {
+      start,
+      data: new Uint8Array(__privateGet(this, _chunkSize)),
+      written: [],
+      shouldFlush: false
+    };
+    __privateGet(this, _chunks).push(chunk);
+    __privateGet(this, _chunks).sort((a, b) => a.start - b.start);
+    return __privateGet(this, _chunks).indexOf(chunk);
+  };
+  _flushChunks = new WeakSet();
+  flushChunks_fn = function(force = false) {
+    for (let i = 0; i < __privateGet(this, _chunks).length; i++) {
+      let chunk = __privateGet(this, _chunks)[i];
+      if (!chunk.shouldFlush && !force)
+        continue;
+      for (let section of chunk.written) {
+        __privateGet(this, _target2).options.onData?.(
+          chunk.data.subarray(section.start, section.end),
+          chunk.start + section.start
+        );
+      }
+      __privateGet(this, _chunks).splice(i--, 1);
+    }
+  };
+  var FileSystemWritableFileStreamTargetWriter = class extends StreamTargetWriter {
+    constructor(target) {
+      super(new StreamTarget({
+        onData: (data, position) => target.stream.write({
+          type: "write",
+          data,
+          position
+        }),
+        chunked: true,
+        chunkSize: target.options?.chunkSize
+      }));
+    }
+  };
+
+  // src/muxer.ts
+  var GLOBAL_TIMESCALE = 1e3;
+  var SUPPORTED_VIDEO_CODECS = ["avc", "hevc", "vp9", "av1"];
+  var SUPPORTED_AUDIO_CODECS = ["aac", "opus"];
+  var TIMESTAMP_OFFSET = 2082844800;
+  var FIRST_TIMESTAMP_BEHAVIORS = ["strict", "offset", "cross-track-offset"];
+  var _options, _writer, _ftypSize, _mdat, _videoTrack, _audioTrack, _creationTime, _finalizedChunks, _nextFragmentNumber, _videoSampleQueue, _audioSampleQueue, _finalized, _validateOptions, validateOptions_fn, _writeHeader, writeHeader_fn, _computeMoovSizeUpperBound, computeMoovSizeUpperBound_fn, _prepareTracks, prepareTracks_fn, _generateMpeg4AudioSpecificConfig, generateMpeg4AudioSpecificConfig_fn, _createSampleForTrack, createSampleForTrack_fn, _addSampleToTrack, addSampleToTrack_fn, _validateTimestamp, validateTimestamp_fn, _finalizeCurrentChunk, finalizeCurrentChunk_fn, _finalizeFragment, finalizeFragment_fn, _maybeFlushStreamingTargetWriter, maybeFlushStreamingTargetWriter_fn, _ensureNotFinalized, ensureNotFinalized_fn;
+  var Muxer = class {
+    constructor(options) {
+      __privateAdd(this, _validateOptions);
+      __privateAdd(this, _writeHeader);
+      __privateAdd(this, _computeMoovSizeUpperBound);
+      __privateAdd(this, _prepareTracks);
+      // https://wiki.multimedia.cx/index.php/MPEG-4_Audio
+      __privateAdd(this, _generateMpeg4AudioSpecificConfig);
+      __privateAdd(this, _createSampleForTrack);
+      __privateAdd(this, _addSampleToTrack);
+      __privateAdd(this, _validateTimestamp);
+      __privateAdd(this, _finalizeCurrentChunk);
+      __privateAdd(this, _finalizeFragment);
+      __privateAdd(this, _maybeFlushStreamingTargetWriter);
+      __privateAdd(this, _ensureNotFinalized);
+      __privateAdd(this, _options, void 0);
+      __privateAdd(this, _writer, void 0);
+      __privateAdd(this, _ftypSize, void 0);
+      __privateAdd(this, _mdat, void 0);
+      __privateAdd(this, _videoTrack, null);
+      __privateAdd(this, _audioTrack, null);
+      __privateAdd(this, _creationTime, Math.floor(Date.now() / 1e3) + TIMESTAMP_OFFSET);
+      __privateAdd(this, _finalizedChunks, []);
+      // Fields for fragmented MP4:
+      __privateAdd(this, _nextFragmentNumber, 1);
+      __privateAdd(this, _videoSampleQueue, []);
+      __privateAdd(this, _audioSampleQueue, []);
+      __privateAdd(this, _finalized, false);
+      __privateMethod(this, _validateOptions, validateOptions_fn).call(this, options);
+      options.video = deepClone(options.video);
+      options.audio = deepClone(options.audio);
+      options.fastStart = deepClone(options.fastStart);
+      this.target = options.target;
+      __privateSet(this, _options, {
+        firstTimestampBehavior: "strict",
+        ...options
+      });
+      if (options.target instanceof ArrayBufferTarget) {
+        __privateSet(this, _writer, new ArrayBufferTargetWriter(options.target));
+      } else if (options.target instanceof StreamTarget) {
+        __privateSet(this, _writer, new StreamTargetWriter(options.target));
+      } else if (options.target instanceof FileSystemWritableFileStreamTarget) {
+        __privateSet(this, _writer, new FileSystemWritableFileStreamTargetWriter(options.target));
+      } else {
+        throw new Error(`Invalid target: ${options.target}`);
+      }
+      __privateMethod(this, _prepareTracks, prepareTracks_fn).call(this);
+      __privateMethod(this, _writeHeader, writeHeader_fn).call(this);
+    }
+    addVideoChunk(sample, meta, timestamp, compositionTimeOffset) {
+      if (!(sample instanceof EncodedVideoChunk)) {
+        throw new TypeError("addVideoChunk's first argument (sample) must be of type EncodedVideoChunk.");
+      }
+      if (meta && typeof meta !== "object") {
+        throw new TypeError("addVideoChunk's second argument (meta), when provided, must be an object.");
+      }
+      if (timestamp !== void 0 && (!Number.isFinite(timestamp) || timestamp < 0)) {
+        throw new TypeError(
+          "addVideoChunk's third argument (timestamp), when provided, must be a non-negative real number."
+        );
+      }
+      if (compositionTimeOffset !== void 0 && !Number.isFinite(compositionTimeOffset)) {
+        throw new TypeError(
+          "addVideoChunk's fourth argument (compositionTimeOffset), when provided, must be a real number."
+        );
+      }
+      let data = new Uint8Array(sample.byteLength);
+      sample.copyTo(data);
+      this.addVideoChunkRaw(
+        data,
+        sample.type,
+        timestamp ?? sample.timestamp,
+        sample.duration,
+        meta,
+        compositionTimeOffset
+      );
+    }
+    addVideoChunkRaw(data, type, timestamp, duration, meta, compositionTimeOffset) {
+      if (!(data instanceof Uint8Array)) {
+        throw new TypeError("addVideoChunkRaw's first argument (data) must be an instance of Uint8Array.");
+      }
+      if (type !== "key" && type !== "delta") {
+        throw new TypeError("addVideoChunkRaw's second argument (type) must be either 'key' or 'delta'.");
+      }
+      if (!Number.isFinite(timestamp) || timestamp < 0) {
+        throw new TypeError("addVideoChunkRaw's third argument (timestamp) must be a non-negative real number.");
+      }
+      if (!Number.isFinite(duration) || duration < 0) {
+        throw new TypeError("addVideoChunkRaw's fourth argument (duration) must be a non-negative real number.");
+      }
+      if (meta && typeof meta !== "object") {
+        throw new TypeError("addVideoChunkRaw's fifth argument (meta), when provided, must be an object.");
+      }
+      if (compositionTimeOffset !== void 0 && !Number.isFinite(compositionTimeOffset)) {
+        throw new TypeError(
+          "addVideoChunkRaw's sixth argument (compositionTimeOffset), when provided, must be a real number."
+        );
+      }
+      __privateMethod(this, _ensureNotFinalized, ensureNotFinalized_fn).call(this);
+      if (!__privateGet(this, _options).video)
+        throw new Error("No video track declared.");
+      if (typeof __privateGet(this, _options).fastStart === "object" && __privateGet(this, _videoTrack).samples.length === __privateGet(this, _options).fastStart.expectedVideoChunks) {
+        throw new Error(`Cannot add more video chunks than specified in 'fastStart' (${__privateGet(this, _options).fastStart.expectedVideoChunks}).`);
+      }
+      let videoSample = __privateMethod(this, _createSampleForTrack, createSampleForTrack_fn).call(this, __privateGet(this, _videoTrack), data, type, timestamp, duration, meta, compositionTimeOffset);
+      if (__privateGet(this, _options).fastStart === "fragmented" && __privateGet(this, _audioTrack)) {
+        while (__privateGet(this, _audioSampleQueue).length > 0 && __privateGet(this, _audioSampleQueue)[0].decodeTimestamp <= videoSample.decodeTimestamp) {
+          let audioSample = __privateGet(this, _audioSampleQueue).shift();
+          __privateMethod(this, _addSampleToTrack, addSampleToTrack_fn).call(this, __privateGet(this, _audioTrack), audioSample);
+        }
+        if (videoSample.decodeTimestamp <= __privateGet(this, _audioTrack).lastDecodeTimestamp) {
+          __privateMethod(this, _addSampleToTrack, addSampleToTrack_fn).call(this, __privateGet(this, _videoTrack), videoSample);
+        } else {
+          __privateGet(this, _videoSampleQueue).push(videoSample);
+        }
+      } else {
+        __privateMethod(this, _addSampleToTrack, addSampleToTrack_fn).call(this, __privateGet(this, _videoTrack), videoSample);
+      }
+    }
+    addAudioChunk(sample, meta, timestamp) {
+      if (!(sample instanceof EncodedAudioChunk)) {
+        throw new TypeError("addAudioChunk's first argument (sample) must be of type EncodedAudioChunk.");
+      }
+      if (meta && typeof meta !== "object") {
+        throw new TypeError("addAudioChunk's second argument (meta), when provided, must be an object.");
+      }
+      if (timestamp !== void 0 && (!Number.isFinite(timestamp) || timestamp < 0)) {
+        throw new TypeError(
+          "addAudioChunk's third argument (timestamp), when provided, must be a non-negative real number."
+        );
+      }
+      let data = new Uint8Array(sample.byteLength);
+      sample.copyTo(data);
+      this.addAudioChunkRaw(data, sample.type, timestamp ?? sample.timestamp, sample.duration, meta);
+    }
+    addAudioChunkRaw(data, type, timestamp, duration, meta) {
+      if (!(data instanceof Uint8Array)) {
+        throw new TypeError("addAudioChunkRaw's first argument (data) must be an instance of Uint8Array.");
+      }
+      if (type !== "key" && type !== "delta") {
+        throw new TypeError("addAudioChunkRaw's second argument (type) must be either 'key' or 'delta'.");
+      }
+      if (!Number.isFinite(timestamp) || timestamp < 0) {
+        throw new TypeError("addAudioChunkRaw's third argument (timestamp) must be a non-negative real number.");
+      }
+      if (!Number.isFinite(duration) || duration < 0) {
+        throw new TypeError("addAudioChunkRaw's fourth argument (duration) must be a non-negative real number.");
+      }
+      if (meta && typeof meta !== "object") {
+        throw new TypeError("addAudioChunkRaw's fifth argument (meta), when provided, must be an object.");
+      }
+      __privateMethod(this, _ensureNotFinalized, ensureNotFinalized_fn).call(this);
+      if (!__privateGet(this, _options).audio)
+        throw new Error("No audio track declared.");
+      if (typeof __privateGet(this, _options).fastStart === "object" && __privateGet(this, _audioTrack).samples.length === __privateGet(this, _options).fastStart.expectedAudioChunks) {
+        throw new Error(`Cannot add more audio chunks than specified in 'fastStart' (${__privateGet(this, _options).fastStart.expectedAudioChunks}).`);
+      }
+      let audioSample = __privateMethod(this, _createSampleForTrack, createSampleForTrack_fn).call(this, __privateGet(this, _audioTrack), data, type, timestamp, duration, meta);
+      if (__privateGet(this, _options).fastStart === "fragmented" && __privateGet(this, _videoTrack)) {
+        while (__privateGet(this, _videoSampleQueue).length > 0 && __privateGet(this, _videoSampleQueue)[0].decodeTimestamp <= audioSample.decodeTimestamp) {
+          let videoSample = __privateGet(this, _videoSampleQueue).shift();
+          __privateMethod(this, _addSampleToTrack, addSampleToTrack_fn).call(this, __privateGet(this, _videoTrack), videoSample);
+        }
+        if (audioSample.decodeTimestamp <= __privateGet(this, _videoTrack).lastDecodeTimestamp) {
+          __privateMethod(this, _addSampleToTrack, addSampleToTrack_fn).call(this, __privateGet(this, _audioTrack), audioSample);
+        } else {
+          __privateGet(this, _audioSampleQueue).push(audioSample);
+        }
+      } else {
+        __privateMethod(this, _addSampleToTrack, addSampleToTrack_fn).call(this, __privateGet(this, _audioTrack), audioSample);
+      }
+    }
+    /** Finalizes the file, making it ready for use. Must be called after all video and audio chunks have been added. */
+    finalize() {
+      if (__privateGet(this, _finalized)) {
+        throw new Error("Cannot finalize a muxer more than once.");
+      }
+      if (__privateGet(this, _options).fastStart === "fragmented") {
+        for (let videoSample of __privateGet(this, _videoSampleQueue))
+          __privateMethod(this, _addSampleToTrack, addSampleToTrack_fn).call(this, __privateGet(this, _videoTrack), videoSample);
+        for (let audioSample of __privateGet(this, _audioSampleQueue))
+          __privateMethod(this, _addSampleToTrack, addSampleToTrack_fn).call(this, __privateGet(this, _audioTrack), audioSample);
+        __privateMethod(this, _finalizeFragment, finalizeFragment_fn).call(this, false);
+      } else {
+        if (__privateGet(this, _videoTrack))
+          __privateMethod(this, _finalizeCurrentChunk, finalizeCurrentChunk_fn).call(this, __privateGet(this, _videoTrack));
+        if (__privateGet(this, _audioTrack))
+          __privateMethod(this, _finalizeCurrentChunk, finalizeCurrentChunk_fn).call(this, __privateGet(this, _audioTrack));
+      }
+      let tracks = [__privateGet(this, _videoTrack), __privateGet(this, _audioTrack)].filter(Boolean);
+      if (__privateGet(this, _options).fastStart === "in-memory") {
+        let mdatSize;
+        for (let i = 0; i < 2; i++) {
+          let movieBox2 = moov(tracks, __privateGet(this, _creationTime));
+          let movieBoxSize = __privateGet(this, _writer).measureBox(movieBox2);
+          mdatSize = __privateGet(this, _writer).measureBox(__privateGet(this, _mdat));
+          let currentChunkPos = __privateGet(this, _writer).pos + movieBoxSize + mdatSize;
+          for (let chunk of __privateGet(this, _finalizedChunks)) {
+            chunk.offset = currentChunkPos;
+            for (let { data } of chunk.samples) {
+              currentChunkPos += data.byteLength;
+              mdatSize += data.byteLength;
+            }
+          }
+          if (currentChunkPos < 2 ** 32)
+            break;
+          if (mdatSize >= 2 ** 32)
+            __privateGet(this, _mdat).largeSize = true;
+        }
+        let movieBox = moov(tracks, __privateGet(this, _creationTime));
+        __privateGet(this, _writer).writeBox(movieBox);
+        __privateGet(this, _mdat).size = mdatSize;
+        __privateGet(this, _writer).writeBox(__privateGet(this, _mdat));
+        for (let chunk of __privateGet(this, _finalizedChunks)) {
+          for (let sample of chunk.samples) {
+            __privateGet(this, _writer).write(sample.data);
+            sample.data = null;
+          }
+        }
+      } else if (__privateGet(this, _options).fastStart === "fragmented") {
+        let startPos = __privateGet(this, _writer).pos;
+        let mfraBox = mfra(tracks);
+        __privateGet(this, _writer).writeBox(mfraBox);
+        let mfraBoxSize = __privateGet(this, _writer).pos - startPos;
+        __privateGet(this, _writer).seek(__privateGet(this, _writer).pos - 4);
+        __privateGet(this, _writer).writeU32(mfraBoxSize);
+      } else {
+        let mdatPos = __privateGet(this, _writer).offsets.get(__privateGet(this, _mdat));
+        let mdatSize = __privateGet(this, _writer).pos - mdatPos;
+        __privateGet(this, _mdat).size = mdatSize;
+        __privateGet(this, _mdat).largeSize = mdatSize >= 2 ** 32;
+        __privateGet(this, _writer).patchBox(__privateGet(this, _mdat));
+        let movieBox = moov(tracks, __privateGet(this, _creationTime));
+        if (typeof __privateGet(this, _options).fastStart === "object") {
+          __privateGet(this, _writer).seek(__privateGet(this, _ftypSize));
+          __privateGet(this, _writer).writeBox(movieBox);
+          let remainingBytes = mdatPos - __privateGet(this, _writer).pos;
+          __privateGet(this, _writer).writeBox(free(remainingBytes));
+        } else {
+          __privateGet(this, _writer).writeBox(movieBox);
+        }
+      }
+      __privateMethod(this, _maybeFlushStreamingTargetWriter, maybeFlushStreamingTargetWriter_fn).call(this);
+      __privateGet(this, _writer).finalize();
+      __privateSet(this, _finalized, true);
+    }
+  };
+  _options = new WeakMap();
+  _writer = new WeakMap();
+  _ftypSize = new WeakMap();
+  _mdat = new WeakMap();
+  _videoTrack = new WeakMap();
+  _audioTrack = new WeakMap();
+  _creationTime = new WeakMap();
+  _finalizedChunks = new WeakMap();
+  _nextFragmentNumber = new WeakMap();
+  _videoSampleQueue = new WeakMap();
+  _audioSampleQueue = new WeakMap();
+  _finalized = new WeakMap();
+  _validateOptions = new WeakSet();
+  validateOptions_fn = function(options) {
+    if (typeof options !== "object") {
+      throw new TypeError("The muxer requires an options object to be passed to its constructor.");
+    }
+    if (!(options.target instanceof Target)) {
+      throw new TypeError("The target must be provided and an instance of Target.");
+    }
+    if (options.video) {
+      if (!SUPPORTED_VIDEO_CODECS.includes(options.video.codec)) {
+        throw new TypeError(`Unsupported video codec: ${options.video.codec}`);
+      }
+      if (!Number.isInteger(options.video.width) || options.video.width <= 0) {
+        throw new TypeError(`Invalid video width: ${options.video.width}. Must be a positive integer.`);
+      }
+      if (!Number.isInteger(options.video.height) || options.video.height <= 0) {
+        throw new TypeError(`Invalid video height: ${options.video.height}. Must be a positive integer.`);
+      }
+      const videoRotation = options.video.rotation;
+      if (typeof videoRotation === "number" && ![0, 90, 180, 270].includes(videoRotation)) {
+        throw new TypeError(`Invalid video rotation: ${videoRotation}. Has to be 0, 90, 180 or 270.`);
+      } else if (Array.isArray(videoRotation) && (videoRotation.length !== 9 || videoRotation.some((value) => typeof value !== "number"))) {
+        throw new TypeError(`Invalid video transformation matrix: ${videoRotation.join()}`);
+      }
+      if (options.video.frameRate !== void 0 && (!Number.isInteger(options.video.frameRate) || options.video.frameRate <= 0)) {
+        throw new TypeError(
+          `Invalid video frame rate: ${options.video.frameRate}. Must be a positive integer.`
+        );
+      }
+    }
+    if (options.audio) {
+      if (!SUPPORTED_AUDIO_CODECS.includes(options.audio.codec)) {
+        throw new TypeError(`Unsupported audio codec: ${options.audio.codec}`);
+      }
+      if (!Number.isInteger(options.audio.numberOfChannels) || options.audio.numberOfChannels <= 0) {
+        throw new TypeError(
+          `Invalid number of audio channels: ${options.audio.numberOfChannels}. Must be a positive integer.`
+        );
+      }
+      if (!Number.isInteger(options.audio.sampleRate) || options.audio.sampleRate <= 0) {
+        throw new TypeError(
+          `Invalid audio sample rate: ${options.audio.sampleRate}. Must be a positive integer.`
+        );
+      }
+    }
+    if (options.firstTimestampBehavior && !FIRST_TIMESTAMP_BEHAVIORS.includes(options.firstTimestampBehavior)) {
+      throw new TypeError(`Invalid first timestamp behavior: ${options.firstTimestampBehavior}`);
+    }
+    if (typeof options.fastStart === "object") {
+      if (options.video) {
+        if (options.fastStart.expectedVideoChunks === void 0) {
+          throw new TypeError(`'fastStart' is an object but is missing property 'expectedVideoChunks'.`);
+        } else if (!Number.isInteger(options.fastStart.expectedVideoChunks) || options.fastStart.expectedVideoChunks < 0) {
+          throw new TypeError(`'expectedVideoChunks' must be a non-negative integer.`);
+        }
+      }
+      if (options.audio) {
+        if (options.fastStart.expectedAudioChunks === void 0) {
+          throw new TypeError(`'fastStart' is an object but is missing property 'expectedAudioChunks'.`);
+        } else if (!Number.isInteger(options.fastStart.expectedAudioChunks) || options.fastStart.expectedAudioChunks < 0) {
+          throw new TypeError(`'expectedAudioChunks' must be a non-negative integer.`);
+        }
+      }
+    } else if (![false, "in-memory", "fragmented"].includes(options.fastStart)) {
+      throw new TypeError(`'fastStart' option must be false, 'in-memory', 'fragmented' or an object.`);
+    }
+    if (options.minFragmentDuration !== void 0 && (!Number.isFinite(options.minFragmentDuration) || options.minFragmentDuration < 0)) {
+      throw new TypeError(`'minFragmentDuration' must be a non-negative number.`);
+    }
+  };
+  _writeHeader = new WeakSet();
+  writeHeader_fn = function() {
+    __privateGet(this, _writer).writeBox(ftyp({
+      holdsAvc: __privateGet(this, _options).video?.codec === "avc",
+      fragmented: __privateGet(this, _options).fastStart === "fragmented"
+    }));
+    __privateSet(this, _ftypSize, __privateGet(this, _writer).pos);
+    if (__privateGet(this, _options).fastStart === "in-memory") {
+      __privateSet(this, _mdat, mdat(false));
+    } else if (__privateGet(this, _options).fastStart === "fragmented") {
+    } else {
+      if (typeof __privateGet(this, _options).fastStart === "object") {
+        let moovSizeUpperBound = __privateMethod(this, _computeMoovSizeUpperBound, computeMoovSizeUpperBound_fn).call(this);
+        __privateGet(this, _writer).seek(__privateGet(this, _writer).pos + moovSizeUpperBound);
+      }
+      __privateSet(this, _mdat, mdat(true));
+      __privateGet(this, _writer).writeBox(__privateGet(this, _mdat));
+    }
+    __privateMethod(this, _maybeFlushStreamingTargetWriter, maybeFlushStreamingTargetWriter_fn).call(this);
+  };
+  _computeMoovSizeUpperBound = new WeakSet();
+  computeMoovSizeUpperBound_fn = function() {
+    if (typeof __privateGet(this, _options).fastStart !== "object")
+      return;
+    let upperBound = 0;
+    let sampleCounts = [
+      __privateGet(this, _options).fastStart.expectedVideoChunks,
+      __privateGet(this, _options).fastStart.expectedAudioChunks
+    ];
+    for (let n of sampleCounts) {
+      if (!n)
+        continue;
+      upperBound += (4 + 4) * Math.ceil(2 / 3 * n);
+      upperBound += 4 * n;
+      upperBound += (4 + 4 + 4) * Math.ceil(2 / 3 * n);
+      upperBound += 4 * n;
+      upperBound += 8 * n;
+    }
+    upperBound += 4096;
+    return upperBound;
+  };
+  _prepareTracks = new WeakSet();
+  prepareTracks_fn = function() {
+    if (__privateGet(this, _options).video) {
+      __privateSet(this, _videoTrack, {
+        id: 1,
+        info: {
+          type: "video",
+          codec: __privateGet(this, _options).video.codec,
+          width: __privateGet(this, _options).video.width,
+          height: __privateGet(this, _options).video.height,
+          rotation: __privateGet(this, _options).video.rotation ?? 0,
+          decoderConfig: null
+        },
+        // The fallback contains many common frame rates as factors
+        timescale: __privateGet(this, _options).video.frameRate ?? 57600,
+        samples: [],
+        finalizedChunks: [],
+        currentChunk: null,
+        firstDecodeTimestamp: void 0,
+        lastDecodeTimestamp: -1,
+        timeToSampleTable: [],
+        compositionTimeOffsetTable: [],
+        lastTimescaleUnits: null,
+        lastSample: null,
+        compactlyCodedChunkTable: []
+      });
+    }
+    if (__privateGet(this, _options).audio) {
+      __privateSet(this, _audioTrack, {
+        id: __privateGet(this, _options).video ? 2 : 1,
+        info: {
+          type: "audio",
+          codec: __privateGet(this, _options).audio.codec,
+          numberOfChannels: __privateGet(this, _options).audio.numberOfChannels,
+          sampleRate: __privateGet(this, _options).audio.sampleRate,
+          decoderConfig: null
+        },
+        timescale: __privateGet(this, _options).audio.sampleRate,
+        samples: [],
+        finalizedChunks: [],
+        currentChunk: null,
+        firstDecodeTimestamp: void 0,
+        lastDecodeTimestamp: -1,
+        timeToSampleTable: [],
+        compositionTimeOffsetTable: [],
+        lastTimescaleUnits: null,
+        lastSample: null,
+        compactlyCodedChunkTable: []
+      });
+      if (__privateGet(this, _options).audio.codec === "aac") {
+        let guessedCodecPrivate = __privateMethod(this, _generateMpeg4AudioSpecificConfig, generateMpeg4AudioSpecificConfig_fn).call(
+          this,
+          2,
+          // Object type for AAC-LC, since it's the most common
+          __privateGet(this, _options).audio.sampleRate,
+          __privateGet(this, _options).audio.numberOfChannels
+        );
+        __privateGet(this, _audioTrack).info.decoderConfig = {
+          codec: __privateGet(this, _options).audio.codec,
+          description: guessedCodecPrivate,
+          numberOfChannels: __privateGet(this, _options).audio.numberOfChannels,
+          sampleRate: __privateGet(this, _options).audio.sampleRate
+        };
+      }
+    }
+  };
+  _generateMpeg4AudioSpecificConfig = new WeakSet();
+  generateMpeg4AudioSpecificConfig_fn = function(objectType, sampleRate, numberOfChannels) {
+    let frequencyIndices = [96e3, 88200, 64e3, 48e3, 44100, 32e3, 24e3, 22050, 16e3, 12e3, 11025, 8e3, 7350];
+    let frequencyIndex = frequencyIndices.indexOf(sampleRate);
+    let channelConfig = numberOfChannels;
+    let configBits = "";
+    configBits += objectType.toString(2).padStart(5, "0");
+    configBits += frequencyIndex.toString(2).padStart(4, "0");
+    if (frequencyIndex === 15)
+      configBits += sampleRate.toString(2).padStart(24, "0");
+    configBits += channelConfig.toString(2).padStart(4, "0");
+    let paddingLength = Math.ceil(configBits.length / 8) * 8;
+    configBits = configBits.padEnd(paddingLength, "0");
+    let configBytes = new Uint8Array(configBits.length / 8);
+    for (let i = 0; i < configBits.length; i += 8) {
+      configBytes[i / 8] = parseInt(configBits.slice(i, i + 8), 2);
+    }
+    return configBytes;
+  };
+  _createSampleForTrack = new WeakSet();
+  createSampleForTrack_fn = function(track, data, type, timestamp, duration, meta, compositionTimeOffset) {
+    let presentationTimestampInSeconds = timestamp / 1e6;
+    let decodeTimestampInSeconds = (timestamp - (compositionTimeOffset ?? 0)) / 1e6;
+    let durationInSeconds = duration / 1e6;
+    let adjusted = __privateMethod(this, _validateTimestamp, validateTimestamp_fn).call(this, presentationTimestampInSeconds, decodeTimestampInSeconds, track);
+    presentationTimestampInSeconds = adjusted.presentationTimestamp;
+    decodeTimestampInSeconds = adjusted.decodeTimestamp;
+    if (meta?.decoderConfig) {
+      if (track.info.decoderConfig === null) {
+        track.info.decoderConfig = meta.decoderConfig;
+      } else {
+        Object.assign(track.info.decoderConfig, meta.decoderConfig);
+      }
+    }
+    let sample = {
+      presentationTimestamp: presentationTimestampInSeconds,
+      decodeTimestamp: decodeTimestampInSeconds,
+      duration: durationInSeconds,
+      data,
+      size: data.byteLength,
+      type,
+      // Will be refined once the next sample comes in
+      timescaleUnitsToNextSample: intoTimescale(durationInSeconds, track.timescale)
+    };
+    return sample;
+  };
+  _addSampleToTrack = new WeakSet();
+  addSampleToTrack_fn = function(track, sample) {
+    if (__privateGet(this, _options).fastStart !== "fragmented") {
+      track.samples.push(sample);
+    }
+    const sampleCompositionTimeOffset = intoTimescale(sample.presentationTimestamp - sample.decodeTimestamp, track.timescale);
+    if (track.lastTimescaleUnits !== null) {
+      let timescaleUnits = intoTimescale(sample.decodeTimestamp, track.timescale, false);
+      let delta = Math.round(timescaleUnits - track.lastTimescaleUnits);
+      track.lastTimescaleUnits += delta;
+      track.lastSample.timescaleUnitsToNextSample = delta;
+      if (__privateGet(this, _options).fastStart !== "fragmented") {
+        let lastTableEntry = last(track.timeToSampleTable);
+        if (lastTableEntry.sampleCount === 1) {
+          lastTableEntry.sampleDelta = delta;
+          lastTableEntry.sampleCount++;
+        } else if (lastTableEntry.sampleDelta === delta) {
+          lastTableEntry.sampleCount++;
+        } else {
+          lastTableEntry.sampleCount--;
+          track.timeToSampleTable.push({
+            sampleCount: 2,
+            sampleDelta: delta
+          });
+        }
+        const lastCompositionTimeOffsetTableEntry = last(track.compositionTimeOffsetTable);
+        if (lastCompositionTimeOffsetTableEntry.sampleCompositionTimeOffset === sampleCompositionTimeOffset) {
+          lastCompositionTimeOffsetTableEntry.sampleCount++;
+        } else {
+          track.compositionTimeOffsetTable.push({
+            sampleCount: 1,
+            sampleCompositionTimeOffset
+          });
+        }
+      }
+    } else {
+      track.lastTimescaleUnits = 0;
+      if (__privateGet(this, _options).fastStart !== "fragmented") {
+        track.timeToSampleTable.push({
+          sampleCount: 1,
+          sampleDelta: intoTimescale(sample.duration, track.timescale)
+        });
+        track.compositionTimeOffsetTable.push({
+          sampleCount: 1,
+          sampleCompositionTimeOffset
+        });
+      }
+    }
+    track.lastSample = sample;
+    let beginNewChunk = false;
+    if (!track.currentChunk) {
+      beginNewChunk = true;
+    } else {
+      let currentChunkDuration = sample.presentationTimestamp - track.currentChunk.startTimestamp;
+      if (__privateGet(this, _options).fastStart === "fragmented") {
+        let mostImportantTrack = __privateGet(this, _videoTrack) ?? __privateGet(this, _audioTrack);
+        const chunkDuration = __privateGet(this, _options).minFragmentDuration ?? 1;
+        if (track === mostImportantTrack && sample.type === "key" && currentChunkDuration >= chunkDuration) {
+          beginNewChunk = true;
+          __privateMethod(this, _finalizeFragment, finalizeFragment_fn).call(this);
+        }
+      } else {
+        beginNewChunk = currentChunkDuration >= 0.5;
+      }
+    }
+    if (beginNewChunk) {
+      if (track.currentChunk) {
+        __privateMethod(this, _finalizeCurrentChunk, finalizeCurrentChunk_fn).call(this, track);
+      }
+      track.currentChunk = {
+        startTimestamp: sample.presentationTimestamp,
+        samples: []
+      };
+    }
+    track.currentChunk.samples.push(sample);
+  };
+  _validateTimestamp = new WeakSet();
+  validateTimestamp_fn = function(presentationTimestamp, decodeTimestamp, track) {
+    const strictTimestampBehavior = __privateGet(this, _options).firstTimestampBehavior === "strict";
+    const noLastDecodeTimestamp = track.lastDecodeTimestamp === -1;
+    const timestampNonZero = decodeTimestamp !== 0;
+    if (strictTimestampBehavior && noLastDecodeTimestamp && timestampNonZero) {
+      throw new Error(
+        `The first chunk for your media track must have a timestamp of 0 (received DTS=${decodeTimestamp}).Non-zero first timestamps are often caused by directly piping frames or audio data from a MediaStreamTrack into the encoder. Their timestamps are typically relative to the age of thedocument, which is probably what you want.
+
+If you want to offset all timestamps of a track such that the first one is zero, set firstTimestampBehavior: 'offset' in the options.
+`
+      );
+    } else if (__privateGet(this, _options).firstTimestampBehavior === "offset" || __privateGet(this, _options).firstTimestampBehavior === "cross-track-offset") {
+      if (track.firstDecodeTimestamp === void 0) {
+        track.firstDecodeTimestamp = decodeTimestamp;
+      }
+      let baseDecodeTimestamp;
+      if (__privateGet(this, _options).firstTimestampBehavior === "offset") {
+        baseDecodeTimestamp = track.firstDecodeTimestamp;
+      } else {
+        baseDecodeTimestamp = Math.min(
+          __privateGet(this, _videoTrack)?.firstDecodeTimestamp ?? Infinity,
+          __privateGet(this, _audioTrack)?.firstDecodeTimestamp ?? Infinity
+        );
+      }
+      decodeTimestamp -= baseDecodeTimestamp;
+      presentationTimestamp -= baseDecodeTimestamp;
+    }
+    if (decodeTimestamp < track.lastDecodeTimestamp) {
+      throw new Error(
+        `Timestamps must be monotonically increasing (DTS went from ${track.lastDecodeTimestamp * 1e6} to ${decodeTimestamp * 1e6}).`
+      );
+    }
+    track.lastDecodeTimestamp = decodeTimestamp;
+    return { presentationTimestamp, decodeTimestamp };
+  };
+  _finalizeCurrentChunk = new WeakSet();
+  finalizeCurrentChunk_fn = function(track) {
+    if (__privateGet(this, _options).fastStart === "fragmented") {
+      throw new Error("Can't finalize individual chunks if 'fastStart' is set to 'fragmented'.");
+    }
+    if (!track.currentChunk)
+      return;
+    track.finalizedChunks.push(track.currentChunk);
+    __privateGet(this, _finalizedChunks).push(track.currentChunk);
+    if (track.compactlyCodedChunkTable.length === 0 || last(track.compactlyCodedChunkTable).samplesPerChunk !== track.currentChunk.samples.length) {
+      track.compactlyCodedChunkTable.push({
+        firstChunk: track.finalizedChunks.length,
+        // 1-indexed
+        samplesPerChunk: track.currentChunk.samples.length
+      });
+    }
+    if (__privateGet(this, _options).fastStart === "in-memory") {
+      track.currentChunk.offset = 0;
+      return;
+    }
+    track.currentChunk.offset = __privateGet(this, _writer).pos;
+    for (let sample of track.currentChunk.samples) {
+      __privateGet(this, _writer).write(sample.data);
+      sample.data = null;
+    }
+    __privateMethod(this, _maybeFlushStreamingTargetWriter, maybeFlushStreamingTargetWriter_fn).call(this);
+  };
+  _finalizeFragment = new WeakSet();
+  finalizeFragment_fn = function(flushStreamingWriter = true) {
+    if (__privateGet(this, _options).fastStart !== "fragmented") {
+      throw new Error("Can't finalize a fragment unless 'fastStart' is set to 'fragmented'.");
+    }
+    let tracks = [__privateGet(this, _videoTrack), __privateGet(this, _audioTrack)].filter((track) => track && track.currentChunk);
+    if (tracks.length === 0)
+      return;
+    let fragmentNumber = __privateWrapper(this, _nextFragmentNumber)._++;
+    if (fragmentNumber === 1) {
+      let movieBox = moov(tracks, __privateGet(this, _creationTime), true);
+      __privateGet(this, _writer).writeBox(movieBox);
+    }
+    let moofOffset = __privateGet(this, _writer).pos;
+    let moofBox = moof(fragmentNumber, tracks);
+    __privateGet(this, _writer).writeBox(moofBox);
+    {
+      let mdatBox = mdat(false);
+      let totalTrackSampleSize = 0;
+      for (let track of tracks) {
+        for (let sample of track.currentChunk.samples) {
+          totalTrackSampleSize += sample.size;
+        }
+      }
+      let mdatSize = __privateGet(this, _writer).measureBox(mdatBox) + totalTrackSampleSize;
+      if (mdatSize >= 2 ** 32) {
+        mdatBox.largeSize = true;
+        mdatSize = __privateGet(this, _writer).measureBox(mdatBox) + totalTrackSampleSize;
+      }
+      mdatBox.size = mdatSize;
+      __privateGet(this, _writer).writeBox(mdatBox);
+    }
+    for (let track of tracks) {
+      track.currentChunk.offset = __privateGet(this, _writer).pos;
+      track.currentChunk.moofOffset = moofOffset;
+      for (let sample of track.currentChunk.samples) {
+        __privateGet(this, _writer).write(sample.data);
+        sample.data = null;
+      }
+    }
+    let endPos = __privateGet(this, _writer).pos;
+    __privateGet(this, _writer).seek(__privateGet(this, _writer).offsets.get(moofBox));
+    let newMoofBox = moof(fragmentNumber, tracks);
+    __privateGet(this, _writer).writeBox(newMoofBox);
+    __privateGet(this, _writer).seek(endPos);
+    for (let track of tracks) {
+      track.finalizedChunks.push(track.currentChunk);
+      __privateGet(this, _finalizedChunks).push(track.currentChunk);
+      track.currentChunk = null;
+    }
+    if (flushStreamingWriter) {
+      __privateMethod(this, _maybeFlushStreamingTargetWriter, maybeFlushStreamingTargetWriter_fn).call(this);
+    }
+  };
+  _maybeFlushStreamingTargetWriter = new WeakSet();
+  maybeFlushStreamingTargetWriter_fn = function() {
+    if (__privateGet(this, _writer) instanceof StreamTargetWriter) {
+      __privateGet(this, _writer).flush();
+    }
+  };
+  _ensureNotFinalized = new WeakSet();
+  ensureNotFinalized_fn = function() {
+    if (__privateGet(this, _finalized)) {
+      throw new Error("Cannot add new video or audio chunks after the file has been finalized.");
+    }
+  };
+  return __toCommonJS(src_exports);
+})();
+if (typeof module === "object" && typeof module.exports === "object") Object.assign(module.exports, Mp4Muxer)
+const WGSL = "// Тот же расчёт, что в src/world.rs. Только целые числа, отпечатки обязаны совпасть.\n// Порядок проходов за тик: diffuse несколько раз, act, birth, size, link. Запускает их web/src/sim.js.\nstruct U { tick: u32, log: u32 }\nstruct Mv { a: vec4i, b: vec4i }\nstruct Cell { site: u32, age: u32 }\nconst NONE = 0xffffffffu; const DIE = 0xfffffffeu;\n// Раскладка таблицы генома и номера генов, как в src/genome/mod.rs.\nconst O_PROT = 32u; const O_MODE = 74u; const O_START = 90u; const O_SITES = 154u;\nconst G_DIV = 50u; const G_DIE = 54u; const G_EAT = 55u;\nconst PW = 25u; // 21 слово белков, 2 слова выделения, 2 слова поглощения\n@group(0) @binding(0) var<uniform> u: U;\n@group(0) @binding(1) var<storage, read> t: array<u32>;\n@group(0) @binding(2) var<storage, read_write> nbr: array<u32>;\n@group(0) @binding(3) var<storage, read_write> m: array<Mv>;\n@group(0) @binding(4) var<storage, read_write> m2: array<Mv>;\n@group(0) @binding(5) var<storage, read_write> p: array<u32>;\n@group(0) @binding(6) var<storage, read_write> cells: array<Cell>;\n@group(0) @binding(7) var<storage, read_write> want: array<u32>;\n@group(0) @binding(8) var<storage, read_write> claim: array<atomic<u32>>;\n@group(0) @binding(9) var<storage, read_write> grid: array<u32>;\n@group(0) @binding(10) var<storage, read_write> cnt: array<atomic<u32>, 4>; // клеток, отпечаток, живых\n@group(0) @binding(11) var<storage, read_write> args: array<u32, 4>;\nvar<private> OFF: array<vec3i, 14> = array<vec3i, 14>(\n  vec3i(-1,-1,-1), vec3i(1,-1,-1), vec3i(-1,1,-1), vec3i(1,1,-1), vec3i(-1,-1,1), vec3i(1,-1,1), vec3i(-1,1,1), vec3i(1,1,1),\n  vec3i(2,0,0), vec3i(-2,0,0), vec3i(0,2,0), vec3i(0,-2,0), vec3i(0,0,2), vec3i(0,0,-2));\n\nfn mix32(v: u32) -> u32 { var h = v; h ^= h >> 16u; h *= 0x85ebca6bu; h ^= h >> 13u; h *= 0xc2b2ae35u; return h ^ (h >> 16u); }\nfn perm22(site: u32) -> u32 {\n  let k = 0x3fffffu; var v = (site ^ (mix32(u.tick) & k)) & k;\n  v = (v * 0x2c1b3c6du) & k; v ^= v >> 11u; v = (v * 0x297a2d39u) & k; return v ^ (v >> 11u);\n}\nfn prio(site: u32) -> u32 { return ((u.tick + 1u) << 22u) | perm22(site); } // новый тик сам отменяет старые заявки\nfn xyz(site: u32) -> vec3i {\n  let k = (1u << u.log) - 1u; let v = site >> 1u;\n  return vec3i(vec3u(v & k, (v >> u.log) & k, (v >> (2u * u.log)) & k)) * 2 + i32(site & 1u);\n}\nfn stepSite(c: vec3i, d: u32) -> u32 {\n  let n = c + OFF[d]; let hi = i32((2u << u.log) - 2u);\n  if (any(n < vec3i(2)) || any(n >= vec3i(hi))) { return NONE; }\n  let q = vec3u(n >> vec3u(1u));\n  return ((q.x | (q.y << u.log) | (q.z << (2u * u.log))) << 1u) | u32(n.x & 1);\n}\n\n@compute @workgroup_size(64) fn diffuse(@builtin(global_invocation_id) id: vec3u) {\n  let c = id.x; let v = m[c]; var a = vec4i(0); var b = vec4i(0);\n  for (var d = 0u; d < 14u; d++) {\n    let n = nbr[c * 14u + d];\n    if (n != 0u) { let o = m[n - 1u]; let w = select(1, 2, d < 8u); a += w * (o.a - v.a); b += w * (o.b - v.b); }\n  }\n  let pa = vec4i(unpack4xU8(p[c * PW + 21u])); let pb = vec4i(unpack4xU8(p[c * PW + 22u]));\n  let sa = vec4i(vec4u(t[0], t[4], t[8], t[12])); let sb = vec4i(vec4u(t[16], t[20], t[24], t[28]));\n  let ea = vec4i(unpack4xU8(p[c * PW + 23u])) * vec4i(vec4u(t[3], t[7], t[11], t[15])); let eb = vec4i(unpack4xU8(p[c * PW + 24u])) * vec4i(vec4u(t[19], t[23], t[27], t[31]));\n  let ka = vec4i(vec4u(t[1], t[5], t[9], t[13])) + (ea >> vec4u(8u)); let kb = vec4i(vec4u(t[17], t[21], t[25], t[29])) + (eb >> vec4u(8u));\n  let ma = vec4i(vec4u(t[2], t[6], t[10], t[14])); let mb = vec4i(vec4u(t[18], t[22], t[26], t[30]));\n  let six = vec4u(6u); let four = vec4u(4u); let tw = vec4u(12u); let cap = vec4i(1 << 24u);\n  m2[c] = Mv(clamp(v.a + (((a >> six) * sa) >> four) - (v.a >> tw) * ka + pa * ma, vec4i(0), cap),\n             clamp(v.b + (((b >> six) * sb) >> four) - (v.b >> tw) * kb + pb * mb, vec4i(0), cap));\n}\n\nvar<private> x: array<u32, 53>;\nfn ev(g: u32) -> i32 {\n  let e = t[O_START + g + 1u]; var best = 0; var cur = 255;\n  for (var i = t[O_START + g]; i < e; i++) {\n    let s = t[O_SITES + i];\n    var r = clamp(((i32(x[(s >> 16u) & 63u]) - i32(s & 0xffffu)) >> ((s >> 24u) & 15u)) + 128, 0, 255);\n    if ((s & 0x400000u) != 0u) { r = 255 - r; }\n    cur = min(cur, r);\n    if ((s & 0x800000u) != 0u) { best = max(best, cur); cur = 255; }\n  }\n  return best;\n}\nfn mget(c: u32, f: u32) -> i32 { if (f < 4u) { return m[c].a[f]; } return m[c].b[f - 4u]; }\nfn direction(c: u32, site: u32, mode: u32) -> u32 {\n  let o = O_MODE + mode * 4u; let f = t[o]; let style = t[o + 1u]; let noise = i32(t[o + 2u]);\n  var g = vec3i(0);\n  if (style != 0u) {\n    let me = mget(c, f);\n    for (var d = 0u; d < 14u; d++) { let n = nbr[c * 14u + d]; if (n != 0u) { g += OFF[d] * (select(1, 2, d < 8u) * (mget(n - 1u, f) - me)); } }\n    let q = abs(g); let bits = 32u - countLeadingZeros(u32(max(q.x, max(q.y, q.z))));\n    if (bits > 10u) { g = g >> vec3u(bits - 10u); } else { g = g << vec3u(10u - bits); }\n  }\n  var best = -2147483647 - 1; var to = NONE; let pos = xyz(site); let tk = mix32(u.tick);\n  for (var d = 0u; d < 14u; d++) {\n    if (nbr[c * 14u + d] != 0u) { continue; }\n    let s = stepSite(pos, d); if (s == NONE) { continue; }\n    let dot3 = ((g.x * OFF[d].x + g.y * OFF[d].y + g.z * OFF[d].z) * select(512, 591, d < 8u)) >> 10u;\n    var q = 0; if (style == 1u) { q = dot3; } else if (style == 2u) { q = -dot3; } else if (style == 3u) { q = -abs(dot3); }\n    let j = i32(mix32((site * 14u + d) ^ tk) & 1023u);\n    q = q * 4 + ((j * noise) >> 6u);\n    if (q > best) { best = q; to = s; }\n  }\n  return to;\n}\n@compute @workgroup_size(64) fn act(@builtin(global_invocation_id) id: vec3u) {\n  let c = id.x; let site = cells[c].site;\n  if (site == NONE) { want[c] = NONE; return; }\n  let v = m[c];\n  for (var f = 0u; f < 4u; f++) { x[f] = u32(min(v.a[f] >> 8u, 65535)); x[f + 4u] = u32(min(v.b[f] >> 8u, 65535)); }\n  let base = c * PW;\n  for (var i = 0u; i < 21u; i++) { let w = p[base + i]; x[8u + 2u * i] = w & 0xffffu; x[9u + 2u * i] = w >> 16u; }\n  var free = 0u; for (var d = 0u; d < 14u; d++) { free += u32(nbr[c * 14u + d] == 0u); }\n  x[50] = free * 4681u; x[51] = 65535u; x[52] = mix32(site ^ mix32(u.tick ^ 0x5bd1e995u)) & 0xffffu;\n  for (var k = 0u; k < 2u; k++) {\n    var w = 0u; for (var f = 0u; f < 4u; f++) { w |= u32(ev(k * 4u + f)) << (8u * f); }\n    p[base + 21u + k] = w;\n    w = 0u; for (var f = 0u; f < 4u; f++) { w |= u32(ev(G_EAT + k * 4u + f)) << (8u * f); }\n    p[base + 23u + k] = w;\n  }\n  for (var i = 0u; i < 21u; i++) {\n    var w = 0u;\n    for (var h = 0u; h < 2u; h++) {\n      let q = 2u * i + h; let sp = t[O_PROT + q] & 255u; var n = i32(x[8u + q]);\n      if (sp != 15u) { n += (ev(8u + q) * 257 - n) >> sp; }\n      w |= (u32(n) & 0xffffu) << (16u * h);\n    }\n    p[base + i] = w;\n  }\n  let age = cells[c].age; cells[c].age = min(age + 1u, 255u);\n  if (ev(G_DIE) > 127) { want[c] = DIE; return; }\n  var mode = 0u; var best = 127;\n  for (var k = 0u; k < 4u; k++) { let a = ev(G_DIV + k); if (a > best) { best = a; mode = k; } }\n  var to = NONE;\n  if (best > 127 && free > 0u && age >= t[O_MODE + mode * 4u + 3u]) { to = direction(c, site, mode); }\n  want[c] = to;\n  if (to != NONE) { atomicMax(&claim[to], prio(site)); }\n}\n@compute @workgroup_size(64) fn birth(@builtin(global_invocation_id) id: vec3u) {\n  let c = id.x; let to = want[c];\n  if (to == NONE) { return; }\n  let site = cells[c].site; let base = c * PW;\n  if (to == DIE) {\n    cells[c].site = NONE; grid[site] = 0u; m[c] = Mv(vec4i(0), vec4i(0));\n    for (var i = 0u; i < PW; i++) { p[base + i] = 0u; }\n    return;\n  }\n  if (atomicLoad(&claim[to]) != prio(site)) { return; }\n  let n = atomicAdd(&cnt[0], 1u); if (n >= arrayLength(&cells)) { return; }\n  cells[c].age = 0u; cells[n] = Cell(to, 0u); grid[to] = n + 1u;\n  let one = vec4u(1u); let h = Mv(m[c].a >> one, m[c].b >> one); m[c] = h; m[n] = h;\n  for (var i = 0u; i < 21u; i++) {\n    let w = p[base + i]; var mine = w; var kid = w;\n    for (var k = 0u; k < 2u; k++) {\n      let mask = 0xffffu << (16u * k); let inh = t[O_PROT + 2u * i + k] >> 8u;\n      if (inh == 1u) { kid &= ~mask; } else if (inh == 2u) { mine &= ~mask; }\n    }\n    p[base + i] = mine; p[n * PW + i] = kid;\n  }\n  for (var i = 21u; i < PW; i++) { p[n * PW + i] = p[base + i]; }\n}\n@compute @workgroup_size(64) fn link(@builtin(global_invocation_id) id: vec3u) {\n  let c = id.x; let site = cells[c].site;\n  if (site == NONE) { for (var d = 0u; d < 14u; d++) { nbr[c * 14u + d] = 0u; } return; }\n  let q = xyz(site);\n  for (var d = 0u; d < 14u; d++) { let s = stepSite(q, d); var v = 0u; if (s != NONE) { v = grid[s]; } nbr[c * 14u + d] = v; }\n}\n@compute @workgroup_size(1) fn size() { args[0] = (atomicLoad(&cnt[0]) + 63u) / 64u; args[1] = 1u; args[2] = 1u; }\n@compute @workgroup_size(64) fn digest(@builtin(global_invocation_id) id: vec3u) {\n  let c = id.x; let site = cells[c].site; if (site == NONE) { return; }\n  var h = mix32(site); let v = m[c];\n  for (var f = 0u; f < 4u; f++) { h = mix32(h ^ u32(v.a[f])); }\n  for (var f = 0u; f < 4u; f++) { h = mix32(h ^ u32(v.b[f])); }\n  for (var i = 0u; i < 21u; i++) { h = mix32(h ^ p[c * PW + i]); }\n  atomicAdd(&cnt[1], h); atomicAdd(&cnt[2], 1u);\n}\n";
+const CELLS = "// Отрисовка клеток для просмотра и видео: усечённые октаэдры со скруглёнными рёбрами, свет, тень, фон.\nstruct V {\n  right: vec4f, up: vec4f, back: vec4f, // строки поворота, w: центр кадра\n  k: vec4f,                             // расстояние, фокус, стороны кадра, радиус в кадре\n  lx: vec4f, ly: vec4f, lz: vec4f,      // оси света, w: центр шара тени\n  s: vec4f,                             // радиус шара тени, непрозрачность картинки, её стороны, зерно\n  top: vec4f, bottom: vec4f,\n}\n@group(0) @binding(0) var<uniform> v: V;\n@group(0) @binding(1) var shadow: texture_depth_2d;\n@group(0) @binding(2) var cmp: sampler_comparison;\n@group(0) @binding(3) var img: texture_2d<f32>;\n@group(0) @binding(4) var smp: sampler;\n\nstruct In {\n  @location(0) p: vec3f, @location(1) n: vec3f,\n  @location(2) at: vec4f, @location(3) c: vec4f, @location(4) e: vec4f,\n}\nstruct O {\n  @builtin(position) pos: vec4f, @location(0) l: vec3f, @location(1) w: vec3f,\n  @location(2) @interpolate(flat) n: vec3f, @location(3) @interpolate(flat) c: vec4f, @location(4) @interpolate(flat) e: vec2f,\n}\nfn centre() -> vec3f { return vec3f(v.right.w, v.up.w, v.back.w); }\n@vertex fn vs(i: In) -> O {\n  var o: O; o.l = i.p; o.n = i.n; o.c = i.c; o.e = i.e.xy;\n  o.w = i.at.xyz + i.p * i.at.w * 0.975;\n  let d = o.w - centre();\n  let z = v.k.x - dot(d, v.back.xyz); let near = max(0.5, v.k.x * 0.02); let far = v.k.x + 600.0;\n  o.pos = vec4f(dot(d, v.right.xyz) * v.k.y / v.k.z, dot(d, v.up.xyz) * v.k.y, far * (z - near) / (far - near), z);\n  return o;\n}\nfn lit(w: vec3f) -> vec3f { // место в карте тени и глубина\n  let d = w - vec3f(v.lx.w, v.ly.w, v.lz.w);\n  return vec3f(dot(d, v.lx.xyz), dot(d, v.ly.xyz), -dot(d, v.lz.xyz)) / v.s.x;\n}\n@vertex fn vsShadow(i: In) -> @builtin(position) vec4f {\n  let q = lit(i.at.xyz + i.p * i.at.w * 0.975); return vec4f(q.xy, q.z * 0.5 + 0.5, 1.0);\n}\n// Нормаль со скруглёнными рёбрами: у ребра подмешиваются соседние грани. Клетка симметрична, хватает 7 граней.\nfn soft(l: vec3f, n: vec3f) -> vec3f {\n  let s = select(vec3f(-1.0), vec3f(1.0), l >= vec3f(0.0)); let q = abs(l); let h = 0.57735;\n  var r = vec3f(0.0); let w = 0.2;\n  r += vec3f(1, 0, 0) * smoothstep(1.0 - w, 1.0, q.x) + vec3f(0, 1, 0) * smoothstep(1.0 - w, 1.0, q.y) + vec3f(0, 0, 1) * smoothstep(1.0 - w, 1.0, q.z);\n  let f = vec4f(q.x + q.y + q.z, -q.x + q.y + q.z, q.x - q.y + q.z, q.x + q.y - q.z) * h; let g = smoothstep(vec4f(0.866 - w), vec4f(0.866), f);\n  r += (vec3f(1, 1, 1) * g.x + vec3f(-1, 1, 1) * g.y + vec3f(1, -1, 1) * g.z + vec3f(1, 1, -1) * g.w) * h;\n  return normalize(r * s + n * 0.35);\n}\nfn shade(w: vec3f) -> f32 {\n  let q = lit(w); let uv = q.xy * vec2f(0.5, -0.5) + 0.5; let t = 1.0 / 2048.0; var s = 0.0;\n  for (var i = -1; i <= 1; i++) { for (var j = -1; j <= 1; j++) {\n    s += textureSampleCompareLevel(shadow, cmp, uv + vec2f(f32(i), f32(j)) * t * 1.4, q.z * 0.5 + 0.5 - 0.0022 - 0.25 / v.s.x * 0.5);\n  } }\n  return s / 9.0;\n}\nfn film(c: vec3f) -> vec3f { return clamp(c * (2.51 * c + 0.03) / (c * (2.43 * c + 0.59) + 0.14), vec3f(0.0), vec3f(1.0)); }\nfn srgb(c: vec3f) -> vec3f { return select(1.055 * pow(c, vec3f(1.0 / 2.4)) - 0.055, c * 12.92, c < vec3f(0.0031308)); }\n@fragment fn fs(o: O) -> @location(0) vec4f {\n  let N = soft(o.l, o.n); let L = v.lz.xyz;\n  let E = normalize(centre() + v.back.xyz * v.k.x - o.w);\n  let nl = dot(N, L); let sh = shade(o.w + o.n * 0.35);\n  let nv = clamp(dot(N, E), 0.0, 1.0); let rim = pow(1.0 - nv, 3.0);\n  let ao = o.e.x; let base = o.c.rgb;\n  let key = vec3f(1.0, 0.93, 0.84) * max(nl * 0.85 + 0.15, 0.0) * mix(0.12, 1.0, sh) * 1.4;\n  let sky = mix(vec3f(0.42, 0.26, 0.36), vec3f(0.62, 0.7, 0.95), dot(N, v.up.xyz) * 0.5 + 0.5) * 0.85;\n  let under = base * base * vec3f(0.5, 0.2, 0.2); // тёплый просвет изнутри\n  let H = normalize(L + E); let sp = pow(max(dot(N, H), 0.0), 48.0) * 0.35 * sh;\n  var c = base * (key * mix(0.6, 1.0, ao) + sky * ao) + under * ao + sp * ao + rim * vec3f(0.2, 0.22, 0.36) * ao;\n  let hot = select(vec3f(1.0, 0.12, 0.1), vec3f(1.0, 0.85, 0.5), o.e.y > 0.0);\n  c = mix(c, hot * 1.1, clamp(abs(o.e.y), 0.0, 1.0) * 0.8);\n  let a = select(clamp(o.c.a * (0.7 + 1.1 * rim), 0.0, 1.0), 1.0, o.c.a > 0.995);\n  return vec4f(srgb(film(c * 0.92)) * a, a);\n}\n\nstruct B { @builtin(position) pos: vec4f, @location(0) uv: vec2f }\n@vertex fn vsBack(@builtin(vertex_index) i: u32) -> B {\n  let q = vec2f(f32((i << 1u) & 2u), f32(i & 2u)); var o: B;\n  o.pos = vec4f(q * 2.0 - 1.0, 0.9999999, 1.0); o.uv = vec2f(q.x, 1.0 - q.y); return o;\n}\n@fragment fn fsBack(o: B) -> @location(0) vec4f {\n  var c = mix(v.top.rgb, v.bottom.rgb, smoothstep(0.0, 1.0, o.uv.y));\n  let r = (o.uv - vec2f(0.5, 0.48)) * vec2f(v.k.z, 1.0);\n  c += (v.top.rgb * 0.35 + 0.02) * exp(-dot(r, r) * 3.5); // мягкое пятно света за организмом\n  // картинка закрывает кадр целиком, лишнее обрезается\n  let f = v.k.z / v.s.z; let uv = (o.uv - 0.5) * select(vec2f(1.0, 1.0 / f), vec2f(f, 1.0), f < 1.0) + 0.5;\n  c = mix(c, textureSampleLevel(img, smp, uv, 0.0).rgb, v.s.y);\n  let g = fract(sin(dot(o.pos.xy, vec2f(12.9898, 78.233)) + v.s.w) * 43758.5453) - 0.5; // зерно прячет полосы на градиенте\n  return vec4f(c + g / 170.0, 1.0);\n}\n";
+const SRC = {"ball": "# Шар: одна клетка-организатор пускает сигнал A, все делятся, пока сигнал слышен\nsubsteps 8\nmorphogen A spread=40 decay=4 make=8000\nprotein ORG hold keep=mother\ngene A: ORG>0.5\ndivide random cycle=4: A>0.004~1 & free>0.05\nstart ORG=1\n", "worm": "# Червь: кончик ползёт вперёд по собственному следу, стебель за ним утолщается\nsubsteps 8\nmorphogen T spread=40 decay=40 make=4000   # след кончика\nmorphogen B spread=40 decay=40 make=8000   # сигнал стебля \"толстей\"\nprotein TIP  speed=0 keep=daughter\nprotein STEM speed=0 keep=mother\nprotein AGE  speed=7\ngene T: TIP>0.5\ngene TIP: TIP>0.5 & AGE<0.85\ngene STEM: TIP>0.5 | STEM>0.5\ngene B: STEM>0.5\ngene AGE: always\ndivide toward T noise=64 cycle=3: TIP>0.5\ndivide random cycle=6: B>0.06~2 & TIP<0.5\nstart TIP=1\n", "coral": "# Коралл: кончик подавляет соседей, поэтому новые ветки возникают только вдали от него\nsubsteps 8\nmorphogen T spread=40 decay=12 make=4000\nmorphogen B spread=40 decay=40 make=3000\nprotein TIP  speed=0 keep=daughter\nprotein STEM speed=0 keep=mother\nprotein AGE  speed=7\ngene T: TIP>0.5\ngene TIP: TIP>0.5 & AGE<0.92 | noise>0.998~0 & T<0.004~1 & free>0.2 & AGE<0.8 & AGE>0.2\ngene STEM: TIP>0.5 | STEM>0.5\ngene B: STEM>0.5\ngene AGE: always\ndivide toward T noise=128 cycle=3: TIP>0.5\ndivide random cycle=6: B>0.06~2 & TIP<0.5\nstart TIP=1\n", "bowl": "# Чаша: сначала шар, потом разведчик на краю помечает соседей, и помеченные разом умирают\nsubsteps 8\nmorphogen A spread=40 decay=4 make=8000   # сигнал роста от центра\nmorphogen T spread=40 decay=60 make=4000  # след разведчика\nmorphogen K spread=40 decay=4 make=30000  # метка гибели от полюса\nprotein ORG hold keep=mother\nprotein TIP speed=0 keep=daughter\nprotein AGE speed=6                        # общие часы, у всех клеток идут одинаково\nprotein POLE speed=0 keep=mother\nprotein DOOM speed=0\ngene A: ORG>0.5\ngene T: TIP>0.5\ngene TIP: TIP>0.5 & AGE<0.62\ngene AGE: always\ngene POLE: TIP>0.5 & AGE>0.6 | POLE>0.5\ngene K: POLE>0.5\ngene DOOM: DOOM>0.5 | K>0.05~3 & AGE>0.95\ndivide toward T noise=64 cycle=4: TIP>0.5\ndivide random cycle=4: A>0.004~1 & AGE<0.95 & TIP<0.5\ndie: DOOM>0.5 & AGE>0.98\nstart ORG=1 TIP=1\n", "auricle": "# Черновая раковина уха. Растёт сплошная заготовка, в ней разом умирают середина и один бок,\n# остаётся тонкая чаша, потом её край утолщается валиком.\nsubsteps 8\nmorphogen A spread=40 decay=4 make=1200    # сигнал роста от стержня\nmorphogen T spread=40 decay=60 make=4000   # след кончика, который кладёт стержень\nmorphogen S spread=40 decay=60 make=4000   # след разведчика\nmorphogen K spread=40 decay=4 make=30000   # метка гибели от полюса\nmorphogen B spread=40 decay=60 make=3000   # сигнал края \"толстей\"\nprotein ORG speed=0 keep=mother            # стержень\nprotein TIP speed=0 keep=daughter\nprotein SEED hold keep=mother\nprotein SCOUT speed=0 keep=daughter\nprotein AGE speed=6                        # часы роста\nprotein POLE speed=0 keep=mother\nprotein DOOM speed=0\nprotein RIM speed=0 keep=mother\nprotein LATE speed=4                       # часы лепки, идут после гибели\ngene A: ORG>0.5\ngene T: TIP>0.5\ngene S: SCOUT>0.5\ngene ORG: ORG>0.5 | TIP>0.5 | SEED>0.5\ngene TIP: TIP>0.5 & AGE<0.55\ngene SCOUT: SCOUT>0.5 & AGE<0.62 | SEED>0.5 & AGE>0.05 & AGE<0.1\ngene AGE: always\ngene POLE: SCOUT>0.5 & AGE>0.6 | POLE>0.5\ngene K: POLE>0.5\ngene DOOM: DOOM>0.5 | K>0.014~3 & AGE>0.95 | A>0.0055~2 & AGE>0.95\ngene RIM: RIM>0.5 | K>0.0134~0 & K<0.014~0 & A<0.0055~2 & AGE>0.95 & AGE<0.98\ngene LATE: AGE>0.985\ngene B: RIM>0.5\ndivide toward T noise=32 cycle=3: TIP>0.5\ndivide toward S noise=32 cycle=4: SCOUT>0.5 & AGE>0.13\ndivide across T noise=32 cycle=1: SCOUT>0.5 & AGE<0.13\ndivide random cycle=4: A>0.004~1 & AGE<0.95 & TIP<0.5 & SCOUT<0.5 | B>0.4~3 & LATE>0.3 & LATE<0.9\ndie: DOOM>0.5 & AGE>0.98\nstart ORG=1 TIP=1 SEED=1\n"};
+// Текст генома -> таблица чисел. То же, что src/genome/parse.rs, но в браузере и с понятными ошибками.
+// Раскладка таблицы описана в src/genome/mod.rs. O_ это смещения в таблице, G_ это номера генов.
+const O_PROT = 32,
+  O_MODE = 74,
+  O_START = 90,
+  O_SITES = 154;
+const G_DIV = 50,
+  G_DIE = 54,
+  G_EAT = 55,
+  GENES = 63;
+function compileGenome(src) {
+  const names = {},
+    t = new Array(O_SITES).fill(0),
+    ex = [],
+    start = [];
+  let nm = 0,
+    np = 0,
+    nd = 0,
+    substeps = 8;
+  for (let i = 0; i < 42; i++) t[O_PROT + i] = 15;
+  const frac = (v) => Math.trunc(Number(v) * 65535);
+  src.split('\n').forEach((raw, ln) => {
+    const line = raw.split('#')[0].trim();
+    if (!line) return;
+    const bad = (m) => {
+      throw Error(`строка ${ln + 1}: ${m}`);
+    };
+    const c = line.indexOf(':'),
+      head = (c < 0 ? line : line.slice(0, c)).trim(),
+      body = c < 0 ? null : line.slice(c + 1).trim();
+    const w = head.split(/\s+/),
+      kv = Object.fromEntries(w.filter((x) => x.includes('=')).map((x) => x.split('=')));
+    const int = (k, d, lo, hi) => {
+      if (!(k in kv)) return d;
+      const v = Number(kv[k]);
+      if (!Number.isInteger(v) || v < lo || v > hi) bad(`${k} должно быть целым от ${lo} до ${hi}`);
+      return v;
+    };
+    const need = (n) => (n in names ? names[n] : bad(`нет белка «${n ?? ''}»`)),
+      moving = (n) => (need(n) < 8 ? names[n] : bad(`«${n}» не подвижный белок`));
+    const rule = (g) => (body ? ex.push([g, body, ln + 1]) : bad('после двоеточия нужно правило'));
+    const add = (i) => {
+      if (!/^[A-Za-z_]\w*$/.test(w[1] ?? '') || ['free', 'always', 'noise'].includes(w[1]))
+        bad('плохое имя белка');
+      if (w[1] in names) bad(`белок «${w[1]}» уже есть`);
+      names[w[1]] = i;
+    };
+    switch (w[0]) {
+      case 'substeps': {
+        const v = Number(w[1]);
+        if (!(v >= 2 && v <= 32 && v % 2 === 0)) bad('substeps чётное, от 2 до 32');
+        substeps = v;
+        break;
+      }
+      case 'morphogen':
+        if (nm > 7) bad('подвижных белков не больше 8');
+        add(nm);
+        t[nm * 4] = int('spread', 40, 0, 46);
+        t[nm * 4 + 1] = int('decay', 4, 0, 400);
+        t[nm * 4 + 2] = int('make', 64, 0, 60000);
+        t[nm * 4 + 3] = int('eat', 400, 0, 2000);
+        nm++;
+        break;
+      case 'protein':
+        if (np > 41) bad('внутренних белков не больше 42');
+        add(8 + np);
+        t[O_PROT + np] =
+          (w.includes('hold') ? 15 : int('speed', 2, 0, 14)) |
+          (({ mother: 1, daughter: 2 }[kv.keep] ?? 0) << 8);
+        np++;
+        break;
+      case 'gene':
+        rule(need(w[1]));
+        break;
+      case 'absorb':
+        rule(G_EAT + moving(w[1]));
+        break;
+      case 'die':
+        rule(G_DIE);
+        break;
+      case 'divide': {
+        if (nd > 3) bad('правил деления не больше 4');
+        const st = ['random', 'toward', 'away', 'across'].indexOf(w[1]);
+        if (st < 0) bad('деление бывает random, toward, away, across');
+        const o = O_MODE + nd * 4;
+        t[o] = st ? moving(w[2]) : 0;
+        t[o + 1] = st;
+        t[o + 2] = int('noise', 256, 0, 4096);
+        t[o + 3] = int('cycle', 4, 0, 255);
+        rule(G_DIV + nd);
+        nd++;
+        break;
+      }
+      case 'start':
+        for (const k in kv) {
+          const v = Number(kv[k]);
+          if (!(v >= 0 && v <= 1)) bad(`${k} от 0 до 1`);
+          start.push([need(k), frac(v)]);
+        }
+        break;
+      default:
+        bad(`непонятное слово «${w[0]}»`);
+    }
+  });
+  Object.assign(names, { free: 50, always: 51, noise: 52 });
+  const sites = [];
+  for (let g = 0; g < GENES; g++) {
+    t[O_START + g] = sites.length;
+    for (const [i, e, ln] of ex)
+      if (i === g)
+        for (const enh of e.split('|')) {
+          const parts = enh.split('&');
+          parts.forEach((s, n) => {
+            const m = s.trim().match(/^(\w+)\s*(?:([<>])\s*([\d.]+))?\s*(?:~\s*(\d+))?$/);
+            if (!m) throw Error(`строка ${ln}: не понял условие «${s.trim()}»`);
+            if (!(m[1] in names)) throw Error(`строка ${ln}: нет белка «${m[1]}»`);
+            const th = frac(m[3] ?? 0),
+              sh = Number(m[4] ?? 4);
+            if (!(th >= 0 && th <= 65535) || sh > 15)
+              throw Error(`строка ${ln}: порог от 0 до 1, крутизна от 0 до 15`);
+            sites.push(
+              (th |
+                (names[m[1]] << 16) |
+                ((m[2] === '<') << 22) |
+                ((n === parts.length - 1) << 23) |
+                (sh << 24)) >>>
+                0,
+            );
+          });
+        }
+  }
+  t[O_START + GENES] = sites.length;
+  if (sites.length > 1000) throw Error('условий больше 1000');
+  return { substeps, start, t: t.concat(sites), names };
+}
+// Обвязка шейдера: буферы, тики, отпечаток.
+const USE = {
+  diffuse: [1, 2, 3, 4, 5],
+  act: [0, 1, 2, 3, 5, 6, 7, 8],
+  birth: [0, 1, 3, 5, 6, 7, 8, 9, 10],
+  link: [0, 2, 6, 9],
+  size: [10, 11],
+  digest: [3, 5, 6, 10],
+};
+async function gpu() {
+  if (!navigator.gpu) throw Error('В этом браузере нет WebGPU');
+  const ad = await navigator.gpu.requestAdapter({ powerPreference: 'high-performance' });
+  if (!ad) throw Error('WebGPU есть, но видеокарта не отдаётся');
+  const L = ad.limits,
+    need = {};
+  for (const k of ['maxStorageBufferBindingSize', 'maxBufferSize', 'maxStorageBuffersPerShaderStage'])
+    need[k] = L[k];
+  const dev = await ad.requestDevice({ requiredLimits: need });
+  dev.lostInfo = null;
+  dev.lost.then((i) => (dev.lostInfo = i.message));
+  dev.addEventListener('uncapturederror', (e) => {
+    dev.err = e.error.message;
+    console.log('GPUERR ' + e.error.message);
+  });
+  const mod = dev.createShaderModule({ code: WGSL }),
+    pipe = {};
+  for (const k in USE)
+    pipe[k] = await dev.createComputePipelineAsync({
+      layout: 'auto',
+      compute: { module: mod, entryPoint: k },
+    });
+  const i = ad.info || {};
+  return {
+    dev,
+    pipe,
+    name: [i.vendor, i.architecture, i.description].filter(Boolean).join(' '),
+    limits: need,
+  };
+}
+class Sim {
+  constructor(g, gen, log, cap) {
+    Object.assign(this, { g, gen, log, cap, tick: 0 });
+    const d = g.dev,
+      S = GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST | GPUBufferUsage.COPY_SRC;
+    const B = (n, u = S) => d.createBuffer({ size: n, usage: u }),
+      sites = 2 * 8 ** log;
+    this.b = [
+      B(16, GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST),
+      B(gen.t.length * 4),
+      B(cap * 56),
+      B(cap * 32),
+      B(cap * 32),
+      B(cap * 100),
+      B(cap * 8),
+      B(cap * 4),
+      B(sites * 4),
+      B(sites * 4),
+      B(16),
+      B(16, S | GPUBufferUsage.INDIRECT),
+    ];
+    this.read = d.createBuffer({ size: 16, usage: GPUBufferUsage.MAP_READ | GPUBufferUsage.COPY_DST });
+    d.queue.writeBuffer(this.b[1], 0, new Uint32Array(gen.t));
+    const none = new Uint32Array(cap * 2).fill(0xffffffff);
+    d.queue.writeBuffer(this.b[6], 0, none);
+    d.queue.writeBuffer(this.b[7], 0, none, 0, cap);
+    const bg = (k, swap) =>
+      d.createBindGroup({
+        layout: g.pipe[k].getBindGroupLayout(0),
+        entries: USE[k].map((i) => ({
+          binding: i,
+          resource: { buffer: this.b[swap && i == 3 ? 4 : swap && i == 4 ? 3 : i] },
+        })),
+      });
+    this.bg = {};
+    for (const k in USE) this.bg[k] = bg(k);
+    this.bg.back = bg('diffuse', true);
+  }
+  // sites: места клеток, words: 25 слов белков на клетку, mob: 8 чисел подвижных белков на клетку
+  seed(sites, words, mob) {
+    const q = this.g.dev.queue,
+      n = sites.length,
+      c = new Uint32Array(n * 2),
+      G = new Uint32Array(2 * 8 ** this.log);
+    for (let i = 0; i < n; i++) {
+      c[2 * i] = sites[i];
+      G[sites[i]] = i + 1;
+    }
+    q.writeBuffer(this.b[6], 0, c);
+    q.writeBuffer(this.b[9], 0, G);
+    q.writeBuffer(this.b[5], 0, words);
+    q.writeBuffer(this.b[3], 0, mob);
+    q.writeBuffer(this.b[10], 0, new Uint32Array([n, 0, 0, 0]));
+    this.run((e) => {
+      this.pass(e, 'size');
+      this.pass(e, 'link');
+    });
+  }
+  one() {
+    const c = 1 << this.log,
+      w = new Uint32Array(25),
+      mob = new Int32Array(8);
+    for (const [i, v] of this.gen.start)
+      if (i < 8) mob[i] = v << 8;
+      else w[(i - 8) >> 1] |= v << (16 * ((i - 8) & 1));
+    this.seed(
+      new Uint32Array([((c >> 1) | ((c >> 1) << this.log) | ((c >> 1) << (2 * this.log))) << 1]),
+      w,
+      mob,
+    );
+  }
+  run(f) {
+    const e = this.g.dev.createCommandEncoder();
+    f(e);
+    this.g.dev.queue.submit([e.finish()]);
+  }
+  pass(e, k, bg = k) {
+    const p = e.beginComputePass();
+    p.setPipeline(this.g.pipe[k]);
+    p.setBindGroup(0, this.bg[bg]);
+    if (k == 'size') p.dispatchWorkgroups(1);
+    else p.dispatchWorkgroupsIndirect(this.b[11], 0);
+    p.end();
+  }
+  diffuse(e, n) {
+    for (let i = 0; i < n; i++) this.pass(e, 'diffuse', i & 1 ? 'back' : 'diffuse');
+  }
+  uni() {
+    this.g.dev.queue.writeBuffer(this.b[0], 0, new Uint32Array([this.tick, this.log, 0, 0]));
+  }
+  step() {
+    this.uni();
+    this.run((e) => {
+      this.diffuse(e, this.gen.substeps);
+      this.pass(e, 'act');
+      this.pass(e, 'birth');
+      this.pass(e, 'size');
+      this.pass(e, 'link');
+    });
+    this.tick++;
+  }
+  done() {
+    return this.g.dev.queue.onSubmittedWorkDone();
+  }
+  async digest() {
+    this.g.dev.queue.writeBuffer(this.b[10], 4, new Uint32Array(2));
+    this.run((e) => {
+      this.pass(e, 'digest');
+      e.copyBufferToBuffer(this.b[10], 0, this.read, 0, 16);
+    });
+    await this.read.mapAsync(GPUMapMode.READ);
+    const a = new Uint32Array(this.read.getMappedRange().slice(0));
+    this.read.unmap();
+    return { total: a[0], hash: a[1].toString(16).padStart(8, '0'), cells: a[2] };
+  }
+  free() {
+    this.b.forEach((b) => b.destroy());
+    this.read.destroy();
+  }
+}
+// Язык сценария: разбор, запись и вычисление значений в момент времени. Ни экрана, ни расчёта роста здесь нет.
+// Описание языка для человека: docs/scenario.md.
+
+// Дорожки. nums: числа, которые плавно меняются; words: слова, которые переключаются или перетекают.
+const TRACKS = {
+  growth: { title: 'Рост', bare: 'tick', nums: { tick: 0 } },
+  camera: { title: 'Камера', nums: { turn: 30, tilt: 18, zoom: 1, x: 0, y: 0, follow: 1 } },
+  cut: { title: 'Срез', nums: { pos: 1.1, turn: 0, tilt: 0, thick: 0 } },
+  look: { title: 'Прозрачность', nums: { opacity: 1, above: 1 } },
+  color: { title: 'Цвет', nums: {}, words: { by: 'height', palette: 'sunset' } },
+  appear: { title: 'Появление', nums: { time: 0.5, glow: 0.5 }, words: { style: 'bud' } },
+  back: { title: 'Фон', nums: {}, words: { top: '#2b1230', bottom: '#0f0a16', image: 'plain' } },
+  title: { title: 'Титр', nums: { size: 1 }, words: { text: '', place: 'bottom' } },
+};
+const PALETTES = {
+  sunset: ['#ffd166', '#ff7a59', '#e83f6f', '#8a4fff', '#2ec4b6'],
+  fire: ['#2a1a4a', '#8a2a6b', '#e83f6f', '#ff8a4c', '#ffe08a'],
+  ice: ['#17305c', '#1f6f9f', '#35b5c1', '#9be3cf', '#f4fbe6'],
+  flesh: ['#7a2a2e', '#b8493f', '#e07a63', '#f4ab8e', '#ffd9c2'],
+  signal: ['#26304d', '#2f4a78', '#3a7ca5', '#ffb23e', '#fff1a8'],
+};
+const STYLES = ['bud', 'pop', 'fly', 'fade'];
+const EASES = ['smooth', 'linear', 'jump'];
+const PLACES = ['top', 'center', 'bottom'];
+const COLOR_MODES = ['height', 'depth', 'age', 'birth', 'generation'];
+
+const defaults = (name) => ({ ...TRACKS[name].nums, ...TRACKS[name].words });
+const emptyScenario = () => ({
+  organism: 'auricle',
+  length: 20,
+  size: [1920, 1080],
+  fps: 30,
+  genome: null, // { text, ticks, grid }, если геном свой
+  head: [],
+  tracks: Object.fromEntries(Object.keys(TRACKS).map((k) => [k, []])),
+});
+
+// слова строки; «строки в кавычках» целиком, # с пробелом после начинает комментарий
+function words(line) {
+  const out = [];
+  const re = /\s*(?:"((?:[^"\\]|\\.)*)"|(#(?=\s|$).*)|(\S+))/gy;
+  let m;
+  while ((m = re.exec(line))) {
+    if (m[2] !== undefined) return { out, note: m[2].slice(1).trim() };
+    if (m[1] !== undefined)
+      out.push({ s: m[1].replace(/\\(.)/g, (_, c) => (c === 'n' ? '\n' : c)), q: true });
+    else out.push({ s: m[3], q: false });
+  }
+  return { out, note: '' };
+}
+function seconds(s) {
+  const m = /^(?:(\d+):)?(\d+(?:\.\d+)?)s?$/.exec(s);
+  return m ? Number(m[1] ?? 0) * 60 + Number(m[2]) : NaN;
+}
+
+function parseScenario(text) {
+  const sc = emptyScenario();
+  const lines = text.split(/\r?\n/);
+  const raw = [];
+  let notes = [];
+  let lengthSet = false;
+  for (let ln = 0; ln < lines.length; ln++) {
+    const bad = (m) => {
+      throw Error(`строка ${ln + 1}: ${m}`);
+    };
+    const { out, note } = words(lines[ln]);
+    if (!out.length) {
+      if (note) notes.push(note);
+      continue;
+    }
+    const w = out.map((x) => x.s);
+    const num = (s, lo, hi, what) => {
+      const v = Number(s);
+      if (s === undefined || s === '' || !Number.isFinite(v)) bad(`${what}: нужно число`);
+      if (v < lo || v > hi) bad(`${what}: число от ${lo} до ${hi}`);
+      return v;
+    };
+    const t = seconds(w[0]);
+    if (Number.isNaN(t)) {
+      if (!raw.length && notes.length) {
+        sc.head.push(...notes);
+        notes = [];
+      }
+      if (w[0] === 'organism') sc.organism = w[1] ?? bad('нужно имя организма');
+      else if (w[0] === 'length') {
+        sc.length = num(w[1], 0.5, 600, 'length');
+        lengthSet = true;
+      } else if (w[0] === 'fps') sc.fps = num(w[1], 1, 120, 'fps');
+      else if (w[0] === 'size') {
+        const m = /^(\d+)x(\d+)$/.exec(w[1] ?? '');
+        if (!m) bad('размер пишется как 1920x1080');
+        // кодеку нужны чётные стороны
+        sc.size = [m[1], m[2]].map((v) => 2 * Math.round(num(v, 128, 4096, 'size') / 2));
+      } else if (w[0] === 'genome') {
+        const kv = {};
+        for (let i = 1; i < w.length; i += 2) kv[w[i]] = w[i + 1];
+        sc.genome = {
+          ticks: Math.round(num(kv.ticks ?? 300, 1, 1020, 'ticks')),
+          grid: Math.round(num(kv.grid ?? 6, 4, 7, 'grid')),
+          text: lines
+            .slice(ln + 1)
+            .join('\n')
+            .trim(),
+        };
+        break;
+      } else
+        bad(
+          `не понял «${w[0]}». Строка начинается со времени в секундах или со слова organism, length, size, fps, genome`,
+        );
+      continue;
+    }
+    const name = w[1];
+    if (!Object.hasOwn(TRACKS, name ?? ''))
+      bad(`нет дорожки «${name ?? ''}», есть ${Object.keys(TRACKS).join(', ')}`);
+    const T = TRACKS[name];
+    const key = { t, hold: 0, ease: 'smooth', set: {}, note: [...notes, note].filter(Boolean).join('; ') };
+    notes = [];
+    let i = 2;
+    if (T.bare) key.set[T.bare] = num(w[i++], 0, 1e6, name);
+    for (; i < w.length; i++) {
+      const s = w[i];
+      if (out[i].q) {
+        if (name !== 'title') bad('текст в кавычках бывает только у title');
+        key.set.text = s;
+      } else if (s === 'hold') key.hold = num(w[++i], 0, 600, 'hold');
+      else if (EASES.includes(s)) key.ease = s;
+      else if (Object.hasOwn(T.nums, s)) key.set[s] = num(w[++i], -1e5, 1e5, s);
+      else if (name === 'cut' && s === 'off') key.set.pos = 1.1;
+      else if (name === 'color') key.set[Object.hasOwn(PALETTES, s) ? 'palette' : 'by'] = s;
+      else if (name === 'appear' && STYLES.includes(s)) key.set.style = s;
+      else if (name === 'title' && PLACES.includes(s)) key.set.place = s;
+      else if (name === 'back' && /^#([\da-f]{3}|[\da-f]{6})$/i.test(s)) {
+        const c = (s.length === 4 ? '#' + [...s.slice(1)].map((q) => q + q).join('') : s).toLowerCase();
+        if (key.set.top === undefined) key.set.top = key.set.bottom = c;
+        else key.set.bottom = c;
+      } else if (name === 'back' && (s === 'image' || s === 'plain')) key.set.image = s;
+      else bad(`не понял «${s}» у ${name}`);
+    }
+    raw.push([name, key]);
+  }
+  // пропущенное значение берётся из предыдущей точки той же дорожки
+  raw.sort((a, b) => a[1].t - b[1].t);
+  for (const [name, k] of raw) {
+    const list = sc.tracks[name];
+    const base = list.length ? list[list.length - 1].v : defaults(name);
+    const { set, ...rest } = k;
+    list.push({ ...rest, v: { ...base, ...set } });
+  }
+  if (!lengthSet)
+    sc.length = Math.max(1, ...Object.values(sc.tracks).flatMap((l) => l.map((k) => k.t + k.hold)));
+  return sc;
+}
+
+const short = (v) => String(+v.toFixed(3));
+function formatScenario(sc) {
+  const out = sc.head.map((n) => `# ${n}`);
+  out.push(
+    `organism ${sc.organism}`,
+    `length ${short(sc.length)}`,
+    `size ${sc.size.join('x')}`,
+    `fps ${sc.fps}`,
+    '',
+  );
+  const rows = [];
+  Object.keys(TRACKS).forEach((name, order) => {
+    const T = TRACKS[name];
+    let prev = defaults(name);
+    for (const k of sc.tracks[name]) {
+      const w = [name.padEnd(6)];
+      const v = k.v;
+      const quote = (s) => `"${s.replace(/["\\]/g, '\\$&').replace(/\n/g, '\\n')}"`;
+      if (T.bare) w.push(short(v[T.bare]));
+      if (name === 'title') w.push(quote(v.text));
+      if (name === 'color') w.push(v.by, v.palette);
+      if (name === 'appear') w.push(v.style);
+      if (name === 'back') w.push(v.top, v.bottom, ...(v.image !== prev.image ? [v.image] : []));
+      if (name === 'title' && v.place !== prev.place) w.push(v.place);
+      const off = name === 'cut' && short(v.pos) === '1.1';
+      if (off) w.push('off');
+      for (const n in T.nums)
+        if (n !== T.bare && !(off && n === 'pos') && short(v[n]) !== short(prev[n])) w.push(n, short(v[n]));
+      if (k.hold) w.push('hold', short(k.hold));
+      if (k.ease !== 'smooth') w.push(k.ease);
+      if (k.note) w.push('# ' + k.note);
+      rows.push([k.t, order, `${short(k.t).padEnd(6)}${w.join(' ')}`.trimEnd()]);
+      prev = v;
+    }
+  });
+  rows.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  out.push(...rows.map((r) => r[2]));
+  if (sc.genome) out.push('', `genome ticks ${sc.genome.ticks} grid ${sc.genome.grid}`, sc.genome.text);
+  return out.join('\n') + '\n';
+}
+
+// Между какими точками момент t: a, b и доля пути u от 0 до 1. На остановке a === b.
+function span(keys, t) {
+  let i = -1;
+  while (i + 1 < keys.length && keys[i + 1].t <= t) i++;
+  if (i < 0) return { a: keys[0], b: keys[0], u: 0, i: 0 };
+  const a = keys[i],
+    b = keys[i + 1];
+  if (!b) return { a, b: a, u: 0, i };
+  const from = Math.min(a.t + a.hold, b.t);
+  if (t <= from || b.ease === 'jump') return { a, b: a, u: 0, i };
+  return { a, b, u: (t - from) / (b.t - from), i, d: b.t - from };
+}
+// Наклон в точке: ноль на остановках и поворотах, иначе точка проходится не тормозя. Перелёта не бывает.
+function slope(keys, i, n) {
+  const k = keys[i],
+    p = keys[i - 1],
+    q = keys[i + 1];
+  if (!p || !q || k.hold > 0 || k.ease !== 'smooth' || q.ease !== 'smooth') return 0;
+  const l = (k.v[n] - p.v[n]) / Math.max(1e-6, k.t - Math.min(k.t, p.t + p.hold)),
+    r = (q.v[n] - k.v[n]) / Math.max(1e-6, q.t - k.t);
+  return l * r <= 0 ? 0 : (2 * l * r) / (l + r);
+}
+function valueAt(sc, name, t) {
+  const keys = sc.tracks[name];
+  if (!keys.length) return defaults(name);
+  const { a, b, u, i, d } = span(keys, t);
+  if (a === b) return { ...a.v };
+  const v = { ...a.v };
+  for (const n in TRACKS[name].nums) {
+    const p = a.v[n],
+      q = b.v[n];
+    if (b.ease === 'linear') v[n] = p + (q - p) * u;
+    else {
+      const m0 = slope(keys, i, n) * d,
+        m1 = slope(keys, i + 1, n) * d,
+        u2 = u * u,
+        u3 = u2 * u;
+      v[n] = p * (2 * u3 - 3 * u2 + 1) + m0 * (u3 - 2 * u2 + u) + q * (3 * u2 - 2 * u3) + m1 * (u3 - u2);
+    }
+  }
+  return v;
+}
+// Для слов: откуда, куда и насколько перетекло
+function blendAt(sc, name, t) {
+  const keys = sc.tracks[name];
+  if (!keys.length) return { a: defaults(name), b: defaults(name), u: 0 };
+  const { a, b, u } = span(keys, t);
+  return { a: a.v, b: b.v, u: b.ease === 'linear' ? u : u * u * (3 - 2 * u) };
+}
+function titleAt(sc, t) {
+  const k = sc.tracks.title.filter((k) => k.t <= t).pop();
+  if (!k || !k.v.text) return null;
+  const end = k.t + (k.hold || 3);
+  if (t > end) return null;
+  const fade = Math.min(0.35, (end - k.t) / 3);
+  return { ...k.v, alpha: Math.max(0, Math.min(1, (t - k.t) / fade, (end - t) / fade)) };
+}
+
+const PAST = 8; // на сколько отрезков делится недавнее прошлое
+// Всё, что нужно для кадра. over: значения дорожек, выставленные руками поверх сценария.
+function stateAt(sc, t, over = {}) {
+  const get = (name, at = t) => over[name] ?? valueAt(sc, name, at);
+  const mix = (name) => (over[name] ? { a: over[name], b: over[name], u: 0 } : blendAt(sc, name, t));
+  const appear = { ...get('appear'), style: mix('appear').a.style };
+  const past = (name, span) =>
+    Array.from({ length: PAST + 1 }, (_, i) => get(name, Math.max(0, t - (span * i) / PAST)));
+  return {
+    t,
+    // значения за последние мгновения: по ним клетки плавно появляются, а срез плавно съедает слой
+    ticks: past('growth', Math.max(0.01, appear.time)).map((v) => v.tick),
+    cuts: past('cut', 0.25),
+    camera: get('camera'),
+    look: get('look'),
+    color: mix('color'),
+    back: mix('back'),
+    appear,
+    title: over.title ? { ...over.title, alpha: 1 } : titleAt(sc, t),
+  };
+}
+// Прогоняет рост один раз и запоминает его целиком. Дальше просмотр и монтаж работают только с записью.
+// Это единственное место, которое знает, как расчёт раскладывает клетки и белки по буферам.
+const SNAP = 4; // раз в сколько тиков запоминаются белки, между снимками они плавно меняются
+const FOREVER = 65535;
+
+// want: ticks, log, cap, labels; progress(тик, клеток) может вернуть false, чтобы остановить
+async function recordGrowth(g, genome, want, progress = () => {}) {
+  const { log, cap } = want;
+  const s = new Sim(g, genome, log, cap);
+  s.one();
+  const named = Object.entries(genome.names).filter(([, i]) => i < 50);
+  const small = cap * 12 + 16,
+    snapAt = small * SNAP,
+    size = snapAt + cap * 132;
+  const buf = g.dev.createBuffer({ size, usage: GPUBufferUsage.MAP_READ | GPUBufferUsage.COPY_DST });
+  const r = {
+    log,
+    n: 0,
+    ticks: 0,
+    site: new Uint32Array(cap),
+    birth: new Uint16Array(cap),
+    death: new Uint16Array(cap).fill(FOREVER),
+    mother: new Int32Array(cap).fill(-1),
+    channels: named.map(([name, index]) => ({ name, index, label: want.labels?.[name] ?? name })),
+    snaps: [],
+    full: false,
+  };
+  const takeSmall = (u32, at, tick) => {
+    const o = (at * small) / 4,
+      n = Math.min(cap, u32[o + cap * 3]);
+    const cells = u32.subarray(o, o + cap * 2),
+      to = u32.subarray(o + cap * 2, o + cap * 3);
+    const by = new Map();
+    for (let c = 0; c < r.n; c++) {
+      const place = cells[2 * c];
+      if (place === 0xffffffff) {
+        if (r.death[c] === FOREVER) r.death[c] = tick;
+      } else if (cells[2 * c + 1] === 0 && to[c] < 0xfffffffe) by.set(to[c], c);
+    }
+    for (let c = r.n; c < n; c++) {
+      r.site[c] = cells[2 * c];
+      r.birth[c] = tick;
+      r.mother[c] = by.get(r.site[c]) ?? -1;
+    }
+    r.n = n;
+    r.ticks = tick;
+    if (n >= cap) r.full = true;
+  };
+  const takeSnap = (bytes) => {
+    const m = new Int32Array(bytes, snapAt, cap * 8),
+      p = new Uint16Array(bytes, snapAt + cap * 32, cap * 50),
+      out = new Uint8Array(named.length * r.n);
+    named.forEach(([, i], k) => {
+      for (let c = 0, o = k * r.n; c < r.n; c++, o++)
+        // подвижные белки отличаются в тысячи раз, поэтому хранится логарифм
+        out[o] = i < 8 ? Math.max(0, Math.log2(m[c * 8 + i] + 1) - 8) * 15.9 : p[c * 50 + i - 8] >> 8;
+    });
+    r.snaps.push(out);
+  };
+  const copySmall = (at) =>
+    s.run((e) => {
+      const o = at * small;
+      e.copyBufferToBuffer(s.b[6], 0, buf, o, cap * 8);
+      e.copyBufferToBuffer(s.b[7], 0, buf, o + cap * 8, cap * 4);
+      e.copyBufferToBuffer(s.b[10], 0, buf, o + cap * 12, 16);
+    });
+  const copySnap = () =>
+    s.run((e) => {
+      e.copyBufferToBuffer(s.b[3], 0, buf, snapAt, cap * 32);
+      e.copyBufferToBuffer(s.b[5], 0, buf, snapAt + cap * 32, cap * 100);
+    });
+  try {
+    copySmall(0);
+    copySnap();
+    let from = 0,
+      count = 1;
+    for (;;) {
+      await buf.mapAsync(GPUMapMode.READ);
+      const bytes = buf.getMappedRange(),
+        u32 = new Uint32Array(bytes);
+      for (let i = 0; i < count && !r.full; i++) takeSmall(u32, i, from + i);
+      takeSnap(bytes);
+      buf.unmap();
+      if (g.dev.lostInfo != null) throw Error('видеокарта отключилась');
+      if (progress(r.ticks, r.n) === false) return null;
+      if (r.full || r.ticks >= want.ticks) break;
+      from = r.ticks + 1;
+      count = Math.min(SNAP, want.ticks - r.ticks);
+      for (let i = 0; i < count; i++) {
+        s.step();
+        copySmall(i);
+      }
+      copySnap();
+    }
+  } finally {
+    s.free();
+    buf.destroy();
+  }
+  return finishRecord(r);
+}
+
+// Дополняет запись тем, что считается один раз: координаты, поколения, размеры по тикам
+function finishRecord(r) {
+  const { n, log, ticks } = r,
+    k = (1 << log) - 1;
+  for (const f of ['site', 'birth', 'death', 'mother']) r[f] = r[f].slice(0, n);
+  r.xyz = new Int16Array(n * 3);
+  r.generation = new Uint16Array(n);
+  r.maxGeneration = 1;
+  for (let c = 0; c < n; c++) {
+    const v = r.site[c] >>> 1,
+      o = r.site[c] & 1;
+    r.xyz[3 * c] = (v & k) * 2 + o;
+    r.xyz[3 * c + 1] = ((v >>> log) & k) * 2 + o;
+    r.xyz[3 * c + 2] = ((v >>> (2 * log)) & k) * 2 + o;
+    if (r.mother[c] >= 0) r.generation[c] = r.generation[r.mother[c]] + 1;
+    r.maxGeneration = Math.max(r.maxGeneration, r.generation[c]);
+  }
+  // шар, в который помещается организм на каждом тике
+  const raw = [];
+  r.alive = new Uint32Array(ticks + 1);
+  for (let t = 0; t <= ticks; t++) {
+    const lo = [1e9, 1e9, 1e9],
+      hi = [-1e9, -1e9, -1e9];
+    let count = 0;
+    for (let c = 0; c < n && r.birth[c] <= t; c++) {
+      if (r.death[c] <= t) continue;
+      count++;
+      for (let j = 0; j < 3; j++) {
+        const x = r.xyz[3 * c + j];
+        if (x < lo[j]) lo[j] = x;
+        if (x > hi[j]) hi[j] = x;
+      }
+    }
+    r.alive[t] = count;
+    if (!count) {
+      raw.push(raw[t - 1] ?? [0, 0, 0, 1]);
+      continue;
+    }
+    const m = lo.map((x, j) => (x + hi[j]) / 2);
+    let d = 0;
+    for (let c = 0; c < n && r.birth[c] <= t; c++)
+      if (r.death[c] > t) d = Math.max(d, Math.hypot(...m.map((x, j) => r.xyz[3 * c + j] - x)));
+    raw.push([...m, d + 1.3]);
+  }
+  // сглажено, чтобы камера не дёргалась на каждой новой клетке
+  r.balls = raw.map((_, t) => {
+    const w = raw.slice(Math.max(0, t - 8), t + 9);
+    return [0, 1, 2, 3].map((j) => w.reduce((s, b) => s + b[j], 0) / w.length);
+  });
+  r.ball = raw[ticks];
+  // размах каждого белка за весь рост, чтобы краска шла от самого малого к самому большому
+  r.channels.forEach((ch, i) => {
+    let lo = 255,
+      hi = 0;
+    for (const s of r.snaps) {
+      const m = s.length / r.channels.length;
+      for (let c = i * m; c < (i + 1) * m; c++) {
+        if (s[c] > hi) hi = s[c];
+        if (s[c] < lo) lo = s[c];
+      }
+    }
+    ch.lo = lo;
+    ch.hi = Math.max(lo + 1, hi);
+  });
+  return r;
+}
+function ballAt(r, tick, smooth = true) {
+  const list = smooth ? r.balls : [r.ball];
+  const t = Math.max(0, Math.min(list.length - 1, tick)),
+    i = Math.floor(t),
+    a = list[i],
+    b = list[Math.min(i + 1, list.length - 1)];
+  return a.map((x, j) => x + (b[j] - x) * (t - i));
+}
+// Запись роста и состояние кадра -> список клеток, которые надо нарисовать. Экрана и видеокарты здесь нет.
+const FIELDS = 12; // x y z размер, r g b плотность, свет вспышка отклик запас
+const NEAR14 = [];
+for (const x of [-1, 1]) for (const y of [-1, 1]) for (const z of [-1, 1]) NEAR14.push([x, y, z]);
+for (let j = 0; j < 3; j++) for (const s of [-2, 2]) NEAR14.push([0, 1, 2].map((i) => (i === j ? s : 0)));
+
+const toLinear = (h) =>
+  [1, 3, 5].map((i) => {
+    const c = parseInt(h.slice(i, i + 2), 16) / 255;
+    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+const RAMPS = Object.fromEntries(
+  Object.entries(PALETTES).map(([name, list]) => {
+    const c = list.map(toLinear),
+      out = new Float32Array(256 * 3);
+    for (let i = 0; i < 256; i++) {
+      const q = Math.min(3.9999, (i / 255) * 4),
+        j = Math.floor(q);
+      for (let k = 0; k < 3; k++) out[i * 3 + k] = c[j][k] + (c[j + 1][k] - c[j][k]) * (q - j);
+    }
+    return [name, out];
+  }),
+);
+const cutNormal = (c) => {
+  const a = (c.turn * Math.PI) / 180,
+    b = (c.tilt * Math.PI) / 180;
+  return [Math.cos(b) * Math.sin(a), Math.sin(b), Math.cos(b) * Math.cos(a)];
+};
+const smoothstep = (a, b, x) => {
+  const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
+  return t * t * (3 - 2 * t);
+};
+
+class Scene {
+  constructor(rec) {
+    this.rec = rec;
+    this.D = (2 << rec.log) + 4;
+    const D = this.D;
+    this.grid = new Uint8Array(D ** 3);
+    this.off = NEAR14.map(([x, y, z]) => x + y * D + z * D * D);
+    this.at = new Uint32Array(rec.n);
+    for (let c = 0; c < rec.n; c++)
+      this.at[c] = rec.xyz[3 * c] + 1 + (rec.xyz[3 * c + 1] + 1) * D + (rec.xyz[3 * c + 2] + 1) * D * D;
+    this.C = Math.ceil(D / 4) + 2;
+    this.dens = new Float32Array(this.C ** 3);
+    this.tmp = new Float32Array(this.C ** 3);
+    this.marks = new Uint32Array(rec.n);
+    this.life = new Float32Array(rec.n);
+    this.val = new Float32Array(rec.n);
+    this.rgba = new Float32Array(rec.n * 4);
+    this.data = new Float32Array(rec.n * FIELDS);
+    this.solid = 0;
+    this.count = 0;
+  }
+  // значение от 0 до 1, по которому клетка красится; пишет в out
+  values(by, tick, out) {
+    const r = this.rec,
+      n = r.n,
+      [cx, cy, cz, R] = r.ball;
+    const ch = r.channels.findIndex((c) => c.name === by);
+    if (ch >= 0) {
+      const { lo, hi } = r.channels[ch],
+        i = Math.min(r.snaps.length - 1, Math.floor(tick / SNAP)),
+        j = Math.min(r.snaps.length - 1, i + 1),
+        A = r.snaps[i],
+        B = r.snaps[j],
+        na = A.length / r.channels.length,
+        nb = B.length / r.channels.length,
+        ta = i * SNAP,
+        tb = Math.min(r.ticks, j * SNAP),
+        u = tb > ta ? Math.min(1, (tick - ta) / (tb - ta)) : 0;
+      for (let c = 0; c < n; c++) {
+        const inA = c < na && r.death[c] > ta,
+          inB = c < nb && r.death[c] > tb;
+        const a = inA ? A[ch * na + c] : inB ? B[ch * nb + c] : lo,
+          b = inB ? B[ch * nb + c] : a;
+        out[c] = (a + (b - a) * u - lo) / (hi - lo);
+      }
+    } else if (by === 'depth') {
+      for (let c = 0; c < n; c++)
+        out[c] = Math.hypot(r.xyz[3 * c] - cx, r.xyz[3 * c + 1] - cy, r.xyz[3 * c + 2] - cz) / R;
+    } else if (by === 'age') {
+      for (let c = 0; c < n; c++) out[c] = (tick - r.birth[c]) / r.ticks;
+    } else if (by === 'birth') {
+      for (let c = 0; c < n; c++) out[c] = r.birth[c] / r.ticks;
+    } else if (by === 'generation') {
+      for (let c = 0; c < n; c++) out[c] = r.generation[c] / r.maxGeneration;
+    } else {
+      for (let c = 0; c < n; c++)
+        out[c] = 0.5 + ((r.xyz[3 * c + 1] - cy) * 0.75 + (r.xyz[3 * c] - cx) * 0.35) / R / 1.5;
+    }
+  }
+  // насколько клетка «есть» по недавнему прошлому: 0 нет, 1 есть, между ними она появляется или гибнет
+  lives(ticks) {
+    const { birth, death, n } = this.rec,
+      life = this.life,
+      lo = Math.min(...ticks),
+      hi = Math.max(...ticks);
+    for (let c = 0; c < n; c++) {
+      const b = birth[c],
+        d = death[c];
+      if (b > hi || d <= lo) life[c] = 0;
+      else if (b <= lo && d > hi) life[c] = 1;
+      else {
+        let sum = 0;
+        for (let i = 0; i < ticks.length - 1; i++) {
+          const p = Math.min(ticks[i], ticks[i + 1]),
+            q = Math.max(ticks[i], ticks[i + 1]);
+          sum += q > p ? Math.max(0, Math.min(q, d) - Math.max(p, b)) / (q - p) : +(b <= p && d > p);
+        }
+        life[c] = Math.min(1, sum / (ticks.length - 1));
+      }
+    }
+  }
+  build(S) {
+    const r = this.rec,
+      { n, xyz } = r,
+      { life, val, rgba, grid, at, off, marks, data } = this;
+    const tick = Math.max(0, Math.min(r.ticks, S.ticks[0])),
+      [cx, cy, cz, R] = r.ball;
+    this.lives(S.ticks.map((t) => Math.max(0, Math.min(r.ticks, t))));
+
+    // цвет: у перехода между двумя раскрасками смешиваются готовые краски
+    const { a, b, u } = S.color,
+      two = u > 0 && (a.by !== b.by || a.palette !== b.palette);
+    const paint = (v, w) => {
+      this.values(v.by, tick, val);
+      const ramp = RAMPS[v.palette] ?? RAMPS.sunset;
+      for (let c = 0; c < n; c++) {
+        const q = val[c] > 0 ? (val[c] < 1 ? val[c] : 1) : 0,
+          i = 3 * Math.round(q * 255);
+        for (let j = 0; j < 3; j++) rgba[4 * c + j] += ramp[i + j] * w;
+        rgba[4 * c + 3] += q * w;
+      }
+    };
+    rgba.fill(0);
+    paint(a, two ? 1 - u : 1);
+    if (two) paint(b, u);
+
+    // видимость: срез, прозрачность, порог
+    const cuts = S.cuts.filter((c) => c.pos < 1.05 || c.thick > 0).length
+      ? S.cuts.map((c) => ({ n: cutNormal(c), p: c.pos * R, q: c.thick > 0 ? (c.pos - c.thick) * R : -1e9 }))
+      : [];
+    const { opacity, above } = S.look;
+    let m = 0;
+    for (let c = 0; c < n; c++) {
+      let w = life[c];
+      if (w <= 0) continue;
+      const k = above < 1 ? smoothstep(above - 0.05, above + 0.05, rgba[4 * c + 3]) : 0;
+      const alpha = opacity + (1 - opacity) * k;
+      if (alpha < 0.004) continue;
+      let open = 1;
+      if (cuts.length) {
+        const x = xyz[3 * c] - cx,
+          y = xyz[3 * c + 1] - cy,
+          z = xyz[3 * c + 2] - cz;
+        open = 0;
+        for (const p of cuts) {
+          const d = x * p.n[0] + y * p.n[1] + z * p.n[2];
+          open += d <= p.p && d >= p.q;
+        }
+        open /= cuts.length;
+        if (!open) continue;
+      }
+      rgba[4 * c + 3] = alpha;
+      val[c] = open;
+      if (w === 1 && open === 1 && alpha > 0.995) grid[at[c]] = 1;
+      marks[m++] = c;
+    }
+    this.density(marks, m);
+
+    const { style, glow } = S.appear;
+    const front = [],
+      glass = [];
+    for (let i = 0; i < m; i++) {
+      const c = marks[i],
+        solid = grid[at[c]];
+      let free = 0,
+        nx = 0,
+        ny = 0,
+        nz = 0;
+      for (let d = 0; d < 14; d++)
+        if (!grid[at[c] + off[d]]) {
+          free++;
+          nx += NEAR14[d][0];
+          ny += NEAR14[d][1];
+          nz += NEAR14[d][2];
+        }
+      if (!free) continue; // закрыта со всех сторон
+      const o = c * FIELDS,
+        w = life[c],
+        e = smoothstep(0, 1, Math.min(1, w * 1.6)),
+        open = val[c];
+      let x = xyz[3 * c],
+        y = xyz[3 * c + 1],
+        z = xyz[3 * c + 2],
+        size = smoothstep(0, 1, open),
+        alpha = rgba[4 * c + 3];
+      const len = Math.hypot(nx, ny, nz) || 1;
+      const dark = this.sample(x + (nx / len) * 5, y + (ny / len) * 5, z + (nz / len) * 5);
+      if (w < 1) {
+        const mo = r.mother[c];
+        if (style === 'fade') alpha *= e;
+        else if (style === 'pop') size *= e * (1 + 0.45 * Math.sin(Math.PI * Math.min(1, w * 1.3)) * (1 - w));
+        else if (style === 'fly') {
+          const vx = x - cx,
+            vy = y - cy,
+            vz = z - cz,
+            q = ((1 - e) * R * 0.7) / (Math.hypot(vx, vy, vz) || 1);
+          x += vx * q;
+          y += vy * q;
+          z += vz * q;
+          size *= e;
+        } else {
+          size *= 0.15 + 0.85 * e;
+          // новая клетка отпочковывается от материнской, погибшая просто сжимается
+          if (mo >= 0 && r.death[c] > tick) {
+            x += (xyz[3 * mo] - x) * (1 - e);
+            y += (xyz[3 * mo + 1] - y) * (1 - e);
+            z += (xyz[3 * mo + 2] - z) * (1 - e);
+          } else size *= e;
+        }
+      }
+      if (size < 0.02 || alpha < 0.004) continue;
+      data[o] = x;
+      data[o + 1] = y;
+      data[o + 2] = z;
+      data[o + 3] = size;
+      data[o + 4] = rgba[4 * c];
+      data[o + 5] = rgba[4 * c + 1];
+      data[o + 6] = rgba[4 * c + 2];
+      data[o + 7] = alpha;
+      data[o + 8] = solid
+        ? Math.max(0.3, Math.min(1, 1.2 - dark * 1.15)) * (0.78 + 0.22 * Math.min(1, free / 7))
+        : Math.max(0.55, 1.1 - dark * 0.6);
+      // вспышка: плюс у новых, минус у гибнущих
+      data[o + 9] =
+        w < 1 ? glow * (1 - w) * (r.death[c] <= tick || r.death[c] <= Math.max(...S.ticks) ? -1 : 1) : 0;
+      (alpha > 0.995 ? front : glass).push(c);
+    }
+    for (let i = 0; i < m; i++) grid[at[marks[i]]] = 0;
+    this.front = front;
+    this.glass = glass;
+    this.solid = front.length;
+    this.count = front.length + glass.length;
+  }
+  // Раскладывает клетки по порядку рисования: сначала непрозрачные, потом стекло от дальних к ближним.
+  // Для ячеек Вороного порядок по расстоянию до глаза точный, поэтому стекло не мерцает.
+  pack(eye, out) {
+    const { data, glass, front } = this;
+    const key = new Float64Array(glass.length);
+    glass.forEach((c, i) => {
+      const o = c * FIELDS;
+      const d = (data[o] - eye[0]) ** 2 + (data[o + 1] - eye[1]) ** 2 + (data[o + 2] - eye[2]) ** 2;
+      key[i] = -Math.round(d * 64) * 1048576 + i; // номер в младших разрядах, чтобы сортировать одни числа
+    });
+    key.sort();
+    let q = 0;
+    const put = (c) => {
+      const o = c * FIELDS;
+      for (let j = 0; j < FIELDS; j++) out[q++] = data[o + j];
+    };
+    front.forEach(put);
+    for (const k of key) put(glass[((k % 1048576) + 1048576) % 1048576]);
+  }
+  // насколько плотно вокруг: грубая сетка, немного размытая. Отсюда мягкие тени во впадинах
+  density(marks, m) {
+    const { C, dens, tmp, grid, at, rec } = this;
+    dens.fill(0);
+    for (let i = 0; i < m; i++) {
+      const c = marks[i];
+      if (!grid[at[c]]) continue;
+      const p = 3 * c;
+      dens[(rec.xyz[p] >> 2) + 1 + ((rec.xyz[p + 1] >> 2) + 1) * C + ((rec.xyz[p + 2] >> 2) + 1) * C * C] +=
+        1 / 16;
+    }
+    let a = dens,
+      b = tmp;
+    for (const s of [1, C, C * C]) {
+      for (let i = s; i < a.length - s; i++) b[i] = a[i] * 0.5 + (a[i - s] + a[i + s]) * 0.25;
+      [a, b] = [b, a];
+    }
+    this.soft = a;
+  }
+  sample(x, y, z) {
+    const { C, soft } = this;
+    const X = Math.max(0, Math.min(C - 1.001, x / 4 + 0.5)),
+      Y = Math.max(0, Math.min(C - 1.001, y / 4 + 0.5)),
+      Z = Math.max(0, Math.min(C - 1.001, z / 4 + 0.5)),
+      i = X | 0,
+      j = Y | 0,
+      k = Z | 0,
+      u = X - i,
+      v = Y - j,
+      w = Z - k,
+      o = i + j * C + k * C * C;
+    const row = (q) => soft[q] * (1 - u) + soft[q + 1] * u;
+    const lay = (q) => row(q) * (1 - v) + row(q + C) * v;
+    return lay(o) * (1 - w) + lay(o + C * C) * w;
+  }
+}
+
+const FOCAL = 1 / Math.tan((14 * Math.PI) / 180);
+// Камера смотрит на шар вокруг организма. follow 1: на нынешний, 0: на окончательный.
+function cameraAt(rec, S, aspect) {
+  const c = S.camera,
+    a = (c.turn * Math.PI) / 180,
+    b = (c.tilt * Math.PI) / 180;
+  const now = ballAt(rec, S.ticks[0]),
+    end = rec.ball,
+    f = Math.max(0, Math.min(1, c.follow));
+  const ball = end.map((x, j) => x + (now[j] - x) * f);
+  ball[3] = Math.max(ball[3], 4);
+  const right = [Math.cos(a), 0, -Math.sin(a)],
+    up = [-Math.sin(a) * Math.sin(b), Math.cos(b), -Math.cos(a) * Math.sin(b)],
+    back = [Math.sin(a) * Math.cos(b), Math.sin(b), Math.cos(a) * Math.cos(b)];
+  const at = [0, 1, 2].map((j) => ball[j] - (right[j] * c.x + up[j] * c.y) * ball[3]);
+  const dist = (ball[3] * FOCAL * 1.2) / Math.min(1, aspect) / Math.max(0.05, c.zoom);
+  return { right, up, back, at, dist, aspect, r: ball[3], eye: at.map((x, j) => x + back[j] * dist) };
+}
+// точка мира -> доли кадра, x вправо и y вниз от 0 до 1
+function project(cam, p) {
+  const d = p.map((x, j) => x - cam.at[j]),
+    dot = (v) => v[0] * d[0] + v[1] * d[1] + v[2] * d[2],
+    z = cam.dist - dot(cam.back);
+  if (z < 0.1) return null;
+  return [0.5 + (dot(cam.right) * FOCAL) / cam.aspect / z / 2, 0.5 - (dot(cam.up) * FOCAL) / z / 2];
+}
+// Рисует один кадр записи на любой холст: и на экран, и в видео. Кадр зависит только от сценария и времени.
+const CELLS_FORMAT = 'bgra8unorm';
+
+// Усечённый октаэдр: 6 квадратов и 8 шестиугольников, на вершину место и нормаль грани
+function octahedronMesh() {
+  const pts = [];
+  for (const [a, b, c] of [
+    [0, 1, 2],
+    [0, 2, 1],
+    [1, 0, 2],
+    [1, 2, 0],
+    [2, 0, 1],
+    [2, 1, 0],
+  ])
+    for (const s of [-1, 1])
+      for (const q of [-1, 1]) {
+        const p = [0, 0, 0];
+        p[a] = 0;
+        p[b] = 0.5 * s;
+        p[c] = q;
+        pts.push(p);
+      }
+  const out = [];
+  for (const step of NEAR14) {
+    const len = Math.hypot(...step),
+      n = step.map((x) => x / len),
+      dot = (p) => p[0] * n[0] + p[1] * n[1] + p[2] * n[2];
+    const face = pts.filter((p) => Math.abs(dot(p) - len / 2) < 1e-6);
+    const mid = [0, 1, 2].map((j) => face.reduce((s, p) => s + p[j], 0) / face.length);
+    const ux = face[0].map((x, j) => x - mid[j]),
+      uy = [n[1] * ux[2] - n[2] * ux[1], n[2] * ux[0] - n[0] * ux[2], n[0] * ux[1] - n[1] * ux[0]];
+    const ang = (p) => {
+      const d = p.map((x, j) => x - mid[j]);
+      return Math.atan2(
+        d[0] * uy[0] + d[1] * uy[1] + d[2] * uy[2],
+        d[0] * ux[0] + d[1] * ux[1] + d[2] * ux[2],
+      );
+    };
+    face.sort((p, q) => ang(p) - ang(q));
+    for (let i = 1; i + 1 < face.length; i++)
+      for (const p of [face[0], face[i], face[i + 1]]) out.push(...p, ...n);
+  }
+  return new Float32Array(out);
+}
+
+class Renderer {
+  static async create(dev) {
+    const r = new Renderer();
+    r.dev = dev;
+    const mod = dev.createShaderModule({ code: CELLS });
+    const F = GPUShaderStage.FRAGMENT;
+    const full = dev.createBindGroupLayout({
+      entries: [
+        { binding: 0, visibility: GPUShaderStage.VERTEX | F, buffer: {} },
+        { binding: 1, visibility: F, texture: { sampleType: 'depth' } },
+        { binding: 2, visibility: F, sampler: { type: 'comparison' } },
+        { binding: 3, visibility: F, texture: {} },
+        { binding: 4, visibility: F, sampler: {} },
+      ],
+    });
+    const small = dev.createBindGroupLayout({
+      entries: [{ binding: 0, visibility: GPUShaderStage.VERTEX, buffer: {} }],
+    });
+    r.full = full;
+    const attr = (list, first) =>
+      list.map(([offset, format], i) => ({ shaderLocation: first + i, offset, format }));
+    const buffers = [
+      {
+        arrayStride: 24,
+        attributes: attr(
+          [
+            [0, 'float32x3'],
+            [12, 'float32x3'],
+          ],
+          0,
+        ),
+      },
+      {
+        arrayStride: FIELDS * 4,
+        stepMode: 'instance',
+        attributes: attr(
+          [
+            [0, 'float32x4'],
+            [16, 'float32x4'],
+            [32, 'float32x4'],
+          ],
+          2,
+        ),
+      },
+    ];
+    const one = { srcFactor: 'one', dstFactor: 'one-minus-src-alpha' };
+    const make = (vs, fs, o) =>
+      dev.createRenderPipelineAsync({
+        layout: dev.createPipelineLayout({ bindGroupLayouts: [fs ? full : small] }),
+        vertex: { module: mod, entryPoint: vs, buffers: o.plain ? [] : buffers },
+        ...(fs && {
+          fragment: {
+            module: mod,
+            entryPoint: fs,
+            targets: [{ format: CELLS_FORMAT, ...(o.blend && { blend: { color: one, alpha: one } }) }],
+          },
+        }),
+        primitive: { cullMode: o.plain ? 'none' : 'back' },
+        depthStencil: { format: 'depth32float', depthWriteEnabled: !!o.write, depthCompare: 'less' },
+        multisample: { count: fs ? 4 : 1 },
+      });
+    [r.pBack, r.pSolid, r.pGlass, r.pShadow] = await Promise.all([
+      make('vsBack', 'fsBack', { plain: true }),
+      make('vs', 'fs', { write: true }),
+      make('vs', 'fs', { blend: true }),
+      make('vsShadow', null, { write: true }),
+    ]);
+    const mesh = octahedronMesh();
+    r.verts = mesh.length / 6;
+    r.mesh = dev.createBuffer({
+      size: mesh.byteLength,
+      usage: GPUBufferUsage.VERTEX | GPUBufferUsage.COPY_DST,
+    });
+    dev.queue.writeBuffer(r.mesh, 0, mesh);
+    r.uni = dev.createBuffer({ size: 160, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
+    r.shadow = dev.createTexture({
+      size: [2048, 2048],
+      format: 'depth32float',
+      usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.TEXTURE_BINDING,
+    });
+    r.cmp = dev.createSampler({ compare: 'less', magFilter: 'linear', minFilter: 'linear' });
+    r.smp = dev.createSampler({ magFilter: 'linear', minFilter: 'linear' });
+    r.gSmall = dev.createBindGroup({ layout: small, entries: [{ binding: 0, resource: { buffer: r.uni } }] });
+    r.sizes = new Map();
+    r.setImage(null);
+    return r;
+  }
+  setImage(bitmap) {
+    this.img?.destroy();
+    const [w, h] = bitmap ? [bitmap.width, bitmap.height] : [1, 1];
+    this.img = this.dev.createTexture({
+      size: [w, h],
+      format: 'rgba8unorm',
+      usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST | GPUTextureUsage.RENDER_ATTACHMENT,
+    });
+    if (bitmap) this.dev.queue.copyExternalImageToTexture({ source: bitmap }, { texture: this.img }, [w, h]);
+    this.hasImage = !!bitmap;
+    this.imgAspect = w / h;
+    this.group = this.dev.createBindGroup({
+      layout: this.full,
+      entries: [
+        { buffer: this.uni },
+        this.shadow.createView(),
+        this.cmp,
+        this.img.createView(),
+        this.smp,
+      ].map((resource, binding) => ({ binding, resource })),
+    });
+  }
+  setRecord(rec) {
+    this.scene = new Scene(rec);
+    this.built = '';
+    this.inst?.destroy();
+    this.pack = new Float32Array(rec.n * FIELDS);
+    this.inst = this.dev.createBuffer({
+      size: this.pack.byteLength,
+      usage: GPUBufferUsage.VERTEX | GPUBufferUsage.COPY_DST,
+    });
+  }
+  // ctx: контекст WebGPU холста, S: состояние из stateAt
+  render(ctx, S) {
+    const { dev, scene } = this,
+      { width: w, height: h } = ctx.canvas,
+      rec = scene.rec;
+    const cam = cameraAt(rec, S, w / h);
+    // пересобирать клетки нужно, только если изменилось что-то кроме камеры
+    const key = JSON.stringify([S.ticks, S.cuts, S.look, S.color, S.appear]);
+    if (key !== this.built) {
+      scene.build(S);
+      this.built = key;
+    }
+    scene.pack(cam.eye, this.pack);
+    if (scene.count) dev.queue.writeBuffer(this.inst, 0, this.pack, 0, scene.count * FIELDS);
+
+    // свет привязан к камере: форма читается с любой стороны
+    const L = [-0.48, 0.72, 0.62],
+      ln = Math.hypot(...L),
+      lz = [0, 1, 2].map((j) => (cam.right[j] * L[0] + cam.up[j] * L[1] + cam.back[j] * L[2]) / ln);
+    const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+    let lx = cross(cam.up, lz);
+    lx = lx.map((x) => x / Math.hypot(...lx));
+    const ly = cross(lz, lx),
+      ball = ballAt(rec, S.ticks[0]);
+    const { a, b, u } = S.back,
+      rgb = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16) / 255),
+      mix = (p, q) => rgb(p).map((x, i) => x + (rgb(q)[i] - x) * u),
+      pic = this.hasImage ? (a.image === 'image') * (1 - u) + (b.image === 'image') * u : 0;
+    // prettier-ignore
+    dev.queue.writeBuffer(this.uni, 0, new Float32Array([
+      ...cam.right, cam.at[0], ...cam.up, cam.at[1], ...cam.back, cam.at[2],
+      cam.dist, FOCAL, w / h, cam.r,
+      ...lx, ball[0], ...ly, ball[1], ...lz, ball[2],
+      ball[3] * 1.12 + 3, pic, this.imgAspect, Math.round(S.t * 1000) % 97,
+      ...mix(a.top, b.top), 1, ...mix(a.bottom, b.bottom), 1,
+    ]));
+
+    const T = this.targets(w, h),
+      e = dev.createCommandEncoder();
+    const draw = (p, pipe, from, count) => {
+      if (!count) return;
+      p.setPipeline(pipe);
+      p.setVertexBuffer(0, this.mesh);
+      p.setVertexBuffer(1, this.inst);
+      p.draw(this.verts, count, 0, from);
+    };
+    const depth = (view, keep) => ({
+      view,
+      depthClearValue: 1,
+      depthLoadOp: 'clear',
+      depthStoreOp: keep ? 'store' : 'discard',
+    });
+    let p = e.beginRenderPass({
+      colorAttachments: [],
+      depthStencilAttachment: depth(this.shadow.createView(), true),
+    });
+    p.setBindGroup(0, this.gSmall);
+    draw(p, this.pShadow, 0, scene.solid);
+    p.end();
+    p = e.beginRenderPass({
+      colorAttachments: [
+        {
+          view: T.color,
+          resolveTarget: ctx.getCurrentTexture().createView(),
+          loadOp: 'clear',
+          clearValue: [0, 0, 0, 1],
+          storeOp: 'discard',
+        },
+      ],
+      depthStencilAttachment: depth(T.depth),
+    });
+    p.setBindGroup(0, this.group);
+    p.setPipeline(this.pBack);
+    p.draw(3);
+    draw(p, this.pSolid, 0, scene.solid);
+    draw(p, this.pGlass, scene.solid, scene.count - scene.solid);
+    p.end();
+    dev.queue.submit([e.finish()]);
+    return cam;
+  }
+  // сглаженные буферы на размер кадра; живут два размера: экран и видео
+  targets(w, h) {
+    const id = `${w}x${h}`;
+    let t = this.sizes.get(id);
+    if (!t) {
+      if (this.sizes.size > 1) {
+        const [old, x] = this.sizes.entries().next().value;
+        x.tex.forEach((q) => q.destroy());
+        this.sizes.delete(old);
+      }
+      const tex = [CELLS_FORMAT, 'depth32float'].map((format) =>
+        this.dev.createTexture({
+          size: [w, h],
+          format,
+          sampleCount: 4,
+          usage: GPUTextureUsage.RENDER_ATTACHMENT,
+        }),
+      );
+      t = { tex, color: tex[0].createView(), depth: tex[1].createView() };
+      this.sizes.set(id, t);
+    }
+    return t;
+  }
+}
+const setupCanvas = (dev, canvas) => {
+  const ctx = canvas.getContext('webgpu');
+  ctx.configure({ device: dev, format: CELLS_FORMAT, alphaMode: 'opaque' });
+  return ctx;
+};
+
+// Титр поверх кадра. {cells} и {tick} заменяются живыми числами.
+function drawTitle(c, w, h, S, rec) {
+  const T = S.title;
+  if (!T || !T.text) return;
+  const tick = Math.max(0, Math.min(rec.ticks, Math.floor(S.ticks[0])));
+  const lines = T.text
+    .replaceAll('{cells}', rec.alive[tick].toLocaleString('ru'))
+    .replaceAll('{tick}', tick)
+    .split('\n');
+  const unit = Math.min(w, h * 1.3);
+  let px = unit * 0.05 * Math.max(0.2, T.size);
+  c.save();
+  c.globalAlpha = T.alpha;
+  c.textAlign = 'center';
+  c.textBaseline = 'middle';
+  const font = () => (c.font = `600 ${px}px "Golos Text", system-ui, sans-serif`);
+  font();
+  const wide = Math.max(...lines.map((s) => c.measureText(s).width));
+  if (wide > w * 0.9) {
+    px *= (w * 0.9) / wide;
+    font();
+  }
+  const step = px * 1.25,
+    mid = {
+      top: h * 0.07 + (step * lines.length) / 2,
+      center: h / 2,
+      bottom: h * 0.93 - (step * lines.length) / 2,
+    }[T.place];
+  c.fillStyle = '#fff';
+  c.shadowColor = 'rgba(0,0,0,.6)';
+  c.shadowBlur = px * 0.35;
+  lines.forEach((s, i) => c.fillText(s, w / 2, mid + (i - (lines.length - 1) / 2) * step));
+  c.restore();
+}
+// Сценарий -> файл MP4. Кадры рисуются один за другим на скрытом холсте, скорость компьютера на ролик не влияет.
+async function pickCodec(w, h, fps, bitrate) {
+  if (!self.VideoEncoder)
+    throw Error('этот браузер не умеет записывать видео, нужен свежий Chrome, Edge или Safari');
+  // H.264 открывается везде, VP9 и AV1 запасные
+  for (const [mux, codec] of [
+    ['avc', 'avc1.640034'],
+    ['avc', 'avc1.640028'],
+    ['avc', 'avc1.42e034'],
+    ['avc', 'avc1.42001f'],
+    ['vp9', 'vp09.00.51.08'],
+    ['av1', 'av01.0.12M.08'],
+  ]) {
+    const config = {
+      codec,
+      width: w,
+      height: h,
+      framerate: fps,
+      bitrate,
+      ...(mux === 'avc' && { avc: { format: 'avc' } }),
+    };
+    const ok = await VideoEncoder.isConfigSupported(config).catch(() => null);
+    if (ok?.supported) return { mux, config };
+  }
+  throw Error(`браузер не может записать видео ${w}×${h}, попробуй размер поменьше`);
+}
+// отдать управление странице; setTimeout в фоновой вкладке срабатывает раз в секунду, канал сообщений нет
+const breathe = () =>
+  new Promise((ok) => {
+    const c = new MessageChannel();
+    c.port1.onmessage = () => {
+      c.port1.close();
+      ok();
+    };
+    c.port2.postMessage(0);
+  });
+
+async function exportVideo(renderer, sc, progress = () => {}) {
+  const [w, h] = sc.size,
+    fps = sc.fps,
+    total = Math.max(1, Math.round(sc.length * fps));
+  const { mux, config } = await pickCodec(w, h, fps, Math.round(Math.min(60e6, w * h * fps * 0.22)));
+  const target = new Mp4Muxer.ArrayBufferTarget();
+  const muxer = new Mp4Muxer.Muxer({
+    target,
+    fastStart: 'in-memory',
+    video: { codec: mux, width: w, height: h, frameRate: fps },
+  });
+  let fail = null;
+  const enc = new VideoEncoder({
+    output: (chunk, meta) => muxer.addVideoChunk(chunk, meta),
+    error: (e) => (fail = e),
+  });
+  enc.configure(config);
+  const gl = setupCanvas(renderer.dev, new OffscreenCanvas(w, h)),
+    flat = new OffscreenCanvas(w, h),
+    c = flat.getContext('2d', { alpha: false });
+  try {
+    for (let i = 0; i < total; i++) {
+      const S = stateAt(sc, i / fps);
+      renderer.render(gl, S);
+      c.drawImage(gl.canvas, 0, 0);
+      drawTitle(c, w, h, S, renderer.scene.rec);
+      const frame = new VideoFrame(flat, {
+        timestamp: Math.round((i * 1e6) / fps),
+        duration: Math.round(1e6 / fps),
+      });
+      enc.encode(frame, { keyFrame: i % (fps * 2) === 0 });
+      frame.close();
+      while (enc.encodeQueueSize > 3 && !fail) await breathe();
+      await breathe();
+      if (fail) throw fail;
+      if (renderer.dev.lostInfo != null) throw Error('видеокарта отключилась');
+      if (progress(i + 1, total) === false) return null;
+    }
+    await enc.flush();
+    if (fail) throw fail;
+  } finally {
+    if (enc.state !== 'closed') enc.close();
+    gl.unconfigure();
+  }
+  muxer.finalize();
+  return { blob: new Blob([target.buffer], { type: 'video/mp4' }), codec: config.codec, frames: total };
+}
+// Организмы, которые студия умеет вырастить сама, и готовый сценарий к каждому.
+const ORGANISMS = {
+  auricle: {
+    title: 'Раковина уха',
+    log: 6,
+    ticks: 300,
+    cap: 45000,
+    labels: { A: 'сигнал роста', K: 'метка гибели', B: 'сигнал края', DOOM: 'кто умрёт', RIM: 'край' },
+    scenario: `# Раковина уха: от одной клетки до чаши
+organism auricle
+length 31
+size 1920x1080
+fps 30
+
+0     growth 0 hold 1.5
+0     camera turn 0 tilt 14 zoom 0.8
+0     cut off
+0     look opacity 1 above 1
+0     color height sunset
+0     appear bud time 0.5 glow 0.5
+0     back #3b1740 #100a18
+0.3   title "Одна клетка" hold 2 size 1
+9.5   growth 230 hold 10.5
+9.5   camera turn 60 tilt 18 zoom 1 hold 9.5
+9.8   title "{cells} клеток, рост остановился" hold 2.5
+11    cut turn 60 pos 1 linear
+13    color height sunset
+13.5  cut pos 0 hold 3   # срез доехал до середины и стоит
+14    color DOOM signal hold 5
+14    title "Светлые клетки помечены на гибель" hold 3.5
+16.5  look opacity 1 above 1
+18    cut pos 1.1
+18    look opacity 0.04 above 0.5 hold 1.2   # видно только помеченных
+20    look opacity 1 above 1
+20.5  color height sunset
+23.5  growth 262 linear
+25    title "Осталась тонкая чаша" hold 4
+26    growth 300
+30    camera turn 400 tilt 16 zoom 1.1
+`,
+  },
+  ball: {
+    title: 'Шар',
+    log: 6,
+    ticks: 400,
+    cap: 32000,
+    labels: { A: 'сигнал роста', ORG: 'организатор' },
+    main: 'A',
+  },
+  worm: {
+    title: 'Червь',
+    log: 7,
+    ticks: 330,
+    cap: 16000,
+    labels: { T: 'след кончика', B: 'сигнал «толстей»', STEM: 'стебель', TIP: 'кончик', AGE: 'часы' },
+    main: 'T',
+  },
+  coral: {
+    title: 'Коралл',
+    log: 7,
+    ticks: 380,
+    cap: 36000,
+    labels: { T: 'запрет на ветки', B: 'сигнал «толстей»', STEM: 'стебель', TIP: 'кончик', AGE: 'часы' },
+    main: 'T',
+  },
+  bowl: {
+    title: 'Чаша',
+    log: 6,
+    ticks: 330,
+    cap: 36000,
+    labels: { A: 'сигнал роста', K: 'метка гибели', DOOM: 'кто умрёт', AGE: 'часы' },
+    main: 'K',
+  },
+};
+// Сценарий по умолчанию для любого организма: вырастить, разрезать, показать белок, облететь
+function starter(name, ticks, main) {
+  return `organism ${name}
+length 22
+size 1920x1080
+fps 30
+
+0     growth 0 hold 1
+0     camera turn 20 tilt 16 zoom 0.8
+0     cut off
+0     look opacity 1 above 1
+0     color height sunset
+0     appear bud time 0.5 glow 0.6
+0     back #3b1740 #100a18
+0.3   title "Одна клетка" hold 2
+11    growth ${ticks}
+11    camera turn 80 zoom 1.15 hold 8.5
+11.5  title "{cells} клеток" hold 2.5
+12    cut turn 80 pos 1 linear
+14.5  cut pos 0 hold 3
+14    color height sunset
+15    color ${main ?? 'birth'} fire hold 3
+18.5  color height sunset
+19    cut pos 1.1
+22    camera turn 200 tilt 12
+`;
+}
+// Студия: просмотр, дорожки с точками, текст сценария, запись видео.
+const $ = (id) => document.getElementById(id);
+const BY = {
+  height: 'высота',
+  depth: 'глубина',
+  age: 'возраст клетки',
+  birth: 'когда родилась',
+  generation: 'поколение',
+};
+const PAL = { sunset: 'закат', fire: 'огонь', ice: 'лёд', flesh: 'плоть', signal: 'сигнал' };
+const STY = { bud: 'отпочковаться', pop: 'выпрыгнуть', fly: 'прилететь', fade: 'проявиться' };
+const PLC = { top: 'сверху', center: 'по центру', bottom: 'снизу' };
+const EAS = { smooth: 'плавно', linear: 'ровно', jump: 'сразу' };
+const SIZES = {
+  '1920x1080': 'Full HD',
+  '3840x2160': '4K',
+  '1280x720': 'HD, быстрее',
+  '1080x1920': 'вертикальное',
+  '1080x1080': 'квадрат',
+};
+// поля панели: имя, подпись, от, до, шаг
+const FIELD = {
+  growth: [['tick', 'Тик', 0, 300, 1]],
+  camera: [
+    ['turn', 'Поворот', -360, 360, 1],
+    ['tilt', 'Наклон', -90, 90, 1],
+    ['zoom', 'Ближе', 0.3, 6, 0.01],
+    ['x', 'Вбок', -1, 1, 0.01],
+    ['y', 'Вверх', -1, 1, 0.01],
+    ['follow', 'За ростом', 0, 1, 0.01],
+  ],
+  cut: [
+    ['pos', 'Место', -1.1, 1.1, 0.01],
+    ['turn', 'Поворот', -180, 180, 1],
+    ['tilt', 'Наклон', -90, 90, 1],
+    ['thick', 'Ломтик', 0, 1, 0.01],
+  ],
+  look: [
+    ['opacity', 'Плотность', 0, 1, 0.01],
+    ['above', 'Порог', 0, 1, 0.01],
+  ],
+  color: [
+    ['by', 'По чему', BY],
+    ['palette', 'Палитра', PAL],
+  ],
+  appear: [
+    ['style', 'Как', STY],
+    ['time', 'Секунд', 0, 2, 0.05],
+    ['glow', 'Вспышка', 0, 1, 0.01],
+  ],
+  back: [
+    ['top', 'Верх', 'color'],
+    ['bottom', 'Низ', 'color'],
+    ['image', 'Картинка', { plain: 'нет', image: 'показать' }],
+  ],
+  title: [
+    ['text', 'Текст', 'text'],
+    ['place', 'Где', PLC],
+    ['size', 'Размер', 0.4, 3, 0.05],
+  ],
+};
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+
+let g, R, gl, rec, sc; // видеокарта, отрисовка, холст, запись роста, сценарий
+let time = 0,
+  playing = false,
+  over = {},
+  sel = null, // [дорожка, точка]
+  tool = 'camera',
+  dirty = true,
+  busy = false,
+  last = 0,
+  recId = '',
+  turnId = 0;
+const past = [],
+  future = [];
+let current = '';
+const saves = globalThis.claude?.use ? claude.use('downloads').catch(() => null) : Promise.resolve(null);
+let canSave = null;
+saves.then((d) => (canSave = d));
+
+// ---------- сценарий и история ----------
+function remember() {
+  const text = formatScenario(sc);
+  if (text === current) return;
+  past.push(current);
+  if (past.length > 200) past.shift();
+  future.length = 0;
+  current = text;
+  try {
+    localStorage.setItem('studio-scenario', text);
+  } catch {}
+}
+function edited() {
+  for (const l of Object.values(sc.tracks)) l.sort((a, b) => a.t - b.t);
+  remember();
+  refresh();
+}
+function useText(text, keepTime = true) {
+  sc = parseScenario(text);
+  sel = null;
+  over = {};
+  if (!keepTime) time = 0;
+  time = Math.min(time, sc.length);
+  remember();
+  refresh();
+  grow();
+}
+function step(from, to) {
+  if (!from.length) return;
+  to.push(current);
+  current = from.pop();
+  sc = parseScenario(current);
+  sel = null;
+  over = {};
+  try {
+    localStorage.setItem('studio-scenario', current);
+  } catch {}
+  refresh();
+  grow();
+}
+
+// ---------- рост ----------
+const keep = new Map();
+async function grow() {
+  if (!R || !gl) return; // видеокарта ещё запускается, рост начнётся после неё
+  const own = sc.genome,
+    o = ORGANISMS[sc.organism];
+  const id = own ? JSON.stringify(own) : sc.organism;
+  if (id === recId) return;
+  recId = id;
+  const mine = ++turnId;
+  pause();
+  rec = null;
+  $('wait').hidden = false;
+  try {
+    if (!own && !o) throw Error(`нет организма «${sc.organism}», есть ${Object.keys(ORGANISMS).join(', ')}`);
+    let r = keep.get(id);
+    if (!r) {
+      const want = own ? { ticks: own.ticks, log: own.grid, cap: 150000 } : o;
+      r = await recordGrowth(g, compileGenome(own ? own.text : SRC[sc.organism]), want, (t, n) => {
+        if (mine !== turnId) return false;
+        $('waitt').textContent = `Выращиваю: тик ${t} из ${want.ticks}, клеток ${n.toLocaleString('ru')}`;
+        $('waitp').value = t / want.ticks;
+      });
+      if (!r) return;
+      keep.set(id, r);
+      if (keep.size > 3) keep.delete(keep.keys().next().value);
+    }
+    if (mine !== turnId) return;
+    rec = r;
+    R.setRecord(rec);
+    $('wait').hidden = true;
+    FIELD.growth[0][3] = rec.ticks;
+    panel();
+    refresh();
+  } catch (x) {
+    if (mine !== turnId) return;
+    $('waitt').textContent = 'Не получилось вырастить: ' + x.message;
+    recId = '';
+  }
+}
+
+// ---------- панель ----------
+const colorChoices = () => ({
+  ...BY,
+  ...Object.fromEntries(
+    (rec?.channels ?? []).map((c) => [
+      c.name,
+      c.label === c.name ? `белок ${c.name}` : `${c.label} (${c.name})`,
+    ]),
+  ),
+});
+const options = (o, now) => {
+  const all = now in o ? o : { ...o, [now]: `нет белка ${now}` };
+  return Object.entries(all)
+    .map(([k, t]) => `<option value="${esc(k)}">${esc(t)}</option>`)
+    .join('');
+};
+function panel() {
+  $('view').innerHTML =
+    '<div id="pt" hidden></div>' +
+    Object.entries(TRACKS)
+      .map(
+        ([name, T]) =>
+          `<fieldset data-track="${name}"><div class="sect"><b>${T.title}</b><button data-add="${name}"></button></div>` +
+          FIELD[name]
+            .map(([f, label, lo, hi, st]) => {
+              const id = `f-${name}-${f}`,
+                at = `data-f="${name}.${f}" aria-label="${label}"`;
+              if (lo === 'color')
+                return `<label class="f two">${label}<input type="color" id="${id}" ${at}></label>`;
+              if (lo === 'text')
+                return `<label class="f two">${label}<textarea id="${id}" ${at}></textarea></label>`;
+              if (typeof lo === 'object')
+                return `<label class="f two">${label}<select id="${id}" ${at}></select></label>`;
+              return `<div class="f"><span>${label}</span><input type="range" id="${id}" ${at} min="${lo}" max="${hi}" step="${st}"><input type="number" id="${id}-n" ${at} step="${st}"></div>`;
+            })
+            .join('') +
+          (name === 'look'
+            ? '<p class="hint">Клетки, у которых значение цвета выше порога, остаются плотными.</p>'
+            : '') +
+          (name === 'back' ? '<button id="pick">Выбрать картинку</button>' : '') +
+          '</fieldset>',
+      )
+      .join('');
+  $('pick').onclick = () => $('pic').click();
+}
+const nowValue = (name) => {
+  if (over[name]) return over[name];
+  if (name === 'color' || name === 'back') {
+    const m = blendAt(sc, name, time);
+    return m.u > 0.5 ? m.b : m.a;
+  }
+  return valueAt(sc, name, time);
+};
+const keyHere = (name) =>
+  sc.tracks[name].find(
+    (k) => time >= k.t - 0.051 && time <= k.t + Math.max(0.051, name === 'title' ? k.hold || 3 : k.hold),
+  );
+function showPanel() {
+  for (const el of $('view').querySelectorAll('[data-f]')) {
+    const [name, f] = el.dataset.f.split('.');
+    const v = nowValue(name)[f];
+    if (el.tagName === 'SELECT') {
+      const list = f === 'by' ? colorChoices() : FIELD[name].find((x) => x[0] === f)[2];
+      const html = options(list, v);
+      if (el.made !== html) {
+        el.innerHTML = html;
+        el.made = html;
+      }
+    }
+    if (el === document.activeElement && el.type !== 'range') continue;
+    el.value = typeof v === 'number' ? +v.toFixed(3) : v;
+  }
+  for (const b of $('view').querySelectorAll('[data-add]')) {
+    const n = b.dataset.add;
+    b.textContent = keyHere(n) ? 'Обновить точку' : 'Поставить точку';
+    b.classList.toggle('main', !!over[n]);
+  }
+  const p = $('pt');
+  p.hidden = !sel;
+  if (sel && p.of !== sel[1]) {
+    p.of = sel[1];
+    p.innerHTML = `<div class="sect"><b>Точка: ${TRACKS[sel[0]].title.toLowerCase()}</b><button id="pdel">Удалить</button></div>
+      <label class="f two">Время, с<input type="number" id="ptime" min="0" step="0.1"></label>
+      <label class="f two">Стоит, с<input type="number" id="phold" min="0" step="0.1"></label>
+      <label class="f two">Приходит<select id="pease">${options(EAS, 'smooth')}</select></label>`;
+    const set = (f) => (e) => {
+      if (!sel) return;
+      f(sel[1], e.target.value);
+      edited();
+    };
+    $('ptime').onchange = set((k, v) => (k.t = Math.max(0, +v || 0)));
+    $('phold').onchange = set((k, v) => (k.hold = Math.max(0, +v || 0)));
+    $('pease').onchange = set((k, v) => (k.ease = v));
+    $('pdel').onclick = removeKey;
+  }
+  if (sel) {
+    for (const [id, v] of [
+      ['ptime', +sel[1].t.toFixed(3)],
+      ['phold', +sel[1].hold.toFixed(3)],
+      ['pease', sel[1].ease],
+    ])
+      if ($(id) !== document.activeElement) $(id).value = v;
+  }
+}
+$('view').oninput = (e) => {
+  const at = e.target.dataset.f;
+  if (!at) return;
+  const [name, f] = at.split('.');
+  let v = e.target.value;
+  if (f in TRACKS[name].nums) {
+    v = Number(v);
+    if (e.target.value === '' || !Number.isFinite(v)) return;
+  }
+  pause();
+  over[name] = { ...nowValue(name), [f]: v };
+  // подвинул место среза у выключенного: пусть сразу будет видно плоскость
+  if (name === 'cut') setTool('cut');
+  if (name === 'back' && v === 'image' && !R.hasImage) $('pic').click();
+  changed();
+};
+$('view').onclick = (e) => {
+  const n = e.target.dataset.add;
+  if (n) putKeys([n]);
+};
+// ставит точки из того, что сейчас на экране
+function putKeys(names) {
+  pause();
+  for (const name of names) {
+    const v = { ...nowValue(name) },
+      k = keyHere(name),
+      t = Math.round(time * 100) / 100;
+    if (k) k.v = v;
+    else {
+      const made = { t, hold: name === 'title' ? 3 : 0, ease: 'smooth', v, note: '' };
+      sc.tracks[name].push(made);
+      if (names.length === 1) sel = [name, made];
+    }
+    delete over[name];
+  }
+  edited();
+}
+function removeKey() {
+  if (!sel) return;
+  sc.tracks[sel[0]] = sc.tracks[sel[0]].filter((k) => k !== sel[1]);
+  sel = null;
+  edited();
+}
+
+// ---------- дорожки ----------
+const label = (name, k) =>
+  ({
+    growth: () => `тик ${Math.round(k.v.tick)}`,
+    title: () => k.v.text,
+    color: () => colorChoices()[k.v.by] ?? k.v.by,
+  })[name]?.() ?? '';
+function timeline() {
+  const L = sc.length,
+    every = [0.5, 1, 2, 5, 10, 30, 60].find((s) => L / s <= 16) ?? 120;
+  let r = '';
+  for (let t = 0; t <= L + 1e-6; t += every)
+    r += `<span style="left:${(t / L) * 100}%">${+t.toFixed(1)}</span>`;
+  $('ruler').innerHTML = r;
+  $('rows').innerHTML = Object.entries(TRACKS)
+    .map(
+      ([name, T]) =>
+        `<div class="line"><button data-go="${name}" class="${over[name] ? 'loose' : ''}">${T.title}</button><div class="lane" data-lane="${name}">` +
+        sc.tracks[name]
+          .map((k, i) => {
+            const hold = name === 'title' ? k.hold || 3 : k.hold;
+            return k.t > L
+              ? ''
+              : `<div class="key${sel?.[1] === k ? ' on' : ''}" tabindex="0" role="button" aria-label="${T.title}, ${+k.t.toFixed(2)} с" data-k="${name}.${i}" style="left:${(k.t / L) * 100}%;width:calc(${(Math.min(hold, L - k.t) / L) * 100}% + 18px)"><s>${esc(label(name, k))}</s><i></i></div>`;
+          })
+          .join('') +
+        '</div></div>',
+    )
+    .join('');
+}
+const timeAt = (x) => {
+  const b = $('ruler').getBoundingClientRect();
+  return Math.max(0, Math.min(sc.length, ((x - b.left) / b.width) * sc.length));
+};
+let drag = null;
+$('time').onpointerdown = (e) => {
+  if (e.button) return;
+  const el = e.target.closest('.key');
+  if (el) {
+    const [name, i] = el.dataset.k.split('.');
+    const k = sc.tracks[name][i];
+    sel = [name, k];
+    drag = {
+      k,
+      name,
+      x: e.clientX,
+      t: k.t,
+      hold: name === 'title' ? k.hold || 3 : k.hold,
+      edge: e.target.tagName === 'I',
+      moved: false,
+    };
+    pause();
+    delete over[name];
+    seek(Math.min(sc.length, k.t));
+  } else if (e.target.closest('#ruler, .lane')) {
+    drag = { seek: true };
+    pause();
+    seek(timeAt(e.clientX));
+  } else return;
+  // дорожки перерисовываются на ходу, поэтому указатель держит общий родитель
+  $('time').setPointerCapture(e.pointerId);
+};
+$('time').onpointermove = (e) => {
+  if (!drag) return;
+  if (drag.seek) return seek(timeAt(e.clientX));
+  if (!drag.moved && Math.abs(e.clientX - drag.x) < 4) return;
+  drag.moved = true;
+  const d = ((e.clientX - drag.x) / $('ruler').clientWidth) * sc.length,
+    snap = (v) => Math.round(v * 10) / 10;
+  if (drag.edge) drag.k.hold = Math.max(0, snap(drag.hold + d));
+  else {
+    drag.k.t = Math.max(0, Math.min(sc.length, snap(drag.t + d)));
+    sc.tracks[drag.name].sort((a, b) => a.t - b.t);
+  }
+  time = Math.min(sc.length, drag.edge ? drag.k.t + drag.k.hold : drag.k.t);
+  refresh();
+};
+$('time').onpointerup = $('time').onpointercancel = () => {
+  if (drag?.moved) edited();
+  drag = null;
+};
+$('time').ondblclick = (e) => {
+  const lane = e.target.closest('.lane');
+  if (!lane || e.target.closest('.key')) return;
+  seek(Math.round(timeAt(e.clientX) * 10) / 10);
+  putKeys([lane.dataset.lane]);
+};
+$('time').onclick = (e) => {
+  const n = e.target.dataset.go;
+  if (!n) return;
+  tab('view');
+  $('view').querySelector(`[data-track=${n}]`).scrollIntoView({ block: 'start' });
+};
+$('time').onkeydown = (e) => {
+  const el = e.target.closest('.key');
+  if (!el || (e.key !== 'Enter' && e.key !== ' ')) return;
+  e.preventDefault();
+  e.stopPropagation();
+  const [name, i] = el.dataset.k.split('.');
+  sel = [name, sc.tracks[name][i]];
+  seek(sel[1].t);
+};
+
+// ---------- время ----------
+function pause() {
+  playing = false;
+  $('play').textContent = 'Пуск';
+}
+function seek(t) {
+  time = Math.max(0, Math.min(sc.length, t));
+  delete over.growth;
+  refresh();
+}
+$('play').onclick = () => {
+  if (playing) return pause();
+  if (!rec) return;
+  if (time >= sc.length - 0.01) time = 0;
+  delete over.growth;
+  playing = true;
+  $('play').textContent = 'Пауза';
+  refresh();
+};
+$('home').onclick = () => seek(0);
+$('all').onclick = () => putKeys(Object.keys(TRACKS).filter((n) => n !== 'title' || over.title));
+$('commit').onclick = () => putKeys(Object.keys(over));
+$('drop').onclick = () => {
+  over = {};
+  refresh();
+};
+$('length').onchange = (e) => {
+  sc.length = Math.max(1, Math.min(600, +e.target.value || sc.length));
+  time = Math.min(time, sc.length);
+  edited();
+};
+$('undo').onclick = () => step(past, future);
+$('redo').onclick = () => step(future, past);
+
+// ---------- мышь в кадре ----------
+function setTool(t) {
+  tool = t;
+  $('tcam').ariaPressed = String(t === 'camera');
+  $('tcut').ariaPressed = String(t === 'cut');
+  dirty = true;
+}
+$('tcam').onclick = () => setTool('camera');
+$('tcut').onclick = () => {
+  setTool('cut');
+  if (!rec) return;
+  // срез стоял снаружи: ставим его поперёк взгляда посередине, чтобы было за что тянуть
+  const c = nowValue('cut');
+  if (c.pos >= 1.05) {
+    const m = nowValue('camera');
+    const cut = { ...c, turn: ((((m.turn + 180) % 360) + 360) % 360) - 180, tilt: 0 },
+      n = cutNormal(cut),
+      now = ballAt(rec, nowValue('growth').tick),
+      far = n.reduce((s, x, j) => s + x * (now[j] - rec.ball[j]), 0);
+    cut.pos = Math.max(-1, Math.min(1, (far + now[3] * 0.3) / rec.ball[3]));
+    over.cut = cut;
+  }
+  changed();
+};
+const ptr = new Map();
+let pinch = 0,
+  lastCam = null;
+$('over').onpointerdown = (e) => {
+  $('over').setPointerCapture(e.pointerId);
+  ptr.set(e.pointerId, [e.clientX, e.clientY]);
+  pinch = 0;
+};
+$('over').onpointermove = (e) => {
+  const q = ptr.get(e.pointerId);
+  if (!q || !rec) return;
+  const dx = e.clientX - q[0],
+    dy = e.clientY - q[1],
+    H = $('over').clientHeight,
+    W = $('over').clientWidth;
+  ptr.set(e.pointerId, [e.clientX, e.clientY]);
+  if (!dx && !dy) return;
+  pause();
+  if (ptr.size === 2) {
+    const [a, b] = [...ptr.values()],
+      d = Math.hypot(a[0] - b[0], a[1] - b[1]);
+    if (pinch) zoomBy(d / pinch);
+    pinch = d;
+  } else if (tool === 'cut') {
+    const c = { ...nowValue('cut') };
+    if (e.shiftKey) {
+      c.turn += dx * 0.5;
+      c.tilt = Math.max(-90, Math.min(90, c.tilt - dy * 0.5));
+    } else if (lastCam) {
+      const n = cutNormal(c),
+        [x, y, z, r] = rec.ball,
+        p = project(lastCam, [x, y, z]),
+        t = project(lastCam, [x + n[0] * r, y + n[1] * r, z + n[2] * r]);
+      const s = p && t ? [(t[0] - p[0]) * W, (t[1] - p[1]) * H] : [0, 0],
+        l = s[0] ** 2 + s[1] ** 2;
+      // плоскость смотрит прямо на нас: тянем вверх и вниз
+      c.pos += l > (H * 0.08) ** 2 ? (dx * s[0] + dy * s[1]) / l : dy / (H * 0.4);
+      c.pos = Math.max(-1.1, Math.min(1.1, c.pos));
+    }
+    over.cut = c;
+  } else {
+    const c = { ...nowValue('camera') };
+    if (e.shiftKey || e.buttons === 4) {
+      c.x += ((dx / H) * 2.2) / c.zoom;
+      c.y -= ((dy / H) * 2.2) / c.zoom;
+    } else {
+      c.turn -= dx * 0.4;
+      c.tilt = Math.max(-90, Math.min(90, c.tilt + dy * 0.4));
+    }
+    over.camera = c;
+  }
+  changed();
+};
+$('over').onpointerup = $('over').onpointercancel = (e) => {
+  ptr.delete(e.pointerId);
+  pinch = 0;
+};
+function zoomBy(k) {
+  const c = { ...nowValue('camera') };
+  c.zoom = Math.max(0.2, Math.min(12, c.zoom * k));
+  over.camera = c;
+  changed();
+}
+$('over').addEventListener(
+  'wheel',
+  (e) => {
+    e.preventDefault();
+    if (!rec) return;
+    pause();
+    zoomBy(Math.exp(-e.deltaY * 0.0012));
+  },
+  { passive: false },
+);
+
+// ---------- отрисовка ----------
+function changed() {
+  dirty = true;
+  $('loose').hidden = !Object.keys(over).length;
+  $('loosewhat').textContent = `Не по сценарию: ${Object.keys(over)
+    .map((n) => TRACKS[n].title.toLowerCase())
+    .join(', ')}`;
+  for (const b of $('rows').querySelectorAll('[data-go]')) b.classList.toggle('loose', !!over[b.dataset.go]);
+  showPanel();
+  headAt();
+}
+function headAt() {
+  const b = $('ruler');
+  $('head').style.left = `${b.offsetLeft + (time / sc.length) * b.offsetWidth}px`;
+  $('clock').textContent = `${time.toFixed(1)} из ${+sc.length.toFixed(1)} с`;
+  if (rec) {
+    const t = Math.max(0, Math.min(rec.ticks, Math.floor(nowValue('growth').tick)));
+    $('info').textContent =
+      `тик ${t}, клеток ${rec.alive[t].toLocaleString('ru')}${rec.full ? ', место кончилось' : ''}`;
+  }
+}
+function refresh() {
+  $('organism').value = sc.genome ? '' : sc.organism;
+  $('undo').disabled = !past.length;
+  $('redo').disabled = !future.length;
+  if (document.activeElement !== $('length')) $('length').value = +sc.length.toFixed(2);
+  if (document.activeElement !== $('src')) {
+    $('src').value = formatScenario(sc);
+    $('err').textContent = '';
+  }
+  timeline();
+  changed();
+}
+function fit() {
+  const s = $('stage'),
+    a = sc.size[0] / sc.size[1],
+    w = Math.max(1, Math.min(s.clientWidth, s.clientHeight * a));
+  $('frame').style.width = `${w}px`;
+  $('frame').style.height = `${w / a}px`;
+  const d = Math.min(devicePixelRatio || 1, 2),
+    W = Math.max(2, Math.round(w * d)),
+    H = Math.max(2, Math.round((w / a) * d));
+  for (const c of [$('gl'), $('over')])
+    if (c.width !== W || c.height !== H) {
+      c.width = W;
+      c.height = H;
+      dirty = true;
+    }
+}
+function paint() {
+  const S = stateAt(sc, time, over);
+  lastCam = R.render(gl, S);
+  const o = $('over'),
+    c = o.getContext('2d');
+  c.clearRect(0, 0, o.width, o.height);
+  drawTitle(c, o.width, o.height, S, rec);
+  if (tool === 'cut' && !playing) plane(c, S.cuts[0]);
+}
+// рамка плоскости среза, только на экране
+function plane(c, cut) {
+  const n = cutNormal(cut),
+    [x, y, z, r] = rec.ball,
+    now = ballAt(rec, nowValue('growth').tick),
+    side = now[3] * 1.15, // рамка по нынешнему размеру, а место среза считается от окончательного
+    off = n.reduce((s, m, j) => s + m * (now[j] - rec.ball[j]), 0),
+    mid = [0, 1, 2].map((j) => now[j] - n[j] * off - rec.ball[j]),
+    a = (cut.turn * Math.PI) / 180,
+    u = [Math.cos(a), 0, -Math.sin(a)],
+    v = [n[1] * u[2] - n[2] * u[1], n[2] * u[0] - n[0] * u[2], n[0] * u[1] - n[1] * u[0]];
+  for (const p of cut.thick > 0 ? [cut.pos, cut.pos - cut.thick] : [cut.pos]) {
+    const q = [
+      [-1, -1],
+      [1, -1],
+      [1, 1],
+      [-1, 1],
+    ].map(([i, j]) =>
+      project(
+        lastCam,
+        [x, y, z].map((m, k) => m + mid[k] + n[k] * p * r + (u[k] * i + v[k] * j) * side),
+      ),
+    );
+    if (q.some((m) => !m)) continue;
+    c.beginPath();
+    q.forEach((m) => c.lineTo(m[0] * c.canvas.width, m[1] * c.canvas.height));
+    c.closePath();
+    c.fillStyle = 'rgba(255,255,255,.05)';
+    c.strokeStyle = 'rgba(255,255,255,.75)';
+    c.lineWidth = 2;
+    c.fill();
+    c.stroke();
+  }
+}
+function frame(t) {
+  const dt = Math.min(0.1, (t - last) / 1000 || 0);
+  last = t;
+  if (rec && !busy) {
+    if (playing) {
+      time += dt;
+      if (time >= sc.length) {
+        time = sc.length;
+        pause();
+      }
+      headAt();
+      if (!((frame.n = (frame.n ?? 0) + 1) % 6)) showPanel();
+      dirty = true;
+    }
+    fit();
+    if (dirty) {
+      dirty = false;
+      paint();
+    }
+  }
+  requestAnimationFrame(frame);
+}
+
+// ---------- текст ----------
+function tab(t) {
+  $('view').hidden = t !== 'view';
+  $('text').hidden = t !== 'text';
+  $('tview').ariaPressed = String(t === 'view');
+  $('ttext').ariaPressed = String(t === 'text');
+}
+$('tview').onclick = () => tab('view');
+$('ttext').onclick = () => tab('text');
+let typing = 0;
+$('src').oninput = () => {
+  clearTimeout(typing);
+  typing = setTimeout(applyText, 350);
+};
+$('src').onblur = () => {
+  clearTimeout(typing);
+  if (applyText()) $('src').value = formatScenario(sc);
+};
+function applyText() {
+  try {
+    const next = parseScenario($('src').value);
+    $('err').textContent = '';
+    if (formatScenario(next) !== current) useText($('src').value);
+    return true;
+  } catch (x) {
+    $('err').textContent = x.message[0].toUpperCase() + x.message.slice(1);
+    return false;
+  }
+}
+async function saveFile(name, data) {
+  if (canSave) return canSave.save({ filename: name, data });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(data instanceof Blob ? data : new Blob([data], { type: 'text/plain' }));
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+}
+const why = (x) =>
+  ({ declined: 'Сохранение отменено.', rate_limited: 'Окно сохранения уже открыто, попробуй чуть позже.' })[
+    x?.code
+  ] ?? 'Не сохранилось: ' + (x?.message ?? x);
+$('save').onclick = () =>
+  saveFile(`${sc.organism}-scenario.txt`, formatScenario(sc)).catch((x) => ($('err').textContent = why(x)));
+$('copy').onclick = () =>
+  navigator.clipboard.writeText(formatScenario(sc)).then(
+    () => ($('err').textContent = 'Скопировано.'),
+    () => {
+      $('src').select();
+      $('err').textContent = 'Текст выделен, нажми Ctrl+C.';
+    },
+  );
+$('open').onclick = () => $('file').click();
+$('file').onchange = async (e) => {
+  const f = e.target.files[0];
+  e.target.value = '';
+  if (!f) return;
+  try {
+    useText(await f.text(), false);
+  } catch (x) {
+    $('err').textContent = 'Файл не открылся: ' + x.message;
+  }
+};
+const example = (name) =>
+  ORGANISMS[name].scenario ?? starter(name, ORGANISMS[name].ticks, ORGANISMS[name].main);
+$('fresh').onclick = () =>
+  useText(
+    sc.genome
+      ? starter(sc.organism, sc.genome.ticks) +
+          `\ngenome ticks ${sc.genome.ticks} grid ${sc.genome.grid}\n${sc.genome.text}`
+      : example(sc.organism in ORGANISMS ? sc.organism : 'auricle'),
+    false,
+  );
+$('organism').onchange = (e) => e.target.value && useText(example(e.target.value), false);
+
+// ---------- картинка фона ----------
+$('pic').onchange = async (e) => {
+  const f = e.target.files[0];
+  e.target.value = '';
+  if (!f) return;
+  try {
+    let b = await createImageBitmap(f);
+    const k = Math.min(1, 3840 / Math.max(b.width, b.height));
+    if (k < 1)
+      b = await createImageBitmap(b, {
+        resizeWidth: Math.round(b.width * k),
+        resizeHeight: Math.round(b.height * k),
+        resizeQuality: 'high',
+      });
+    R.setImage(b);
+    // картинка сразу в сценарии: у каждой точки фона
+    if (!sc.tracks.back.length)
+      sc.tracks.back.push({ t: 0, hold: 0, ease: 'smooth', v: defaults('back'), note: '' });
+    if (!sc.tracks.back.some((q) => q.v.image === 'image'))
+      for (const q of sc.tracks.back) q.v.image = 'image';
+    delete over.back;
+    edited();
+  } catch {
+    $('pick').textContent = 'Не картинка, выбери другую';
+  }
+};
+
+// ---------- свой геном ----------
+$('own').onclick = () => {
+  $('gsrc').value = sc.genome?.text ?? SRC[sc.organism] ?? SRC.auricle;
+  $('gticks').value = sc.genome?.ticks ?? ORGANISMS[sc.organism]?.ticks ?? 300;
+  $('ggrid').value = sc.genome?.grid ?? ORGANISMS[sc.organism]?.log ?? 6;
+  $('gerr').textContent = '';
+  $('gdlg').showModal();
+};
+$('gclose').onclick = () => $('gdlg').close();
+$('ggo').onclick = () => {
+  try {
+    const text = $('gsrc').value.trim(),
+      ticks = Math.max(10, Math.min(1020, Math.round(+$('gticks').value) || 300));
+    compileGenome(text);
+    useText(starter('own', ticks) + `\ngenome ticks ${ticks} grid ${$('ggrid').value}\n${text}`, false);
+    $('gdlg').close();
+  } catch (x) {
+    $('gerr').textContent = x.message[0].toUpperCase() + x.message.slice(1);
+  }
+};
+
+// ---------- видео ----------
+let stop = false,
+  film = null;
+$('vsize').innerHTML = Object.entries(SIZES)
+  .map(([s, t]) => `<option value="${s}">${s.replace('x', ' × ')}, ${t}</option>`)
+  .join('');
+function dialogState(at) {
+  $('dset').hidden = at !== 'set';
+  $('dgo').hidden = at !== 'set';
+  $('dprog').hidden = at !== 'run';
+  $('dvid').hidden = $('dsave').hidden = at !== 'done';
+  $('dclose').textContent = at === 'run' ? 'Остановить' : 'Закрыть';
+}
+$('export').onclick = () => {
+  if (!rec) return;
+  pause();
+  const s = sc.size.join('x');
+  if (!(s in SIZES)) $('vsize').add(new Option(s.replace('x', ' × '), s));
+  $('vsize').value = s;
+  if (![...$('vfps').options].some((o) => o.value === String(sc.fps))) $('vfps').add(new Option(sc.fps));
+  $('vfps').value = sc.fps;
+  dialogState('set');
+  const needsPic = sc.tracks.back.some((k) => k.v.image === 'image') && !R.hasImage;
+  $('dsay').textContent =
+    `Ролик на ${+sc.length.toFixed(1)} с.` +
+    (Object.keys(over).length
+      ? ' То, что сдвинуто не по сценарию, в видео не попадёт: сначала поставь точки.'
+      : '') +
+    (needsPic ? ' В сценарии есть картинка фона, но она не выбрана.' : '');
+  $('dlg').showModal();
+};
+$('vsize').onchange = $('vfps').onchange = () => {
+  sc.size = $('vsize').value.split('x').map(Number);
+  sc.fps = +$('vfps').value;
+  edited();
+};
+$('dgo').onclick = async () => {
+  dialogState('run');
+  busy = true;
+  stop = false;
+  const from = performance.now();
+  try {
+    await document.fonts.load('600 40px "Golos Text"', 'Ая').catch(() => {});
+    const out = await exportVideo(R, sc, (i, n) => {
+      $('dprog').value = i / n;
+      const left = ((performance.now() - from) / i) * (n - i);
+      $('dsay').textContent =
+        `Кадр ${i} из ${n}, осталось примерно ${left > 90000 ? Math.round(left / 60000) + ' мин' : Math.ceil(left / 1000) + ' с'}`;
+      return !stop;
+    });
+    if (!out) {
+      dialogState('set');
+      $('dsay').textContent = 'Запись остановлена.';
+      return;
+    }
+    film = out.blob;
+    if ($('dvid').src) URL.revokeObjectURL($('dvid').src);
+    $('dvid').src = URL.createObjectURL(film);
+    dialogState('done');
+    $('dsay').textContent =
+      `Готово: ${(film.size / 1048576).toFixed(1)} МБ.` +
+      (out.codec.startsWith('avc')
+        ? ''
+        : ' Браузер записал его кодеком VP9 или AV1, QuickTime такой файл может не открыть. Chrome и VLC откроют.');
+  } catch (x) {
+    dialogState('set');
+    $('dsay').textContent = 'Не получилось: ' + x.message;
+  } finally {
+    busy = false;
+    dirty = true;
+  }
+};
+$('dsave').onclick = () =>
+  saveFile(`${sc.organism}.mp4`, film).then(
+    () => ($('dsay').textContent = 'Файл отдан браузеру, смотри в загрузках.'),
+    (x) => ($('dsay').textContent = why(x)),
+  );
+$('dclose').onclick = () => (busy ? (stop = true) : $('dlg').close());
+$('dlg').oncancel = (e) => {
+  if (busy) {
+    e.preventDefault();
+    stop = true;
+  }
+};
+$('dlg').onclose = () => $('dvid').pause();
+
+// ---------- клавиши ----------
+addEventListener('keydown', (e) => {
+  if (e.target.matches('input:not([type=range]), textarea, select') || document.querySelector('dialog[open]'))
+    return;
+  const ctrl = e.ctrlKey || e.metaKey;
+  if (ctrl && e.code === 'KeyZ') (e.shiftKey ? $('redo') : $('undo')).click();
+  else if (ctrl && e.code === 'KeyY') $('redo').click();
+  else if (ctrl || e.altKey) return;
+  else if (e.code === 'Space' && e.target.tagName !== 'BUTTON') $('play').click();
+  else if (e.code === 'KeyK') putKeys(Object.keys(over));
+  else if (e.code === 'Delete' || e.code === 'Backspace') removeKey();
+  else if ((e.code === 'ArrowLeft' || e.code === 'ArrowRight') && e.target.type !== 'range') {
+    pause();
+    seek(time + (e.code === 'ArrowLeft' ? -1 : 1) * (e.shiftKey ? 1 : 1 / sc.fps));
+  } else return;
+  e.preventDefault();
+});
+
+// ---------- запуск ----------
+(async () => {
+  $('organism').innerHTML =
+    '<option value="" hidden>Свой геном</option>' +
+    Object.entries(ORGANISMS)
+      .map(([k, o]) => `<option value="${k}">${o.title}</option>`)
+      .join('');
+  $('modes').textContent =
+    Object.entries(BY)
+      .map(([k, t]) => `${k} (${t})`)
+      .join(', ') + ' или имя белка из генома.';
+  $('pals').textContent = Object.keys(PALETTES).join(', ') + '.';
+  let text = null;
+  try {
+    text = localStorage.getItem('studio-scenario');
+    if (text) parseScenario(text);
+  } catch {
+    text = null;
+  }
+  current = text ?? formatScenario(parseScenario(example('auricle')));
+  sc = parseScenario(current);
+  panel();
+  refresh();
+  new ResizeObserver(() => {
+    dirty = true;
+    headAt();
+  }).observe($('time'));
+  try {
+    g = await gpu();
+    R = await Renderer.create(g.dev);
+    gl = setupCanvas(g.dev, $('gl'));
+    g.dev.lost.then(() => {
+      rec = null;
+      $('wait').hidden = false;
+      $('waitt').textContent = 'Видеокарта отключилась. Обнови страницу, сценарий сохранён.';
+    });
+    document.fonts.load('600 40px "Golos Text"', 'Ая').then(
+      () => (dirty = true),
+      () => {},
+    );
+    requestAnimationFrame(frame);
+    await grow();
+  } catch (x) {
+    $('waitt').textContent =
+      `Не получилось запустить: ${x.message}. Нужен свежий Chrome, Edge или Safari с WebGPU.`;
+    $('waitp').hidden = true;
+  }
+})();
+// для скрипта записи без окна и для тестов
+globalThis.studio = {
+  get ready() {
+    return !!rec;
+  },
+  get rec() {
+    return rec;
+  },
+  get problem() {
+    return rec ? null : $('waitt').textContent;
+  },
+  load: (text) => useText(text, false),
+  text: () => formatScenario(sc),
+  seek,
+  scene: (t) => {
+    R.scene.build(stateAt(sc, t));
+    R.built = '';
+    return { solid: R.scene.solid, count: R.scene.count };
+  },
+  // один кадр ролика в полном размере, JPEG в base64
+  still: async (t) => {
+    const [w, h] = sc.size,
+      ctx = setupCanvas(g.dev, new OffscreenCanvas(w, h)),
+      flat = new OffscreenCanvas(w, h),
+      c = flat.getContext('2d'),
+      S = stateAt(sc, t);
+    await document.fonts.load('600 40px "Golos Text"', 'Ая').catch(() => {});
+    R.render(ctx, S);
+    c.drawImage(ctx.canvas, 0, 0);
+    drawTitle(c, w, h, S, rec);
+    return studio.base64(await flat.convertToBlob({ type: 'image/jpeg', quality: 0.92 }));
+  },
+  base64: async (blob) =>
+    new Promise((ok) => {
+      const f = new FileReader();
+      f.onload = () => ok(f.result.split(',')[1]);
+      f.readAsDataURL(blob);
+    }),
+  film: (progress) => {
+    busy = true;
+    return exportVideo(R, sc, progress).finally(() => (busy = false));
+  },
+};
+
+    </script>
+  </body>
+</html>

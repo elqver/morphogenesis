@@ -1,0 +1,978 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <title>Рост из одной клетки</title><meta name="description" content="Ухо, шар, червь, коралл и чаша растут прямо в браузере. Можно крутить, разрезать и менять геном."><link rel="canonical" href="https://elqver.github.io/morphogenesis/grow/"><meta property="og:type" content="website"><meta property="og:locale" content="ru_RU"><meta property="og:title" content="Рост из одной клетки"><meta property="og:description" content="Ухо, шар, червь, коралл и чаша растут прямо в браузере. Можно крутить, разрезать и менять геном."><meta property="og:url" content="https://elqver.github.io/morphogenesis/grow/"><meta property="og:image" content="https://elqver.github.io/morphogenesis/previews/grow.jpg"><meta name="twitter:card" content="summary_large_image">
+    
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;600&display=swap"
+    />
+    <style>
+      :root,
+:root[data-theme] {
+  color-scheme: dark;
+}
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+[hidden] {
+  display: none !important;
+}
+html,
+body {
+  height: 100%;
+}
+body {
+  margin: 0;
+  background: #111a22;
+  color: #eef2f5;
+  font:
+    16px/1.45 'Golos Text',
+    system-ui,
+    sans-serif;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+#view {
+  flex: 1;
+  position: relative;
+  min-height: 0;
+}
+canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+  display: block;
+}
+canvas:active {
+  cursor: grabbing;
+}
+#say {
+  position: absolute;
+  left: max(3vw, 16px);
+  top: 16px;
+  max-width: min(400px, 86vw);
+  pointer-events: none;
+  text-shadow: 0 1px 8px #111a22;
+}
+h1 {
+  font-size: clamp(24px, 3.4vw, 38px);
+  line-height: 1.08;
+  margin: 0 0 8px;
+  font-weight: 600;
+}
+#say p {
+  margin: 0;
+  color: #c5d1da;
+}
+#num {
+  position: absolute;
+  right: max(3vw, 16px);
+  bottom: 14px;
+  text-align: right;
+  pointer-events: none;
+  font-variant-numeric: tabular-nums;
+  color: #c5d1da;
+}
+#num b {
+  display: block;
+  font-size: clamp(28px, 4vw, 44px);
+  line-height: 1;
+  color: #fff;
+  font-weight: 600;
+}
+#bar {
+  background: #1a2731;
+  padding: 10px max(3vw, 16px) 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: center;
+}
+button,
+select {
+  font: inherit;
+  color: inherit;
+  background: #2a3b48;
+  border: 0;
+  border-radius: 8px;
+  min-height: 44px;
+  padding: 0 14px;
+  cursor: pointer;
+}
+button[aria-pressed='true'] {
+  background: #ffa27f;
+  color: #26110a;
+}
+#play {
+  background: #ffa27f;
+  color: #26110a;
+  font-weight: 600;
+  min-width: 104px;
+}
+:is(button, select, input):focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+label {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  color: #c5d1da;
+}
+#seek {
+  flex: 1 1 220px;
+  min-height: 44px;
+  accent-color: #ffa27f;
+}
+#ed {
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: min(560px, 100%);
+  background: #16222b;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px;
+}
+#ed p {
+  margin: 0;
+  color: #c5d1da;
+  font-size: 14px;
+}
+#ed textarea {
+  flex: 1;
+  resize: none;
+  background: #0d151c;
+  color: #eef2f5;
+  border: 0;
+  border-radius: 8px;
+  padding: 12px;
+  font:
+    13px/1.55 ui-monospace,
+    Menlo,
+    monospace;
+  white-space: pre;
+  overflow: auto;
+}
+#ed div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+#grow {
+  background: #ffa27f;
+  color: #26110a;
+  font-weight: 600;
+}
+#err {
+  color: #ffb8a0 !important;
+}
+@media (min-width: 900px) {
+  #view:has(#ed:not([hidden])) {
+    margin-right: min(520px, 50vw);
+  }
+  #ed {
+    width: min(520px, 50vw);
+    right: calc(-1 * min(520px, 50vw));
+  }
+}
+
+    </style>
+  </head>
+  <body>
+    <div id="view">
+      <canvas id="cv"></canvas>
+      <div id="say">
+        <h1 id="ttl">Рост из одной клетки</h1>
+        <p id="txt">Запускаю видеокарту</p>
+      </div>
+      <div id="num" hidden><b id="cnt">1</b><span id="tk"></span></div>
+      <section id="ed" hidden aria-label="Геном">
+        <p>
+          Один геном на все клетки. Поменяй число и вырасти заново. «&amp;» значит «и», «|» значит «или»,
+          число после «~» задаёт плавность порога.
+        </p>
+        <textarea
+          id="src"
+          spellcheck="false"
+          autocapitalize="off"
+          autocomplete="off"
+          aria-label="Текст генома"
+        ></textarea>
+        <p id="err" role="status"></p>
+        <div>
+          <button id="grow">Вырастить</button><button id="undo">Вернуть исходный</button
+          ><button id="hide">Закрыть</button>
+        </div>
+      </section>
+    </div>
+    <div id="bar">
+      <button id="play">Пауза</button
+      ><input id="seek" type="range" min="0" value="0" aria-label="Перемотка по тикам" />
+      <label
+        >Форма
+        <select id="form"></select></label
+      ><label
+        >Цвет
+        <select id="col"></select
+      ></label>
+      <label
+        >Скорость
+        <select id="spd">
+          <option value="8">медленно</option>
+          <option value="20" selected>обычно</option>
+          <option value="60">быстро</option>
+        </select></label
+      >
+      <button id="gen" aria-pressed="false">Геном</button
+      ><button id="cut" aria-pressed="false">Разрез</button>
+    </div>
+    <script>
+      const WGSL = "// Тот же расчёт, что в src/world.rs. Только целые числа, отпечатки обязаны совпасть.\n// Порядок проходов за тик: diffuse несколько раз, act, birth, size, link. Запускает их web/src/sim.js.\nstruct U { tick: u32, log: u32 }\nstruct Mv { a: vec4i, b: vec4i }\nstruct Cell { site: u32, age: u32 }\nconst NONE = 0xffffffffu; const DIE = 0xfffffffeu;\n// Раскладка таблицы генома и номера генов, как в src/genome/mod.rs.\nconst O_PROT = 32u; const O_MODE = 74u; const O_START = 90u; const O_SITES = 154u;\nconst G_DIV = 50u; const G_DIE = 54u; const G_EAT = 55u;\nconst PW = 25u; // 21 слово белков, 2 слова выделения, 2 слова поглощения\n@group(0) @binding(0) var<uniform> u: U;\n@group(0) @binding(1) var<storage, read> t: array<u32>;\n@group(0) @binding(2) var<storage, read_write> nbr: array<u32>;\n@group(0) @binding(3) var<storage, read_write> m: array<Mv>;\n@group(0) @binding(4) var<storage, read_write> m2: array<Mv>;\n@group(0) @binding(5) var<storage, read_write> p: array<u32>;\n@group(0) @binding(6) var<storage, read_write> cells: array<Cell>;\n@group(0) @binding(7) var<storage, read_write> want: array<u32>;\n@group(0) @binding(8) var<storage, read_write> claim: array<atomic<u32>>;\n@group(0) @binding(9) var<storage, read_write> grid: array<u32>;\n@group(0) @binding(10) var<storage, read_write> cnt: array<atomic<u32>, 4>; // клеток, отпечаток, живых\n@group(0) @binding(11) var<storage, read_write> args: array<u32, 4>;\nvar<private> OFF: array<vec3i, 14> = array<vec3i, 14>(\n  vec3i(-1,-1,-1), vec3i(1,-1,-1), vec3i(-1,1,-1), vec3i(1,1,-1), vec3i(-1,-1,1), vec3i(1,-1,1), vec3i(-1,1,1), vec3i(1,1,1),\n  vec3i(2,0,0), vec3i(-2,0,0), vec3i(0,2,0), vec3i(0,-2,0), vec3i(0,0,2), vec3i(0,0,-2));\n\nfn mix32(v: u32) -> u32 { var h = v; h ^= h >> 16u; h *= 0x85ebca6bu; h ^= h >> 13u; h *= 0xc2b2ae35u; return h ^ (h >> 16u); }\nfn perm22(site: u32) -> u32 {\n  let k = 0x3fffffu; var v = (site ^ (mix32(u.tick) & k)) & k;\n  v = (v * 0x2c1b3c6du) & k; v ^= v >> 11u; v = (v * 0x297a2d39u) & k; return v ^ (v >> 11u);\n}\nfn prio(site: u32) -> u32 { return ((u.tick + 1u) << 22u) | perm22(site); } // новый тик сам отменяет старые заявки\nfn xyz(site: u32) -> vec3i {\n  let k = (1u << u.log) - 1u; let v = site >> 1u;\n  return vec3i(vec3u(v & k, (v >> u.log) & k, (v >> (2u * u.log)) & k)) * 2 + i32(site & 1u);\n}\nfn stepSite(c: vec3i, d: u32) -> u32 {\n  let n = c + OFF[d]; let hi = i32((2u << u.log) - 2u);\n  if (any(n < vec3i(2)) || any(n >= vec3i(hi))) { return NONE; }\n  let q = vec3u(n >> vec3u(1u));\n  return ((q.x | (q.y << u.log) | (q.z << (2u * u.log))) << 1u) | u32(n.x & 1);\n}\n\n@compute @workgroup_size(64) fn diffuse(@builtin(global_invocation_id) id: vec3u) {\n  let c = id.x; let v = m[c]; var a = vec4i(0); var b = vec4i(0);\n  for (var d = 0u; d < 14u; d++) {\n    let n = nbr[c * 14u + d];\n    if (n != 0u) { let o = m[n - 1u]; let w = select(1, 2, d < 8u); a += w * (o.a - v.a); b += w * (o.b - v.b); }\n  }\n  let pa = vec4i(unpack4xU8(p[c * PW + 21u])); let pb = vec4i(unpack4xU8(p[c * PW + 22u]));\n  let sa = vec4i(vec4u(t[0], t[4], t[8], t[12])); let sb = vec4i(vec4u(t[16], t[20], t[24], t[28]));\n  let ea = vec4i(unpack4xU8(p[c * PW + 23u])) * vec4i(vec4u(t[3], t[7], t[11], t[15])); let eb = vec4i(unpack4xU8(p[c * PW + 24u])) * vec4i(vec4u(t[19], t[23], t[27], t[31]));\n  let ka = vec4i(vec4u(t[1], t[5], t[9], t[13])) + (ea >> vec4u(8u)); let kb = vec4i(vec4u(t[17], t[21], t[25], t[29])) + (eb >> vec4u(8u));\n  let ma = vec4i(vec4u(t[2], t[6], t[10], t[14])); let mb = vec4i(vec4u(t[18], t[22], t[26], t[30]));\n  let six = vec4u(6u); let four = vec4u(4u); let tw = vec4u(12u); let cap = vec4i(1 << 24u);\n  m2[c] = Mv(clamp(v.a + (((a >> six) * sa) >> four) - (v.a >> tw) * ka + pa * ma, vec4i(0), cap),\n             clamp(v.b + (((b >> six) * sb) >> four) - (v.b >> tw) * kb + pb * mb, vec4i(0), cap));\n}\n\nvar<private> x: array<u32, 53>;\nfn ev(g: u32) -> i32 {\n  let e = t[O_START + g + 1u]; var best = 0; var cur = 255;\n  for (var i = t[O_START + g]; i < e; i++) {\n    let s = t[O_SITES + i];\n    var r = clamp(((i32(x[(s >> 16u) & 63u]) - i32(s & 0xffffu)) >> ((s >> 24u) & 15u)) + 128, 0, 255);\n    if ((s & 0x400000u) != 0u) { r = 255 - r; }\n    cur = min(cur, r);\n    if ((s & 0x800000u) != 0u) { best = max(best, cur); cur = 255; }\n  }\n  return best;\n}\nfn mget(c: u32, f: u32) -> i32 { if (f < 4u) { return m[c].a[f]; } return m[c].b[f - 4u]; }\nfn direction(c: u32, site: u32, mode: u32) -> u32 {\n  let o = O_MODE + mode * 4u; let f = t[o]; let style = t[o + 1u]; let noise = i32(t[o + 2u]);\n  var g = vec3i(0);\n  if (style != 0u) {\n    let me = mget(c, f);\n    for (var d = 0u; d < 14u; d++) { let n = nbr[c * 14u + d]; if (n != 0u) { g += OFF[d] * (select(1, 2, d < 8u) * (mget(n - 1u, f) - me)); } }\n    let q = abs(g); let bits = 32u - countLeadingZeros(u32(max(q.x, max(q.y, q.z))));\n    if (bits > 10u) { g = g >> vec3u(bits - 10u); } else { g = g << vec3u(10u - bits); }\n  }\n  var best = -2147483647 - 1; var to = NONE; let pos = xyz(site); let tk = mix32(u.tick);\n  for (var d = 0u; d < 14u; d++) {\n    if (nbr[c * 14u + d] != 0u) { continue; }\n    let s = stepSite(pos, d); if (s == NONE) { continue; }\n    let dot3 = ((g.x * OFF[d].x + g.y * OFF[d].y + g.z * OFF[d].z) * select(512, 591, d < 8u)) >> 10u;\n    var q = 0; if (style == 1u) { q = dot3; } else if (style == 2u) { q = -dot3; } else if (style == 3u) { q = -abs(dot3); }\n    let j = i32(mix32((site * 14u + d) ^ tk) & 1023u);\n    q = q * 4 + ((j * noise) >> 6u);\n    if (q > best) { best = q; to = s; }\n  }\n  return to;\n}\n@compute @workgroup_size(64) fn act(@builtin(global_invocation_id) id: vec3u) {\n  let c = id.x; let site = cells[c].site;\n  if (site == NONE) { want[c] = NONE; return; }\n  let v = m[c];\n  for (var f = 0u; f < 4u; f++) { x[f] = u32(min(v.a[f] >> 8u, 65535)); x[f + 4u] = u32(min(v.b[f] >> 8u, 65535)); }\n  let base = c * PW;\n  for (var i = 0u; i < 21u; i++) { let w = p[base + i]; x[8u + 2u * i] = w & 0xffffu; x[9u + 2u * i] = w >> 16u; }\n  var free = 0u; for (var d = 0u; d < 14u; d++) { free += u32(nbr[c * 14u + d] == 0u); }\n  x[50] = free * 4681u; x[51] = 65535u; x[52] = mix32(site ^ mix32(u.tick ^ 0x5bd1e995u)) & 0xffffu;\n  for (var k = 0u; k < 2u; k++) {\n    var w = 0u; for (var f = 0u; f < 4u; f++) { w |= u32(ev(k * 4u + f)) << (8u * f); }\n    p[base + 21u + k] = w;\n    w = 0u; for (var f = 0u; f < 4u; f++) { w |= u32(ev(G_EAT + k * 4u + f)) << (8u * f); }\n    p[base + 23u + k] = w;\n  }\n  for (var i = 0u; i < 21u; i++) {\n    var w = 0u;\n    for (var h = 0u; h < 2u; h++) {\n      let q = 2u * i + h; let sp = t[O_PROT + q] & 255u; var n = i32(x[8u + q]);\n      if (sp != 15u) { n += (ev(8u + q) * 257 - n) >> sp; }\n      w |= (u32(n) & 0xffffu) << (16u * h);\n    }\n    p[base + i] = w;\n  }\n  let age = cells[c].age; cells[c].age = min(age + 1u, 255u);\n  if (ev(G_DIE) > 127) { want[c] = DIE; return; }\n  var mode = 0u; var best = 127;\n  for (var k = 0u; k < 4u; k++) { let a = ev(G_DIV + k); if (a > best) { best = a; mode = k; } }\n  var to = NONE;\n  if (best > 127 && free > 0u && age >= t[O_MODE + mode * 4u + 3u]) { to = direction(c, site, mode); }\n  want[c] = to;\n  if (to != NONE) { atomicMax(&claim[to], prio(site)); }\n}\n@compute @workgroup_size(64) fn birth(@builtin(global_invocation_id) id: vec3u) {\n  let c = id.x; let to = want[c];\n  if (to == NONE) { return; }\n  let site = cells[c].site; let base = c * PW;\n  if (to == DIE) {\n    cells[c].site = NONE; grid[site] = 0u; m[c] = Mv(vec4i(0), vec4i(0));\n    for (var i = 0u; i < PW; i++) { p[base + i] = 0u; }\n    return;\n  }\n  if (atomicLoad(&claim[to]) != prio(site)) { return; }\n  let n = atomicAdd(&cnt[0], 1u); if (n >= arrayLength(&cells)) { return; }\n  cells[c].age = 0u; cells[n] = Cell(to, 0u); grid[to] = n + 1u;\n  let one = vec4u(1u); let h = Mv(m[c].a >> one, m[c].b >> one); m[c] = h; m[n] = h;\n  for (var i = 0u; i < 21u; i++) {\n    let w = p[base + i]; var mine = w; var kid = w;\n    for (var k = 0u; k < 2u; k++) {\n      let mask = 0xffffu << (16u * k); let inh = t[O_PROT + 2u * i + k] >> 8u;\n      if (inh == 1u) { kid &= ~mask; } else if (inh == 2u) { mine &= ~mask; }\n    }\n    p[base + i] = mine; p[n * PW + i] = kid;\n  }\n  for (var i = 21u; i < PW; i++) { p[n * PW + i] = p[base + i]; }\n}\n@compute @workgroup_size(64) fn link(@builtin(global_invocation_id) id: vec3u) {\n  let c = id.x; let site = cells[c].site;\n  if (site == NONE) { for (var d = 0u; d < 14u; d++) { nbr[c * 14u + d] = 0u; } return; }\n  let q = xyz(site);\n  for (var d = 0u; d < 14u; d++) { let s = stepSite(q, d); var v = 0u; if (s != NONE) { v = grid[s]; } nbr[c * 14u + d] = v; }\n}\n@compute @workgroup_size(1) fn size() { args[0] = (atomicLoad(&cnt[0]) + 63u) / 64u; args[1] = 1u; args[2] = 1u; }\n@compute @workgroup_size(64) fn digest(@builtin(global_invocation_id) id: vec3u) {\n  let c = id.x; let site = cells[c].site; if (site == NONE) { return; }\n  var h = mix32(site); let v = m[c];\n  for (var f = 0u; f < 4u; f++) { h = mix32(h ^ u32(v.a[f])); }\n  for (var f = 0u; f < 4u; f++) { h = mix32(h ^ u32(v.b[f])); }\n  for (var i = 0u; i < 21u; i++) { h = mix32(h ^ p[c * PW + i]); }\n  atomicAdd(&cnt[1], h); atomicAdd(&cnt[2], 1u);\n}\n";
+const DRAW = "// Рисует шарики прямо из буферов расчёта. Расчёт об этом ничего не знает.\nstruct Mv { a: vec4i, b: vec4i }\nstruct Cell { site: u32, age: u32 }\nstruct Cam { r0: vec4f, r1: vec4f, r2: vec4f, eye: vec4f, k: vec4f, mode: vec4u, c0: vec4f, c1: vec4f }\n// r0..r2: строки поворота, w = минус центр; eye: расстояние, 1/tan, соотношение сторон, радиус шарика; k: разрез вкл, вспышка\n@group(0) @binding(0) var<uniform> v: Cam;\n@group(0) @binding(1) var<storage, read> cells: array<Cell>;\n@group(0) @binding(2) var<storage, read> nbr: array<u32>;\n@group(0) @binding(3) var<storage, read> m: array<Mv>;\n@group(0) @binding(4) var<storage, read> p: array<u32>;\nstruct O { @builtin(position) pos: vec4f, @location(0) q: vec2f, @location(1) @interpolate(flat) c: vec3f, @location(2) @interpolate(flat) z: vec3f }\n@vertex fn vs(@builtin(vertex_index) i: u32, @builtin(instance_index) n: u32) -> O {\n  var o: O; o.pos = vec4f(2, 2, 2, 1);\n  let cell = cells[n]; if (cell.site == 0xffffffffu) { return o; }\n  let log = v.mode.x; let k = (1u << log) - 1u; let s = cell.site >> 1u;\n  let w = vec3f(vec3u(s & k, (s >> log) & k, (s >> (2u * log)) & k) * 2u + (cell.site & 1u)) - vec3f(v.r0.w, v.r1.w, v.r2.w);\n  let cut = v.k.x > 0.5;\n  if (cut && w.x > 0.5) { return o; }\n  var free = 0.0; for (var d = 0u; d < 14u; d++) { free += f32(nbr[n * 14u + d] == 0u); }\n  if (free == 0.0 && !(cut && w.x > -3.5)) { return o; }\n  let c = vec3f(dot(v.r0.xyz, w), dot(v.r1.xyz, w), dot(v.r2.xyz, w) - v.eye.x);\n  let q = array<vec2f, 6>(vec2f(-1, -1), vec2f(1, -1), vec2f(-1, 1), vec2f(-1, 1), vec2f(1, -1), vec2f(1, 1))[i] * 1.15;\n  let at = c + vec3f(q * v.eye.w, v.eye.w);\n  o.pos = vec4f(at.x * v.eye.y / v.eye.z, at.y * v.eye.y, 0.5 * -at.z, -at.z); o.q = q; o.z = c;\n  var t = clamp(length(w) / v.k.z, 0.0, 1.0); let f = v.mode.y;\n  if (f < 8u) { var x = 0; if (f < 4u) { x = m[n].a[f]; } else { x = m[n].b[f - 4u]; } t = clamp((log2(f32(x) + 1.0) - 14.0) / 9.0, 0.0, 1.0); }\n  else if (f < 50u) { let j = f - 8u; t = f32((p[n * 25u + j / 2u] >> (16u * (j & 1u))) & 0xffffu) / 65535.0; }\n  let ao = mix(0.5, 1.0, clamp(free / 8.0, 0.0, 1.0));\n  let hot = v.k.y * f32(cell.age < 3u) * (1.0 - f32(cell.age) / 3.0);\n  o.c = mix(mix(v.c0.rgb, v.c1.rgb, t) * select(ao, 0.92, cut && w.x > -3.5), vec3f(1.0, 0.86, 0.45), hot * 0.75);\n  return o;\n}\nstruct F { @location(0) c: vec4f, @builtin(frag_depth) d: f32 }\n@fragment fn fs(o: O) -> F {\n  let r2 = dot(o.q, o.q); if (r2 > 1.0) { discard; }\n  let n = vec3f(o.q, sqrt(1.0 - r2)); let z = -(o.z.z + n.z * v.eye.w);\n  let L = normalize(vec3f(-0.5, 0.75, 0.6)); let l = max(dot(n, L), 0.0) * 0.8 + 0.28 + 0.12 * n.y;\n  let sp = pow(max(dot(n, normalize(L + vec3f(0, 0, 1))), 0.0), 40.0) * 0.25;\n  let fog = clamp((-o.z.z - v.eye.x) / (v.k.z * 2.2) , 0.0, 0.45);\n  var f: F; f.c = vec4f(mix(o.c * l + sp, vec3f(0.066, 0.1, 0.135), fog), 1.0);\n  f.d = clamp(z / (v.eye.x * 3.0), 0.0, 1.0); return f;\n}\n";
+const SRC = {"ball": "# Шар: одна клетка-организатор пускает сигнал A, все делятся, пока сигнал слышен\nsubsteps 8\nmorphogen A spread=40 decay=4 make=8000\nprotein ORG hold keep=mother\ngene A: ORG>0.5\ndivide random cycle=4: A>0.004~1 & free>0.05\nstart ORG=1\n", "worm": "# Червь: кончик ползёт вперёд по собственному следу, стебель за ним утолщается\nsubsteps 8\nmorphogen T spread=40 decay=40 make=4000   # след кончика\nmorphogen B spread=40 decay=40 make=8000   # сигнал стебля \"толстей\"\nprotein TIP  speed=0 keep=daughter\nprotein STEM speed=0 keep=mother\nprotein AGE  speed=7\ngene T: TIP>0.5\ngene TIP: TIP>0.5 & AGE<0.85\ngene STEM: TIP>0.5 | STEM>0.5\ngene B: STEM>0.5\ngene AGE: always\ndivide toward T noise=64 cycle=3: TIP>0.5\ndivide random cycle=6: B>0.06~2 & TIP<0.5\nstart TIP=1\n", "coral": "# Коралл: кончик подавляет соседей, поэтому новые ветки возникают только вдали от него\nsubsteps 8\nmorphogen T spread=40 decay=12 make=4000\nmorphogen B spread=40 decay=40 make=3000\nprotein TIP  speed=0 keep=daughter\nprotein STEM speed=0 keep=mother\nprotein AGE  speed=7\ngene T: TIP>0.5\ngene TIP: TIP>0.5 & AGE<0.92 | noise>0.998~0 & T<0.004~1 & free>0.2 & AGE<0.8 & AGE>0.2\ngene STEM: TIP>0.5 | STEM>0.5\ngene B: STEM>0.5\ngene AGE: always\ndivide toward T noise=128 cycle=3: TIP>0.5\ndivide random cycle=6: B>0.06~2 & TIP<0.5\nstart TIP=1\n", "bowl": "# Чаша: сначала шар, потом разведчик на краю помечает соседей, и помеченные разом умирают\nsubsteps 8\nmorphogen A spread=40 decay=4 make=8000   # сигнал роста от центра\nmorphogen T spread=40 decay=60 make=4000  # след разведчика\nmorphogen K spread=40 decay=4 make=30000  # метка гибели от полюса\nprotein ORG hold keep=mother\nprotein TIP speed=0 keep=daughter\nprotein AGE speed=6                        # общие часы, у всех клеток идут одинаково\nprotein POLE speed=0 keep=mother\nprotein DOOM speed=0\ngene A: ORG>0.5\ngene T: TIP>0.5\ngene TIP: TIP>0.5 & AGE<0.62\ngene AGE: always\ngene POLE: TIP>0.5 & AGE>0.6 | POLE>0.5\ngene K: POLE>0.5\ngene DOOM: DOOM>0.5 | K>0.05~3 & AGE>0.95\ndivide toward T noise=64 cycle=4: TIP>0.5\ndivide random cycle=4: A>0.004~1 & AGE<0.95 & TIP<0.5\ndie: DOOM>0.5 & AGE>0.98\nstart ORG=1 TIP=1\n", "auricle": "# Черновая раковина уха. Растёт сплошная заготовка, в ней разом умирают середина и один бок,\n# остаётся тонкая чаша, потом её край утолщается валиком.\nsubsteps 8\nmorphogen A spread=40 decay=4 make=1200    # сигнал роста от стержня\nmorphogen T spread=40 decay=60 make=4000   # след кончика, который кладёт стержень\nmorphogen S spread=40 decay=60 make=4000   # след разведчика\nmorphogen K spread=40 decay=4 make=30000   # метка гибели от полюса\nmorphogen B spread=40 decay=60 make=3000   # сигнал края \"толстей\"\nprotein ORG speed=0 keep=mother            # стержень\nprotein TIP speed=0 keep=daughter\nprotein SEED hold keep=mother\nprotein SCOUT speed=0 keep=daughter\nprotein AGE speed=6                        # часы роста\nprotein POLE speed=0 keep=mother\nprotein DOOM speed=0\nprotein RIM speed=0 keep=mother\nprotein LATE speed=4                       # часы лепки, идут после гибели\ngene A: ORG>0.5\ngene T: TIP>0.5\ngene S: SCOUT>0.5\ngene ORG: ORG>0.5 | TIP>0.5 | SEED>0.5\ngene TIP: TIP>0.5 & AGE<0.55\ngene SCOUT: SCOUT>0.5 & AGE<0.62 | SEED>0.5 & AGE>0.05 & AGE<0.1\ngene AGE: always\ngene POLE: SCOUT>0.5 & AGE>0.6 | POLE>0.5\ngene K: POLE>0.5\ngene DOOM: DOOM>0.5 | K>0.014~3 & AGE>0.95 | A>0.0055~2 & AGE>0.95\ngene RIM: RIM>0.5 | K>0.0134~0 & K<0.014~0 & A<0.0055~2 & AGE>0.95 & AGE<0.98\ngene LATE: AGE>0.985\ngene B: RIM>0.5\ndivide toward T noise=32 cycle=3: TIP>0.5\ndivide toward S noise=32 cycle=4: SCOUT>0.5 & AGE>0.13\ndivide across T noise=32 cycle=1: SCOUT>0.5 & AGE<0.13\ndivide random cycle=4: A>0.004~1 & AGE<0.95 & TIP<0.5 & SCOUT<0.5 | B>0.4~3 & LATE>0.3 & LATE<0.9\ndie: DOOM>0.5 & AGE>0.98\nstart ORG=1 TIP=1 SEED=1\n"};
+// Текст генома -> таблица чисел. То же, что src/genome/parse.rs, но в браузере и с понятными ошибками.
+// Раскладка таблицы описана в src/genome/mod.rs. O_ это смещения в таблице, G_ это номера генов.
+const O_PROT = 32,
+  O_MODE = 74,
+  O_START = 90,
+  O_SITES = 154;
+const G_DIV = 50,
+  G_DIE = 54,
+  G_EAT = 55,
+  GENES = 63;
+function compileGenome(src) {
+  const names = {},
+    t = new Array(O_SITES).fill(0),
+    ex = [],
+    start = [];
+  let nm = 0,
+    np = 0,
+    nd = 0,
+    substeps = 8;
+  for (let i = 0; i < 42; i++) t[O_PROT + i] = 15;
+  const frac = (v) => Math.trunc(Number(v) * 65535);
+  src.split('\n').forEach((raw, ln) => {
+    const line = raw.split('#')[0].trim();
+    if (!line) return;
+    const bad = (m) => {
+      throw Error(`строка ${ln + 1}: ${m}`);
+    };
+    const c = line.indexOf(':'),
+      head = (c < 0 ? line : line.slice(0, c)).trim(),
+      body = c < 0 ? null : line.slice(c + 1).trim();
+    const w = head.split(/\s+/),
+      kv = Object.fromEntries(w.filter((x) => x.includes('=')).map((x) => x.split('=')));
+    const int = (k, d, lo, hi) => {
+      if (!(k in kv)) return d;
+      const v = Number(kv[k]);
+      if (!Number.isInteger(v) || v < lo || v > hi) bad(`${k} должно быть целым от ${lo} до ${hi}`);
+      return v;
+    };
+    const need = (n) => (n in names ? names[n] : bad(`нет белка «${n ?? ''}»`)),
+      moving = (n) => (need(n) < 8 ? names[n] : bad(`«${n}» не подвижный белок`));
+    const rule = (g) => (body ? ex.push([g, body, ln + 1]) : bad('после двоеточия нужно правило'));
+    const add = (i) => {
+      if (!/^[A-Za-z_]\w*$/.test(w[1] ?? '') || ['free', 'always', 'noise'].includes(w[1]))
+        bad('плохое имя белка');
+      if (w[1] in names) bad(`белок «${w[1]}» уже есть`);
+      names[w[1]] = i;
+    };
+    switch (w[0]) {
+      case 'substeps': {
+        const v = Number(w[1]);
+        if (!(v >= 2 && v <= 32 && v % 2 === 0)) bad('substeps чётное, от 2 до 32');
+        substeps = v;
+        break;
+      }
+      case 'morphogen':
+        if (nm > 7) bad('подвижных белков не больше 8');
+        add(nm);
+        t[nm * 4] = int('spread', 40, 0, 46);
+        t[nm * 4 + 1] = int('decay', 4, 0, 400);
+        t[nm * 4 + 2] = int('make', 64, 0, 60000);
+        t[nm * 4 + 3] = int('eat', 400, 0, 2000);
+        nm++;
+        break;
+      case 'protein':
+        if (np > 41) bad('внутренних белков не больше 42');
+        add(8 + np);
+        t[O_PROT + np] =
+          (w.includes('hold') ? 15 : int('speed', 2, 0, 14)) |
+          (({ mother: 1, daughter: 2 }[kv.keep] ?? 0) << 8);
+        np++;
+        break;
+      case 'gene':
+        rule(need(w[1]));
+        break;
+      case 'absorb':
+        rule(G_EAT + moving(w[1]));
+        break;
+      case 'die':
+        rule(G_DIE);
+        break;
+      case 'divide': {
+        if (nd > 3) bad('правил деления не больше 4');
+        const st = ['random', 'toward', 'away', 'across'].indexOf(w[1]);
+        if (st < 0) bad('деление бывает random, toward, away, across');
+        const o = O_MODE + nd * 4;
+        t[o] = st ? moving(w[2]) : 0;
+        t[o + 1] = st;
+        t[o + 2] = int('noise', 256, 0, 4096);
+        t[o + 3] = int('cycle', 4, 0, 255);
+        rule(G_DIV + nd);
+        nd++;
+        break;
+      }
+      case 'start':
+        for (const k in kv) {
+          const v = Number(kv[k]);
+          if (!(v >= 0 && v <= 1)) bad(`${k} от 0 до 1`);
+          start.push([need(k), frac(v)]);
+        }
+        break;
+      default:
+        bad(`непонятное слово «${w[0]}»`);
+    }
+  });
+  Object.assign(names, { free: 50, always: 51, noise: 52 });
+  const sites = [];
+  for (let g = 0; g < GENES; g++) {
+    t[O_START + g] = sites.length;
+    for (const [i, e, ln] of ex)
+      if (i === g)
+        for (const enh of e.split('|')) {
+          const parts = enh.split('&');
+          parts.forEach((s, n) => {
+            const m = s.trim().match(/^(\w+)\s*(?:([<>])\s*([\d.]+))?\s*(?:~\s*(\d+))?$/);
+            if (!m) throw Error(`строка ${ln}: не понял условие «${s.trim()}»`);
+            if (!(m[1] in names)) throw Error(`строка ${ln}: нет белка «${m[1]}»`);
+            const th = frac(m[3] ?? 0),
+              sh = Number(m[4] ?? 4);
+            if (!(th >= 0 && th <= 65535) || sh > 15)
+              throw Error(`строка ${ln}: порог от 0 до 1, крутизна от 0 до 15`);
+            sites.push(
+              (th |
+                (names[m[1]] << 16) |
+                ((m[2] === '<') << 22) |
+                ((n === parts.length - 1) << 23) |
+                (sh << 24)) >>>
+                0,
+            );
+          });
+        }
+  }
+  t[O_START + GENES] = sites.length;
+  if (sites.length > 1000) throw Error('условий больше 1000');
+  return { substeps, start, t: t.concat(sites), names };
+}
+// Обвязка шейдера: буферы, тики, отпечаток.
+const USE = {
+  diffuse: [1, 2, 3, 4, 5],
+  act: [0, 1, 2, 3, 5, 6, 7, 8],
+  birth: [0, 1, 3, 5, 6, 7, 8, 9, 10],
+  link: [0, 2, 6, 9],
+  size: [10, 11],
+  digest: [3, 5, 6, 10],
+};
+async function gpu() {
+  if (!navigator.gpu) throw Error('В этом браузере нет WebGPU');
+  const ad = await navigator.gpu.requestAdapter({ powerPreference: 'high-performance' });
+  if (!ad) throw Error('WebGPU есть, но видеокарта не отдаётся');
+  const L = ad.limits,
+    need = {};
+  for (const k of ['maxStorageBufferBindingSize', 'maxBufferSize', 'maxStorageBuffersPerShaderStage'])
+    need[k] = L[k];
+  const dev = await ad.requestDevice({ requiredLimits: need });
+  dev.lostInfo = null;
+  dev.lost.then((i) => (dev.lostInfo = i.message));
+  dev.addEventListener('uncapturederror', (e) => {
+    dev.err = e.error.message;
+    console.log('GPUERR ' + e.error.message);
+  });
+  const mod = dev.createShaderModule({ code: WGSL }),
+    pipe = {};
+  for (const k in USE)
+    pipe[k] = await dev.createComputePipelineAsync({
+      layout: 'auto',
+      compute: { module: mod, entryPoint: k },
+    });
+  const i = ad.info || {};
+  return {
+    dev,
+    pipe,
+    name: [i.vendor, i.architecture, i.description].filter(Boolean).join(' '),
+    limits: need,
+  };
+}
+class Sim {
+  constructor(g, gen, log, cap) {
+    Object.assign(this, { g, gen, log, cap, tick: 0 });
+    const d = g.dev,
+      S = GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST | GPUBufferUsage.COPY_SRC;
+    const B = (n, u = S) => d.createBuffer({ size: n, usage: u }),
+      sites = 2 * 8 ** log;
+    this.b = [
+      B(16, GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST),
+      B(gen.t.length * 4),
+      B(cap * 56),
+      B(cap * 32),
+      B(cap * 32),
+      B(cap * 100),
+      B(cap * 8),
+      B(cap * 4),
+      B(sites * 4),
+      B(sites * 4),
+      B(16),
+      B(16, S | GPUBufferUsage.INDIRECT),
+    ];
+    this.read = d.createBuffer({ size: 16, usage: GPUBufferUsage.MAP_READ | GPUBufferUsage.COPY_DST });
+    d.queue.writeBuffer(this.b[1], 0, new Uint32Array(gen.t));
+    const none = new Uint32Array(cap * 2).fill(0xffffffff);
+    d.queue.writeBuffer(this.b[6], 0, none);
+    d.queue.writeBuffer(this.b[7], 0, none, 0, cap);
+    const bg = (k, swap) =>
+      d.createBindGroup({
+        layout: g.pipe[k].getBindGroupLayout(0),
+        entries: USE[k].map((i) => ({
+          binding: i,
+          resource: { buffer: this.b[swap && i == 3 ? 4 : swap && i == 4 ? 3 : i] },
+        })),
+      });
+    this.bg = {};
+    for (const k in USE) this.bg[k] = bg(k);
+    this.bg.back = bg('diffuse', true);
+  }
+  // sites: места клеток, words: 25 слов белков на клетку, mob: 8 чисел подвижных белков на клетку
+  seed(sites, words, mob) {
+    const q = this.g.dev.queue,
+      n = sites.length,
+      c = new Uint32Array(n * 2),
+      G = new Uint32Array(2 * 8 ** this.log);
+    for (let i = 0; i < n; i++) {
+      c[2 * i] = sites[i];
+      G[sites[i]] = i + 1;
+    }
+    q.writeBuffer(this.b[6], 0, c);
+    q.writeBuffer(this.b[9], 0, G);
+    q.writeBuffer(this.b[5], 0, words);
+    q.writeBuffer(this.b[3], 0, mob);
+    q.writeBuffer(this.b[10], 0, new Uint32Array([n, 0, 0, 0]));
+    this.run((e) => {
+      this.pass(e, 'size');
+      this.pass(e, 'link');
+    });
+  }
+  one() {
+    const c = 1 << this.log,
+      w = new Uint32Array(25),
+      mob = new Int32Array(8);
+    for (const [i, v] of this.gen.start)
+      if (i < 8) mob[i] = v << 8;
+      else w[(i - 8) >> 1] |= v << (16 * ((i - 8) & 1));
+    this.seed(
+      new Uint32Array([((c >> 1) | ((c >> 1) << this.log) | ((c >> 1) << (2 * this.log))) << 1]),
+      w,
+      mob,
+    );
+  }
+  run(f) {
+    const e = this.g.dev.createCommandEncoder();
+    f(e);
+    this.g.dev.queue.submit([e.finish()]);
+  }
+  pass(e, k, bg = k) {
+    const p = e.beginComputePass();
+    p.setPipeline(this.g.pipe[k]);
+    p.setBindGroup(0, this.bg[bg]);
+    if (k == 'size') p.dispatchWorkgroups(1);
+    else p.dispatchWorkgroupsIndirect(this.b[11], 0);
+    p.end();
+  }
+  diffuse(e, n) {
+    for (let i = 0; i < n; i++) this.pass(e, 'diffuse', i & 1 ? 'back' : 'diffuse');
+  }
+  uni() {
+    this.g.dev.queue.writeBuffer(this.b[0], 0, new Uint32Array([this.tick, this.log, 0, 0]));
+  }
+  step() {
+    this.uni();
+    this.run((e) => {
+      this.diffuse(e, this.gen.substeps);
+      this.pass(e, 'act');
+      this.pass(e, 'birth');
+      this.pass(e, 'size');
+      this.pass(e, 'link');
+    });
+    this.tick++;
+  }
+  done() {
+    return this.g.dev.queue.onSubmittedWorkDone();
+  }
+  async digest() {
+    this.g.dev.queue.writeBuffer(this.b[10], 4, new Uint32Array(2));
+    this.run((e) => {
+      this.pass(e, 'digest');
+      e.copyBufferToBuffer(this.b[10], 0, this.read, 0, 16);
+    });
+    await this.read.mapAsync(GPUMapMode.READ);
+    const a = new Uint32Array(this.read.getMappedRange().slice(0));
+    this.read.unmap();
+    return { total: a[0], hash: a[1].toString(16).padStart(8, '0'), cells: a[2] };
+  }
+  free() {
+    this.b.forEach((b) => b.destroy());
+    this.read.destroy();
+  }
+}
+// Страница живого роста: управление, камера, отрисовка, редактор генома.
+// WGSL, DRAW и SRC подставляет web/build.py.
+const GEN = Object.fromEntries(Object.entries(SRC).map(([k, v]) => [k, compileGenome(v)]));
+const $ = (i) => document.getElementById(i);
+// подписи этапов: с какого тика, что происходит
+const F = {
+  auricle: {
+    n: 'Раковина уха',
+    log: 6,
+    end: 300,
+    cap: 45000,
+    c: [
+      [0.55, 0.2, 0.17],
+      [1, 0.7, 0.58],
+    ],
+    cols: { A: 'сигнал роста', K: 'метка гибели', B: 'сигнал края', DOOM: 'кто умрёт', RIM: 'край' },
+    say: [
+      [0, 'Кончик прокладывает стержень, вокруг него нарастает заготовка.'],
+      [62, 'Разведчик ушёл вбок и стал полюсом. Заготовка растёт, пока слышен сигнал стержня.'],
+      [192, 'Рост остановлен. Клетки у стержня и у полюса помечены на гибель.'],
+      [250, 'Помеченные умерли разом, осталась тонкая чаша.'],
+      [258, 'Полоска вдоль среза делится и строит валик.'],
+      [272, 'Готово. Клетки живы, но больше никто не делится.'],
+    ],
+  },
+  ball: {
+    n: 'Шар',
+    log: 6,
+    end: 400,
+    cap: 32000,
+    c: [
+      [0.6, 0.16, 0.12],
+      [1, 0.62, 0.35],
+    ],
+    cols: { A: 'сигнал роста' },
+    say: [
+      [0, 'Первая клетка выделяет сигнал. Делятся все, до кого он доходит.'],
+      [150, 'Сигнал у поверхности слабеет, рост почти встал.'],
+    ],
+  },
+  worm: {
+    n: 'Червь',
+    log: 7,
+    end: 330,
+    cap: 16000,
+    c: [
+      [0.36, 0.14, 0.4],
+      [1, 0.62, 0.7],
+    ],
+    cols: { T: 'след кончика', B: 'сигнал «толстей»', STEM: 'стебель' },
+    say: [
+      [0, 'Кончик ползёт туда, где его следа больше, то есть вперёд. Стебель за ним толстеет.'],
+      [245, 'Возраст вышел, кончик остановился. Тело дорастает.'],
+    ],
+  },
+  coral: {
+    n: 'Коралл',
+    log: 7,
+    end: 380,
+    cap: 36000,
+    c: [
+      [0.6, 0.12, 0.22],
+      [1, 0.74, 0.35],
+    ],
+    cols: { T: 'запрет на ветки', B: 'сигнал «толстей»', STEM: 'стебель' },
+    say: [
+      [0, 'Кончик запрещает другим кончикам появляться рядом.'],
+      [80, 'Далеко от кончика запрет слабый, там случайно возникают новые ветки.'],
+      [325, 'Возраст вышел, все кончики остановились.'],
+    ],
+  },
+  bowl: {
+    n: 'Чаша',
+    log: 6,
+    end: 330,
+    cap: 36000,
+    c: [
+      [0.1, 0.3, 0.42],
+      [0.65, 0.93, 0.86],
+    ],
+    cols: { A: 'сигнал роста', K: 'метка гибели', DOOM: 'кто умрёт' },
+    say: [
+      [0, 'Растёт шар, разведчик уходит к краю.'],
+      [62, 'Разведчик стал полюсом и метит соседей.'],
+      [192, 'Рост остановлен.'],
+      [250, 'Помеченные умерли разом, осталась впадина.'],
+    ],
+  },
+};
+$('form').innerHTML = Object.keys(F)
+  .map((k) => `<option value="${k}">${F[k].n}</option>`)
+  .join('');
+const mine = {},
+  CAP = 150000,
+  cap = () => (mine[key] ? CAP : f.cap);
+let g,
+  s,
+  key,
+  f,
+  pipe,
+  ctx,
+  cam,
+  ind,
+  bind,
+  depth,
+  play = true,
+  target = null,
+  acc = 0,
+  last = 0,
+  busy = false,
+  yaw = 0.6,
+  pitch = 0.35,
+  zoom = 1,
+  spin = true,
+  full = false,
+  ptr = new Map(),
+  want = { c: [64, 64, 64], r: 8 },
+  now = { c: [64, 64, 64], r: 8 };
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+if (calm) spin = false;
+function reset(k) {
+  if (s) s.free();
+  key = k;
+  f = F[k];
+  s = new Sim(g, mine[k]?.g ?? GEN[k], f.log, cap());
+  s.one();
+  const c = 1 << f.log;
+  want = { c: [c, c, c], r: 8 };
+  now = { c: [c, c, c], r: 8 };
+  bind = g.dev.createBindGroup({
+    layout: pipe.getBindGroupLayout(0),
+    entries: [cam, s.b[6], s.b[2], s.b[3], s.b[5]].map((buffer, binding) => ({
+      binding,
+      resource: { buffer },
+    })),
+  });
+  look.gen++;
+  full = false;
+  $('seek').max = f.end;
+  show();
+}
+function pick(k) {
+  reset(k);
+  $('col').innerHTML =
+    '<option value="99">глубина</option>' +
+    Object.entries(f.cols)
+      .filter(([n]) => n in (mine[k]?.g ?? GEN[k]).names)
+      .map(([n, t]) => `<option value="${(mine[k]?.g ?? GEN[k]).names[n]}">${t}</option>`)
+      .join('');
+  $('src').value = mine[k]?.t ?? SRC[k];
+  $('err').textContent = '';
+  target = null;
+  play = true;
+  show();
+}
+function show() {
+  $('ttl').textContent = mine[key] ? 'Твой геном' : f.n + ' из одной клетки';
+  $('txt').textContent = full
+    ? 'Место в памяти кончилось, рост остановлен. Ослабь деление.'
+    : mine[key]
+      ? 'Основа: ' + f.n.toLowerCase() + '. Что вырастет, заранее неизвестно.'
+      : f.say.filter((x) => x[0] <= s.tick).pop()[1];
+  $('tk').textContent = `клеток · тик ${s.tick} из ${f.end}`;
+  if (target === null) $('seek').value = s.tick;
+  $('play').textContent = (full || s.tick >= f.end) && target === null ? 'Сначала' : play ? 'Пауза' : 'Пуск';
+}
+// читает места клеток, чтобы вести камеру и счётчик
+async function look() {
+  if (busy) return;
+  busy = true;
+  const gen = look.gen,
+    n = s.cap,
+    b = (look.b ??= g.dev.createBuffer({
+      size: CAP * 8 + 4,
+      usage: GPUBufferUsage.MAP_READ | GPUBufferUsage.COPY_DST,
+    })),
+    log = f.log,
+    k = (1 << log) - 1;
+  s.run((e) => {
+    e.copyBufferToBuffer(s.b[6], 0, b, 0, n * 8);
+    e.copyBufferToBuffer(s.b[10], 0, b, CAP * 8, 4);
+  });
+  await b.mapAsync(GPUMapMode.READ);
+  const a = new Uint32Array(b.getMappedRange());
+  const used = a[2 * CAP];
+  let c = 0,
+    lo = [1e9, 1e9, 1e9],
+    hi = [-1e9, -1e9, -1e9];
+  for (let i = 0; i < n; i++) {
+    const q = a[2 * i];
+    if (q === 0xffffffff) continue;
+    c++;
+    const v = q >>> 1,
+      o = q & 1,
+      p = [(v & k) * 2 + o, ((v >>> log) & k) * 2 + o, ((v >>> (2 * log)) & k) * 2 + o];
+    for (let j = 0; j < 3; j++) {
+      if (p[j] < lo[j]) lo[j] = p[j];
+      if (p[j] > hi[j]) hi[j] = p[j];
+    }
+  }
+  b.unmap();
+  busy = false;
+  if (gen !== look.gen) return;
+  $('cnt').textContent = c.toLocaleString('ru');
+  look.count = c;
+  if (used > n * 0.75 && key && mine[key] && !full) {
+    full = true;
+    play = false;
+    target = null;
+    show();
+  }
+  if (c)
+    want = {
+      c: lo.map((x, j) => (x + hi[j]) / 2),
+      r: Math.max(7, (Math.hypot(...lo.map((x, j) => hi[j] - x)) / 2) * (c > 300 ? 0.86 : 1.1)),
+    };
+}
+look.gen = 0;
+function frame(t) {
+  const dt = Math.min(0.1, (t - last) / 1000 || 0);
+  last = t;
+  let n = 0;
+  if (target !== null) {
+    if (target < s.tick) reset(key);
+    n = full ? 0 : Math.min(8, target - s.tick);
+    if (!n) {
+      target = null;
+      show();
+    }
+  } else if (play && !full && s.tick < f.end) {
+    acc += dt * $('spd').value;
+    n = Math.min(6, Math.floor(acc), f.end - s.tick);
+    acc = Math.min(1, acc - n);
+  }
+  if (mine[key]) n = busy ? 0 : Math.min(n, 2);
+  for (let i = 0; i < n; i++) s.step();
+  if (n) show();
+  look();
+  if (spin && !ptr.size) yaw += dt * 0.25;
+  const e = 1 - Math.exp(-dt * 3);
+  now.c = now.c.map((x, i) => x + (want.c[i] - x) * e);
+  now.r += (want.r - now.r) * e;
+  draw();
+  requestAnimationFrame(frame);
+}
+function draw() {
+  const cv = $('cv'),
+    d = Math.min(devicePixelRatio || 1, 2),
+    W = Math.max(1, (cv.clientWidth * d) | 0),
+    H = Math.max(1, (cv.clientHeight * d) | 0);
+  if (cv.width !== W || cv.height !== H || !depth) {
+    cv.width = W;
+    cv.height = H;
+    depth?.destroy();
+    depth = g.dev.createTexture({
+      size: [W, H],
+      format: 'depth32float',
+      usage: GPUTextureUsage.RENDER_ATTACHMENT,
+    });
+  }
+  const [a, b, c, h] = [Math.cos(yaw), Math.sin(yaw), Math.cos(pitch), Math.sin(pitch)],
+    asp = W / H,
+    foc = 2.4,
+    dist = ((now.r * foc * 1.0) / Math.min(1, asp)) * zoom + now.r * 0.3;
+  const u = new Float32Array(32);
+  u.set([
+    a,
+    0,
+    b,
+    now.c[0],
+    b * h,
+    c,
+    -a * h,
+    now.c[1],
+    -b * c,
+    h,
+    a * c,
+    now.c[2],
+    dist,
+    foc,
+    asp,
+    1.02,
+    +($('cut').ariaPressed === 'true'),
+    +($('col').value == 99 && (play || target !== null) && s.tick < f.end),
+    now.r * 1.05,
+    0,
+  ]);
+  new Uint32Array(u.buffer).set([f.log, +$('col').value, 0, 0], 20);
+  u.set([...f.c[0], 0, ...f.c[1], 0], 24);
+  if ($('col').value != 99) u.set([0.13, 0.2, 0.32, 0, 1, 0.68, 0.3, 0], 24);
+  g.dev.queue.writeBuffer(cam, 0, u);
+  const e = g.dev.createCommandEncoder();
+  e.copyBufferToBuffer(s.b[10], 0, ind, 4, 4);
+  const p = e.beginRenderPass({
+    colorAttachments: [
+      {
+        view: ctx.getCurrentTexture().createView(),
+        clearValue: [0.066, 0.1, 0.135, 1],
+        loadOp: 'clear',
+        storeOp: 'store',
+      },
+    ],
+    depthStencilAttachment: {
+      view: depth.createView(),
+      depthClearValue: 1,
+      depthLoadOp: 'clear',
+      depthStoreOp: 'discard',
+    },
+  });
+  p.setPipeline(pipe);
+  p.setBindGroup(0, bind);
+  p.drawIndirect(ind, 0);
+  p.end();
+  g.dev.queue.submit([e.finish()]);
+}
+(async () => {
+  try {
+    g = await gpu();
+    ctx = $('cv').getContext('webgpu');
+    const format = navigator.gpu.getPreferredCanvasFormat();
+    ctx.configure({ device: g.dev, format, alphaMode: 'opaque' });
+    const mod = g.dev.createShaderModule({ code: DRAW });
+    pipe = await g.dev.createRenderPipelineAsync({
+      layout: 'auto',
+      vertex: { module: mod, entryPoint: 'vs' },
+      fragment: { module: mod, entryPoint: 'fs', targets: [{ format }] },
+      depthStencil: { format: 'depth32float', depthWriteEnabled: true, depthCompare: 'less' },
+    });
+    cam = g.dev.createBuffer({ size: 128, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
+    ind = g.dev.createBuffer({ size: 16, usage: GPUBufferUsage.INDIRECT | GPUBufferUsage.COPY_DST });
+    g.dev.queue.writeBuffer(ind, 0, new Uint32Array([6, 0, 0, 0]));
+    $('num').hidden = false;
+    const h = location.hash.slice(1);
+    if (F[h]) $('form').value = h;
+    pick($('form').value);
+    g.dev.lost.then(() => {
+      $('txt').textContent = 'Видеокарта отключилась. Обнови страницу.';
+    });
+    window.T = {
+      get s() {
+        return s;
+      },
+      seek: (t) => {
+        target = t;
+      },
+      view: (y, p) => {
+        yaw = y;
+        pitch = p;
+        spin = false;
+      },
+      look,
+      g,
+    };
+    requestAnimationFrame((t) => {
+      last = t;
+      frame(t);
+    });
+  } catch (x) {
+    $('txt').textContent =
+      'Не получилось запустить расчёт: ' + x.message + '. Нужен Chrome, Edge или Safari с поддержкой WebGPU.';
+    $('bar').hidden = true;
+  }
+})();
+$('play').onclick = () => {
+  if ((full || s.tick >= f.end) && target === null) {
+    reset(key);
+    play = true;
+  } else play = !play;
+  show();
+};
+$('seek').oninput = (e) => {
+  target = +e.target.value;
+  play = false;
+  show();
+};
+$('form').onchange = (e) => pick(e.target.value);
+$('cut').onclick = (e) => {
+  yaw = -1;
+  spin = false;
+  e.target.ariaPressed = String(e.target.ariaPressed !== 'true');
+};
+$('gen').onclick = $('hide').onclick = () => {
+  const o = $('ed').hidden;
+  $('ed').hidden = !o;
+  $('gen').ariaPressed = String(o);
+};
+$('grow').onclick = () => {
+  try {
+    const t = $('src').value,
+      c = compileGenome(t);
+    if (t === SRC[key]) delete mine[key];
+    else mine[key] = { t, g: c };
+    pick(key);
+    if (innerWidth < 900) $('hide').click();
+  } catch (x) {
+    $('err').textContent = x.message[0].toUpperCase() + x.message.slice(1);
+  }
+};
+$('undo').onclick = () => {
+  delete mine[key];
+  pick(key);
+};
+const cv = $('cv');
+let pinch = 0;
+cv.onpointerdown = (e) => {
+  cv.setPointerCapture(e.pointerId);
+  ptr.set(e.pointerId, [e.clientX, e.clientY]);
+  spin = false;
+  pinch = 0;
+};
+cv.onpointermove = (e) => {
+  const q = ptr.get(e.pointerId);
+  if (!q) return;
+  if (ptr.size === 1) {
+    yaw += (e.clientX - q[0]) * 0.008;
+    pitch = Math.max(-1.5, Math.min(1.5, pitch + (e.clientY - q[1]) * 0.008));
+  }
+  ptr.set(e.pointerId, [e.clientX, e.clientY]);
+  if (ptr.size === 2) {
+    const [a, b] = [...ptr.values()],
+      d = Math.hypot(a[0] - b[0], a[1] - b[1]);
+    if (pinch) zoom = Math.max(0.3, Math.min(3, (zoom * pinch) / d));
+    pinch = d;
+  }
+};
+cv.onpointerup = cv.onpointercancel = (e) => {
+  ptr.delete(e.pointerId);
+  pinch = 0;
+};
+cv.addEventListener(
+  'wheel',
+  (e) => {
+    e.preventDefault();
+    zoom = Math.max(0.3, Math.min(3, zoom * Math.exp(e.deltaY * 0.0012)));
+  },
+  { passive: false },
+);
+
+    </script>
+  </body>
+</html>
