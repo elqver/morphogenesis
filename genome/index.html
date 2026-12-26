@@ -75,6 +75,14 @@ body{display:grid;grid-template:"rail deck" minmax(0,1fr) "rail bar" auto/var(--
 @media(max-width:1100px){#maprows{overflow:hidden auto}.mr{min-width:0;grid-template-columns:var(--n);grid-auto-flow:column;grid-auto-columns:132px;justify-content:start;overflow:auto hidden;scrollbar-width:none;overscroll-behavior-x:contain}.mr>b{left:0;margin-left:0;padding-left:0}.mr>b::before{left:17px}}
 @media(max-width:600px){.mr>b::before{left:12px}}
 @media(max-height:860px),(max-width:1100px){.mr button{display:block;font-size:14px;line-height:1.15;padding:4px 10px}.mr button small{margin-right:6px}}
+.evo{align-items:start}.evo-main{aspect-ratio:auto;height:clamp(230px,38dvh,420px)}[data-evo]>div>p{max-width:46em}[data-evo=draw] .evo-main{touch-action:none;cursor:crosshair;background:var(--box);border-radius:18px}
+.evo-say{font-weight:600;margin:12px 0 8px;min-height:1.5em}[data-evo] .kids{grid-template-columns:repeat(4,minmax(0,1fr))}[data-evo] .kids canvas{aspect-ratio:1.5}
+.kids button{overflow:hidden}.kids button span{display:block;line-height:1.2;min-height:2.4em;padding:0 4px 4px}[data-evo] .kids button,.evo-line button{color:var(--ink)}
+.evo-tools{margin-top:10px;gap:6px}.evo-tools button{padding:0 14px;background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}.evo-tools [aria-pressed=true]{background:var(--ink);color:#2b1d5c}
+.evo-path p{margin:0 0 6px;max-width:none}.evo-line{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px}.evo-line button{background:var(--box);border-radius:12px;padding:3px;min-height:0;font-size:14px}.evo-line canvas{aspect-ratio:1.5}.evo-line span{display:block;min-height:1.5em}.evo-line button:disabled{opacity:.35}
+[data-evo]{gap:clamp(12px,1.8vw,22px)}
+@media(max-width:760px){[data-evo] .kids,.evo-line{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px}.kids button,.evo-line button{font-size:13px}[data-evo=disc] .evo-main{height:190px}[data-evo=draw] .evo-main{height:240px}[data-evo] .row{gap:6px}[data-evo] .row button{padding:0 13px;font-size:15px}}
+
 .cell{align-items:start}.cell .plot{aspect-ratio:auto;height:210px}.cell .loop{aspect-ratio:1}.cell .note{min-height:3em;margin:0 0 6px}.cell .pick{margin-bottom:14px}.cell .lines label{min-height:36px}
 .cell .under{display:grid;grid-template-columns:minmax(0,1fr) 132px;gap:16px;margin-top:12px;align-items:start}.cell .under .dim{margin:8px 0 10px}
 .cell :is(.pick,.drop) button{padding:0 16px}.cell .pick [aria-pressed=false],.cell .drop button{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}.cell .drop button{min-width:48px}.cell .drop b{font-family:"JetBrains Mono",monospace;font-weight:700}
@@ -116,7 +124,8 @@ body{display:grid;grid-template:"rail deck" minmax(0,1fr) "rail bar" auto/var(--
 <section class="vio"><div class="two"><div><h2>Стадии получаются сами</h2><p>Особой команды нет. Белок-часы <b style="color:var(--age)">age</b> растёт, и по нему включаются разные гены.</p><p id="n12" style="font-weight:600;min-height:3em"></p><input type="range" id="t12" min="0" max="140" value="0" aria-label="Шаг роста"><button id="p12">Прожить жизнь</button></div><canvas id="c12" style="aspect-ratio:1.8" role="img" aria-label="Организм на выбранной стадии"></canvas></div><canvas id="life" role="img" aria-label="Какие гены работают на каждом шаге"></canvas></section>
 </div>
 <div class="idea" data-name="Эволюция">
-<section class="pink"><div class="two"><div><h2>Эволюция в миниатюре</h2><p>Самый большой это родитель, остальные восемь это его дети с мутациями. Нажми на ребёнка, и он станет родителем.</p><div class="row"><button id="e13">30 поколений к кругу</button><button class="alt" id="z13">Сначала</button></div><p id="n13" role="status" style="margin-top:12px;font-weight:600;min-height:3em;margin-bottom:0"></p><canvas id="c13" role="img" aria-label="Родитель" style="aspect-ratio:1.9"></canvas></div><div class="kids" id="k13"></div></div><p class="dim">Процент показывает, насколько форма совпала с кругом. Плавная оценка важна: по ответу «похоже или нет» отбор не понял бы, куда идти. В объёме я бы тоже начал с шара и чаши, а не с уха.</p></section>
+<section class="pink" data-evo="disc" data-short="Отбор к кругу"><div><h2>Эволюция в миниатюре</h2><p>Большой это родитель, восемь маленьких это его дети с мутациями. Нажми на ребёнка, и он станет родителем. Или пусть раз в полсекунды побеждает самый похожий на круг.</p></div><div class="two evo"><canvas class="evo-main" role="img" aria-label="Родитель поверх круга, к которому идёт отбор"></canvas><div><div class="row"><button class="evo-auto">Пусть само</button><button class="alt evo-boom">Катастрофа</button><button class="alt evo-film">Фильм</button><button class="alt evo-zero">Сначала</button></div><p class="evo-say" role="status"></p><div class="kids"></div></div></div><div class="evo-path"><p class="dim"><b>Родословная.</b> Нажми на предка, и история пойдёт оттуда заново.</p><div class="evo-line"></div></div></section>
+<section class="vio" data-evo="draw" data-short="Нарисуй форму"><div><h2>Нарисуй форму, эволюция догонит</h2><p>Рисуй прямо по полю, можно и на ходу. Раз в полсекунды из восьми детей побеждает самый похожий.</p></div><div class="two evo"><div><canvas class="evo-main" role="img" aria-label="Поле для рисования: твоя форма и организм поверх неё"></canvas><div class="row evo-tools"></div></div><div><div class="row"><button class="evo-auto">Пусть само</button><button class="alt evo-boom">Катастрофа</button><button class="alt evo-film">Фильм</button><button class="alt evo-zero">Сначала</button></div><p class="evo-say" role="status"></p><div class="kids"></div></div></div><div class="evo-path"><p class="dim"><b>Родословная.</b> Нажми на предка, и история пойдёт оттуда заново.</p><div class="evo-line"></div></div></section>
 </div>
 <div class="idea" data-name="Что решить">
 <section class="pink"><div><span class="tag">Предлагаю</span><h2>Мир отдельно, организм отдельно</h2><p>Правила мира не мутируют. Один мир подходит разным геномам.</p></div><div class="two" style="align-items:start"><div class="box"><p><b>Мир</b></p><pre>substeps 8
@@ -136,6 +145,7 @@ make tip     when tip > 0.5</pre></div></div></section>
 <dialog id="map" aria-labelledby="mapt"><div class="mh"><h2 id="mapt">Карта</h2><p>Вниз идут идеи, вправо их продолжение. Стрелки ходят по карте, Enter открывает экран.</p><button id="mapx">Закрыть <kbd>M</kbd></button></div><div id="maprows"></div></dialog>
 <p id="live" role="status" class="vh"></p>
 <script>
+/*MODEL*/
 // Язык генома из этого документа. Геном: 50 строк белков по 4 байта и гены по 6 байт: включён, что делать, сила, сторона, на что смотреть со знаком, порог.
 const NP = 50, FREE = 50, NOISE = 51, DIVIDE = 50, DIE = 51;
 const SPLIT = ['half', 'copy', 'mother', 'daughter'], WAY = ['', 'toward', 'away', 'across'];
@@ -322,6 +332,60 @@ function likeDisc(s) {
   if (!n) return 0; cx /= n; cy /= n; let inn = 0; for (const [x, y] of p) inn += Math.hypot(x - cx, y - cy) <= DISC;
   return inn / (n + Math.PI * DISC * DISC / .866 - inn);
 }
+// Быстрый рост для отбора: та же модель, что Grow в core.js, шаг в шаг, но на плоских массивах и без истории.
+// Помнит, когда клетка родилась и погибла, чтобы рост можно было показать заново.
+const F_D = [1, N, N - 1, -1, -N, 1 - N];
+function fastGrow(G, end = 130) {
+  const g0 = new Grow(G), K = g0.K, sp = g0.sp, dc = g0.dc, inn = g0.in, slot = g0.slot;
+  const L = g0.live.filter(g => g.on && !(g.c && g.c.s < 0 && g.c.i < NP && g.c.op === 1));
+  const grid = new Int32Array(N * N).fill(-1), at = new Int32Array(CAP), born = new Uint8Array(CAP), dead = new Uint8Array(CAP).fill(255);
+  let v = new Float64Array(CAP * K), w = new Float64Array(CAP * K); const mk = new Float64Array(CAP * K), acc = new Float64Array(CAP), die = new Float64Array(CAP), nb = new Int32Array(CAP * 6);
+  let n = 1, alive = 1; at[0] = g0.at[0]; grid[at[0]] = 0; for (let k = 0; k < K; k++) v[k] = g0.v[0][k];
+  const look = () => { for (let c = 0; c < n; c++) if (at[c] >= 0) { const a = at[c], x = a % N, y = a / N | 0; for (let d = 0; d < 6; d++) { const X = x + DX[d], Y = y + DY[d]; nb[c * 6 + d] = X < 0 || Y < 0 || X >= N || Y >= N ? -2 : grid[a + F_D[d]]; } } };
+  let t = 0;
+  for (; t < end && alive; t++) {
+    look(); const want = []; const n0 = n; alive = 0;
+    for (let c = 0; c < n0; c++) {
+      if (at[c] < 0) continue; alive++; const o = c * K, e = c * 6; let free = 0, div = 0, dg = null, dd = 0;
+      for (let d = 0; d < 6; d++) if (nb[e + d] === -1) free++; free /= 6;
+      for (let k = 0; k < K; k++) mk[o + k] = 0; let noise = -1;
+      for (const g of L) {
+        const q = g.c;
+        if (q) { let x; if (q.i === FREE) x = free; else if (q.i === NOISE) x = noise < 0 ? noise = rnd(at[c] * 7919 + t * 104729 + 1) : noise; else x = q.s >= 0 ? v[o + q.s] : 0; if (q.op === 1 ? !(x > q.th) : !(x < q.th)) continue; }
+        const a = g.s; if (g.p < NP) { const k = o + slot[g.p]; if (a > mk[k]) mk[k] = a; } else if (g.p === DIVIDE) { if (a > div) { div = a; dg = g; } } else if (g.p === DIE && a > dd) dd = a;
+      }
+      acc[c] = Math.min(1, acc[c] + div); die[c] += dd;
+      if (die[c] >= .999) want.push([c, -1, 0]);
+      else if (acc[c] >= .999 && dg && free) {
+        let gx = 0, gy = 0; if (dg.way && dg.by >= 0) for (let d = 0; d < 6; d++) { const b = nb[e + d]; if (b >= 0) { const q = v[b * K + dg.by] - v[o + dg.by]; gx += UX[d] * q; gy += UY[d] * q; } }
+        const l = Math.hypot(gx, gy) || 1; let best = -9, to = -1;
+        for (let d = 0; d < 6; d++) if (nb[e + d] === -1) { const u = (gx * UX[d] + gy * UY[d]) / l, q = (dg.way === 1 ? u : dg.way === 2 ? -u : dg.way === 3 ? -Math.abs(u) : 0) + .35 * rnd(at[c] * 6 + d + t * 65537); if (q > best) { best = q; to = at[c] + F_D[d]; } }
+        want.push([c, to, 0]);
+      }
+    }
+    for (const q of want) q[2] = rnd(at[q[0]] + t * 31); want.sort((a, b) => a[2] - b[2]);
+    for (const [c, to] of want) {
+      if (to < 0) { grid[at[c]] = -1; at[c] = -1 - at[c]; dead[c] = t; continue; }
+      if (grid[to] >= 0 || n >= CAP) continue;
+      const o = c * K, p = n * K;
+      for (let k = 0; k < K; k++) { const i = inn[k]; v[p + k] = v[o + k]; mk[p + k] = mk[o + k]; if (i === 0) v[o + k] = v[p + k] = v[o + k] / 2; else if (i === 2) v[p + k] = mk[p + k] = 0; else if (i === 3) v[o + k] = mk[o + k] = 0; }
+      acc[c] = 0; at[n] = to; grid[to] = n; born[n] = t + 1; n++;
+    }
+    look();
+    for (let r = 0; r < 4; r++) {
+      for (let c = 0; c < n; c++) {
+        if (at[c] < 0) continue; const o = c * K, e = c * 6;
+        for (let k = 0; k < K; k++) { let q = 0; const x = v[o + k]; if (sp[k]) for (let d = 0; d < 6; d++) { const b = nb[e + d]; if (b >= 0) q += v[b * K + k] - x; } const y = (x + q * sp[k]) * (1 - dc[k]) + mk[o + k]; w[o + k] = y < 0 ? 0 : y > 1 ? 1 : y; }
+      }
+      const z = v; v = w; w = z;
+    }
+  }
+  // погибшие клетки хранят место со знаком минус; kind: 0 обычная, 1 стержень, 2 кончик
+  const kind = new Uint8Array(n), st = slot[3], ti = slot[2]; for (let c = 0; c < n; c++) kind[c] = ti >= 0 && v[c * K + ti] > .5 ? 2 : st >= 0 && v[c * K + st] > .5 ? 1 : 0;
+  return { at: at.slice(0, n), born: born.slice(0, n), dead: dead.slice(0, n), kind, alive, ticks: t };
+}
+/*MODEL*/
+const MODEL=document.currentScript.textContent.split('/*MODEL*/')[1];
 {const $=i=>document.getElementById(i),calm=matchMedia('(prefers-reduced-motion: reduce)').matches,ru=x=>String(x).replace('.',',');
 const css=(el,n)=>{const s=document.createElement('i');s.style.color=`var(--${n})`;el.append(s);const c=getComputedStyle(s).color;s.remove();return c};
 const known=['ban','thicken','tip','stem','age','stop','rest'];
@@ -407,15 +471,77 @@ const st=t=>t<51?'Стадия 1. Кончик ползёт и тянет за �
 const go=()=>{const t=+$('t12').value;draw($('c12'),all[t],{fit:16});$('n12').textContent=`Шаг ${t}. ${st(t)}`;const cv=$('life'),d=Math.min(devicePixelRatio||1,2),W=cv.width=cv.clientWidth*d|0,H=cv.height=cv.clientHeight*d|0,x=cv.getContext('2d'),L=Math.min(130*d,W*.32),h=H/rows.length;x.font=`500 ${15*d}px JetBrains Mono,monospace`;x.textBaseline='middle';
 rows.forEach(([n,g],r)=>{x.globalAlpha=1;x.fillStyle='#f6efff';x.fillText(n,0,h*(r+.5));x.fillStyle=css(cv.parentElement,['tip','thicken','ban','stem'][r]);for(let q=0;q<E;q++){const a=g.reduce((n,i)=>n+s.hist[q][i],0);if(a>0){x.globalAlpha=q<=t?1:.3;const l=Math.max(.12,Math.min(1,Math.sqrt(a)))*h*.8;x.fillRect(L+(W-L)*q/E,h*(r+.5)-l/2,(W-L)/E+1,l)}}});x.globalAlpha=1;x.fillStyle='#fff';x.fillRect(L+(W-L)*Math.min(t/E,.998)-d,0,2*d,H)};
 let run=0;const play=()=>{if(!run)return;const t=+$('t12').value+1;$('t12').value=t;go();if(t>=E){run=0;return}setTimeout(play,45)};$('p12').onclick=()=>{if(calm){$('t12').value=E;return go()}$('t12').value=0;if(!run){run=1;play()}};$('t12').oninput=()=>{run=0;go()};$('t12').value=95;addEventListener('resize',go);document.fonts?.ready.then(go);go()}
-// 13: эволюция
-{let P,gen,kids=[],busy=0;const E=130,grow=G=>{const s=new Grow(G);while(s.tick<E&&s.alive!==0)s.step();return{G,s,f:likeDisc(s)}},pc=f=>Math.round(f*100)+' %';
-const child=()=>{const c=copy(P.G),m=mutate(c);if(Math.random()<.4)mutate(c);return Object.assign(grow(c),{m})},k=$('k13');k.innerHTML=[...Array(8)].map((_,i)=>`<button data-i="${i}"><canvas></canvas><span></span></button>`).join('');
-const show=()=>{draw($('c13'),P.s,{fit:20,disc:1});[...k.children].forEach((b,i)=>{const q=kids[i];b.classList.toggle('best',!!q&&q.f>P.f&&q.f===Math.max(...kids.map(z=>z.f)));if(q){draw(b.firstChild,q.s,{fit:20});b.lastChild.textContent=`${q.m.type}, ${pc(q.f).replace(' ','\u00a0')}`}})};
-const brood=()=>{kids=[...Array(8)].map(child);show()},say=t=>$('n13').textContent=t||`Поколение ${gen}. Родитель похож на круг на ${pc(P.f)}.`;
-const zero=()=>{P=grow(copy(worm));gen=0;brood();say()};
-k.onclick=e=>{const b=e.target.closest('button');if(b&&!busy){P=kids[+b.dataset.i];gen++;brood();say()}};
-$('e13').onclick=()=>{if(busy)return;busy=1;$('e13').disabled=$('z13').disabled=true;const from=P.f;let n=30;const go=()=>{brood();const b=kids.reduce((a,q)=>q.f>=a.f?q:a);if(b.f>=P.f)P=b;gen++;say();if(--n)setTimeout(go,30);else{brood();busy=0;$('e13').disabled=$('z13').disabled=false;say(`Было ${pc(from)}, стало ${pc(P.f)}. Отбор просто оставлял лучшего из девяти, 30 раз подряд.`)}};go()};
-$('z13').onclick=zero;const o=new IntersectionObserver(q=>{if(q[0].isIntersecting&&!P){zero()}},{root:$('deck'),rootMargin:'100% 0px'});o.observe(k);addEventListener('resize',()=>P&&show())}
+// 13: эволюция, экраны 7.1 и 7.2, код в evo/evo.js
+const deck_=$('deck');
+// Экраны 7.1 и 7.2: отбор к заданной форме. Каждый [data-evo] это отдельный опыт.
+// Мутации и оценка считаются здесь, рост детей в фоновом потоке, чтобы страница не дёргалась.
+{const RX=16,RY=12,STEP=500,key=(x,y)=>x+','+y,inside=(x,y)=>Math.abs(y)<=RY&&Math.abs(x+y/2)<=RX,field=[];
+for(let y=-RY;y<=RY;y++)for(let x=-RX-RY;x<=RX+RY;x++)if(inside(x,y))field.push([x,y]);
+// готовые формы: x вправо, y вниз, в клетках
+const SHAPES={Круг:(x,y)=>Math.hypot(x,y)<7.6,Палка:(x,y)=>Math.abs(x)<13&&Math.abs(y)<2.4,Сердце:(x,y)=>{const a=x/8.5,b=.12-y/8.5;return(a*a+b*b-.9)**3-a*a*b**3*1.4<0},Треугольник:(x,y)=>y<7&&y>-9&&Math.abs(x)<(y+9)*.62,Капля:(x,y)=>x>0?Math.hypot(x-3,y)<6.4:x>-13&&Math.abs(y)<(x+13)*.45};
+const shape=n=>new Set(field.filter(([x,y])=>SHAPES[n](x+y/2,y*.866)).map(q=>key(...q)));
+// рост в фоне; если потоки запрещены, считаем прямо здесь
+let worker=null,num=0;const wait=new Map(),here=Gs=>Gs.map(G=>fastGrow(G));
+try{worker=new Worker(URL.createObjectURL(new Blob([MODEL+';onmessage=e=>postMessage({id:e.data.id,r:e.data.Gs.map(G=>fastGrow(G))})'],{type:'text/javascript'})));worker.onmessage=e=>{wait.get(e.data.id).ok(e.data.r);wait.delete(e.data.id)};worker.onerror=e=>{e.preventDefault();worker=null;for(const q of wait.values())q.ok(here(q.Gs));wait.clear()}}catch{worker=null}
+const raise=Gs=>worker?new Promise(ok=>{const id=++num;wait.set(id,{ok,Gs});worker.postMessage({id,Gs})}):new Promise(ok=>setTimeout(()=>ok(here(Gs))));
+// Кладёт организм на рисунок: шесть поворотов и сдвиг на клетку. Доля: общая часть, делённая на всё вместе.
+const place=(q,T)=>{const p=[];q.at.forEach(a=>{if(a>=0)p.push([a%N-40,(a/N|0)-40])});q.f=0;q.put=[0,0,0];if(!p.length||!T.size)return q;
+const M=T.map??=(()=>{const m=new Uint8Array(65536);let a=0,b=0;for(const k of T){const[x,y]=k.split(',').map(Number);m[(y+128)*256+x+128]=1;a+=x;b+=y}m.c=[a/T.size,b/T.size];return m})();
+let r=p;for(let i=0;i<6;i++){if(i)r=r.map(([x,y])=>[-y,x+y]);let a=0,b=0;for(const[x,y]of r){a+=x;b+=y}const X=Math.round(M.c[0]-a/r.length),Y=Math.round(M.c[1]-b/r.length);
+for(const[u,v]of[[0,0],[1,0],[0,1],[-1,1],[-1,0],[0,-1],[1,-1]]){let n=0;const dx=X+u,dy=Y+v;for(const[x,y]of r)n+=M[(y+dy+128)*256+x+dx+128];const f=n/(r.length+T.size-n);if(f>q.f+1e-9){q.f=f;q.put=[i,dx,dy]}}}return q};
+const pc=f=>Math.round(f*100)+'\u00a0%';
+// рисует рисунок-цель и поверх него организм в момент роста t
+const paint=(cv,q,T,t=254)=>{const d=Math.min(devicePixelRatio||1,2),W=cv.clientWidth*d|0,H=cv.clientHeight*d|0;if(!W)return;if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
+const x=cv.getContext('2d'),k=Math.min(W/(RX*2+2),H/(RY*1.732+2))*(cv.board?1:1.3);cv.k=k/d;x.clearRect(0,0,W,H);const c=cv.cols??=[css(cv.parentElement,'line'),'#f29bbb',css(cv.parentElement,'stem'),css(cv.parentElement,'tip')];
+const put=(list,col,r,al=1)=>{x.fillStyle=col;x.globalAlpha=al;x.beginPath();for(const[a,b]of list){const X=W/2+(a+b/2)*k,Y=H/2+b*.866*k;if(k<6)x.rect(X-k*r,Y-k*r,k*2*r,k*2*r);else{x.moveTo(X+k*r,Y);x.arc(X,Y,k*r,0,7)}}x.fill();x.globalAlpha=1};
+if(cv.board)put(field,c[0],.09);put([...T].map(s=>s.split(',').map(Number)),c[0],.5);if(!q)return;const inn=[[],[],[]],out=[[],[],[]],[rot,dx,dy]=q.put;
+q.at.forEach((a,i)=>{if(q.born[i]>t||q.dead[i]<=t)return;if(a<0)a=-1-a;let X=a%N-40,Y=(a/N|0)-40;for(let j=0;j<rot;j++)[X,Y]=[-Y,X+Y];X+=dx;Y+=dy;(T.has(key(X,Y))?inn:out)[q.kind[i]].push([X,Y])});
+for(let i=0;i<3;i++){put(out[i],c[i+1],.42,.4);put(inn[i],c[i+1],.42)}};
+const START=copy(worm);
+document.querySelectorAll('[data-evo]').forEach(el=>{const own=el.dataset.evo==='draw',$$=s=>el.querySelector(s),main=$$('.evo-main'),kidsEl=$$('.kids'),say=$$('.evo-say'),line=$$('.evo-line'),auto=$$('.evo-auto'),tools=$$('.evo-tools');
+let T=shape(own?'Сердце':'Круг'),P=null,kids=[],gen=0,run=false,seen=false,past=[],film=0,turn=0,flash=-1,since=0,note='',hold=0,t0=0;main.board=own;
+kidsEl.innerHTML=[...Array(8)].map((_,i)=>`<button data-i="${i}"><canvas></canvas><span></span></button>`).join('');line.innerHTML=[...Array(8)].map(()=>'<button disabled><canvas></canvas><span></span></button>').join('');
+const cells=[...kidsEl.children],marks=[...line.children];
+// восемь вех родословной: первая, последняя и ровно между ними
+const miles=()=>past.length<=8?past:[...Array(8)].map((_,i)=>past[Math.round(i*(past.length-1)/7)]);
+const tell=()=>{if(performance.now()>hold)note='';say.textContent=!T.size?'Нарисуй форму пальцем или мышкой.':note||`Поколение ${gen}. Совпало ${pc(P?.f||0)}.${since>=25&&run?' Отбор застрял. Попробуй катастрофу.':''}`;auto.textContent=run?'Пауза':gen?'Дальше само':'Пусть само';auto.disabled=!T.size};
+const drawLine=()=>{const m=miles();marks.forEach((b,i)=>{const q=m[i];b.disabled=!q;b.q=q;b.lastChild.textContent=q?`${q.gen}: ${pc(q.f)}`:'';b.ariaLabel=q?`Вернуться к поколению ${q.gen}, совпало ${pc(q.f)}`:'Пусто';if(q)paint(b.firstChild,q,T);else b.firstChild.getContext('2d').clearRect(0,0,9999,9999)})};
+const drawKids=t=>cells.forEach((b,i)=>{if(kids[i])paint(b.firstChild,kids[i],T,t)});
+const label=()=>cells.forEach((b,i)=>{const q=kids[i];b.classList.toggle('best',i===flash);b.lastChild.textContent=q?`${q.m}, ${pc(q.f)}`:''});
+const drawAll=()=>{if(!film)paint(main,P,T);drawKids();drawLine()};
+const best=()=>kids.reduce((a,q,i)=>q.f>kids[a].f?i:a,0);
+const crown=q=>{P=q;q.gen=gen;if(!past.length||q.f>past.at(-1).f+.001||q.jolt)past.push(q)};
+// новое поколение: мутации, рост в фоне, потом рост показываем за треть секунды
+const brood=async()=>{const me=++turn,made=[...Array(8)].map(()=>{const G=copy(P.G),m=mutate(G).type.replace('выключатель','вкл-выкл');if(Math.random()<.4)mutate(G);return{G,m}}),r=await raise(made.map(q=>q.G));if(me!==turn)return false;
+kids=r.map((s,i)=>place({...s,...made[i]},T));flash=-1;t0=performance.now();label();
+if(calm)drawKids();else await new Promise(ok=>{const go=()=>{if(me!==turn)return ok();const a=(performance.now()-t0)/340;drawKids(a<1?a*130:254);a<1?requestAnimationFrame(go):ok()};go()});return me===turn};
+const pick=i=>{const q=kids[i];gen++;since=q.f>P.f+.001?0:since+1;crown(q);if(!film)paint(main,P,T);drawLine();tell()};
+const sleep=ms=>new Promise(ok=>setTimeout(ok,ms));let looping=false;
+// раз в полсекунды лучший из девяти становится родителем
+const loop=async()=>{if(looping)return;looping=true;while(run&&seen&&T.size){const a=performance.now();if(!await brood()){if(run)continue;break}const my=turn;
+flash=best();if(kids[flash].f<P.f)flash=-1;label();await sleep(Math.max(30,STEP-(performance.now()-a)));if(!run||!seen)break;if(film||turn!==my)continue;if(flash>=0)pick(flash);else{gen++;since++;tell()}}looping=false;if(run&&seen&&T.size)loop()};
+const reset=async()=>{const me=++turn;run=false;film=0;gen=0;since=0;past=[];kids=[];hold=0;note='';const[s]=await raise([START]);if(me!==turn)return;crown(place({...s,G:START,m:''},T));drawAll();tell();if(T.size)await brood()};
+auto.onclick=()=>{run=!run;film=0;hold=0;tell();if(run)loop()};$$('.evo-zero').onclick=reset;
+// катастрофа: двенадцать мутаций сразу, оценка почти всегда падает, зато отбор уходит с тупика
+$$('.evo-boom').onclick=async()=>{if(!P)return;const go=run;run=false;const me=++turn,tries=[...Array(8)].map(()=>{const G=copy(P.G);for(let i=0;i<12;i++)mutate(G);return{G,m:'катастрофа',jolt:1}}),r=await raise(tries.map(q=>q.G));if(me!==turn)return;run=go;
+const live=r.map((s,i)=>place({...s,...tries[i]},T)).filter(q=>q.alive>12),was=P.f;if(!live.length){hold=performance.now()+2500;note='Никто не выжил. Попробуй ещё раз.';tell();if(run)loop();return}
+film=0;gen++;since=0;crown(live[Math.random()*live.length|0]);hold=performance.now()+2500;note=`Двенадцать мутаций разом. Было ${pc(was)}, стало ${pc(P.f)}.`;paint(main,P,T);drawLine();tell();if(run)loop();else brood()};
+$$('.evo-film').onclick=async()=>{if(film||past.length<2)return;const me=film=Math.random(),all=past.slice();for(const q of all){if(film!==me)return;paint(main,q,T);say.textContent=`Поколение ${q.gen}. Совпало ${pc(q.f)}.`;await sleep(Math.max(70,Math.min(400,5000/all.length)))}await sleep(500);if(film===me){film=0;paint(main,P,T);tell()}};
+const take=(q,why)=>{turn++;film=0;since=0;crown(q);hold=why?performance.now()+2500:0;note=why;paint(main,P,T);drawLine();tell();if(run)loop();else brood()};
+kidsEl.onclick=e=>{const b=e.target.closest('button'),q=b&&kids[+b.dataset.i];if(q){gen++;take(q,'')}};
+line.onclick=e=>{const q=e.target.closest('button')?.q;if(!q)return;past=past.slice(0,past.indexOf(q));gen=q.gen;take(q,`Вернулись в поколение ${q.gen}. Отсюда всё может пойти иначе.`)};
+if(own){let pen=null,add=true,last=null;const tool=on=>{add=on;tools.querySelectorAll('[data-pen]').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.pen==='1')===on)))};
+// рисунок поменялся: пересчитываем оценку родителя и детей
+const changed=()=>{T=new Set(T);if(P)place(P,T);kids.forEach(q=>place(q,T));past.forEach(q=>place(q,T));since=0;hold=0;paint(main,film?null:P,T);label();tell()};
+const settle=()=>{drawKids();drawLine();if(run)loop();else if(T.size&&!kids.length)brood()};
+const dab=e=>{const r=main.getBoundingClientRect(),X=(e.clientX-r.left-r.width/2)/main.k,Y=(e.clientY-r.top-r.height/2)/main.k,n=last?Math.ceil(Math.hypot(X-last[0],Y-last[1])):1,A=last||[X,Y];let hit=0;
+for(let i=1;i<=n;i++){const u=A[0]+(X-A[0])*i/n,v=A[1]+(Y-A[1])*i/n;for(const[a,b]of field)if(Math.hypot(a+b/2-u,b*.866-v)<1.35){const k=key(a,b);if(T.has(k)!==add){add?T.add(k):T.delete(k);hit=1}}}last=[X,Y];if(hit)changed()};
+main.onpointerdown=e=>{if(e.button)return;e.preventDefault();pen=e.pointerId;try{main.setPointerCapture(pen)}catch{}film=0;last=null;dab(e)};main.onpointermove=e=>{if(e.pointerId===pen)dab(e)};main.onpointerup=main.onpointercancel=e=>{if(e.pointerId===pen){pen=null;settle()}};
+tools.innerHTML='<button data-pen="1">Рисовать</button><button data-pen="0">Стирать</button><button data-clear>Чистый лист</button>'+Object.keys(SHAPES).map(n=>`<button data-shape="${n}">${n}</button>`).join('');tool(true);
+tools.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.pen)return tool(b.dataset.pen==='1');T=b.dataset.shape?shape(b.dataset.shape):new Set;tool(true);changed();settle()}}
+new IntersectionObserver(q=>{seen=q.at(-1).isIntersecting;if(seen&&!P)reset();else if(seen&&run)loop()},{root:deck_,threshold:.3}).observe(el);addEventListener('resize',()=>P&&drawAll());tell();
+(window.EVO??=[]).push({get s(){return{gen,run,f:P?.f,n:T.size,past:past.length,seen,worker:!!worker}}})})}
+
 // 14: слова
 $('w14').innerHTML=[['protein','объявить белок'],['spread','какая доля течёт к соседям, без слова 0'],['decay','какая доля распадается, без слова всё сразу'],['split','кому белок при делении: half, copy, mother, daughter'],['egg','сколько белка в первой клетке'],['make','что делает ген и с какой силой'],['when','одно условие: > или <'],['off','ген хранится, но не работает'],['divide','ген толкает клетку к делению'],['die','ген толкает клетку к гибели'],['toward, away, across','куда делиться относительно белка'],['free','сколько места вокруг, только в условиях'],['noise','случайное число, только в условиях']].map(([a,b])=>`<div><code>${a}</code><span>${b.replace('<','&lt;')}</span></div>`).join('');
 // 19: синтаксис. Угловые, квадратные и фигурные скобки это разметка, знаки сравнения это часть языка
@@ -465,7 +591,7 @@ $('next').onclick=()=>line(1);$('prev').onclick=()=>line(-1);$('en').onclick=()=
 // scroll не всплывает, поэтому слушаем на погружении
 deck.addEventListener('scroll',e=>{if(e.target===deck||e.target.className==='idea')read();else low()},{passive:true,capture:true});
 // палец на длинном экране: когда он долистан до края, короткий жест привязка вернула бы назад, поэтому листаем идею сами
-let fin=null;deck.addEventListener('touchstart',e=>{goal=null;const q=e.touches[0];fin=e.touches.length===1?{x:q.clientX,y:q.clientY,i:row(),up:room(-1),down:room(1)}:null},{passive:true});
+let fin=null;deck.addEventListener('touchstart',e=>{goal=null;const q=e.touches[0];fin=e.touches.length===1&&getComputedStyle(e.target).touchAction!=='none'?{x:q.clientX,y:q.clientY,i:row(),up:room(-1),down:room(1)}:null},{passive:true});
 deck.addEventListener('touchend',e=>{const f=fin,q=e.changedTouches[0];fin=null;if(!f)return;const dx=q.clientX-f.x,dy=q.clientY-f.y,d=dy<0?1:-1;if(Math.abs(dy)<60||Math.abs(dy)<Math.abs(dx)*1.5||(d>0?f.down:f.up))return;
 if(rows[f.i+d])go(f.i+d,col(rows[f.i+d]))},{passive:true});
 // колесо мыши: одного щелчка мало для привязки, браузер вернул бы экран назад. Поэтому щелчок сразу листает, а слабый жест дотягиваем

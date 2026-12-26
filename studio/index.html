@@ -10,16 +10,28 @@
       href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;600&display=swap"
     />
     <style>
-      :root,
+      /* Студия: нейтральный тёмный экран, чтобы цвет был только у клеток, дорожек и одной главной кнопки. */
+:root,
 :root[data-theme] {
   color-scheme: dark;
-  --bg: #170d1b;
-  --panel: #24152a;
-  --raise: #3a2443;
-  --ink: #fbeef4;
-  --dim: #cdb4c8;
+  --bg: #121214;
+  --panel: #1c1c1f;
+  --raise: #2b2b30;
+  --over: #38383f;
+  --line: #2f2f35;
+  --ink: #f0f0f2;
+  --dim: #a9a9b2;
   --hot: #ff8a6b;
-  --onhot: #2a0c10;
+  --onhot: #2a0c06;
+  --name: 172px;
+  --growth: #7ccb8b;
+  --camera: #72b0ee;
+  --cut: #efb562;
+  --look: #aab6c6;
+  --color: #f083a9;
+  --appear: #c497f0;
+  --back: #61c4bd;
+  --title: #ddd37c;
 }
 * {
   box-sizing: border-box;
@@ -34,35 +46,19 @@ body {
 }
 body {
   margin: 0;
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid: 'head head' auto 'view side' minmax(0, 1fr) 'time time' auto / minmax(0, 1fr) 320px;
+  gap: 1px;
   background: var(--bg);
   color: var(--ink);
   font:
-    15px/1.4 'Golos Text',
+    14px/1.4 'Golos Text',
     system-ui,
     sans-serif;
   overflow: hidden;
 }
-header,
-#bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 14px;
-}
-h1 {
-  font-size: 19px;
-  margin: 0 8px 0 0;
-}
-h2 {
-  font-size: 22px;
-  margin: 0 0 12px;
-}
-.gap {
-  flex: 1;
-}
+
+/* ---------- кнопки и поля ---------- */
 button,
 select,
 input[type='number'],
@@ -71,38 +67,204 @@ textarea {
   color: inherit;
   background: var(--raise);
   border: 0;
-  border-radius: 8px;
-  min-height: 36px;
-  padding: 0 12px;
+  border-radius: 6px;
+  min-height: 32px;
+  padding: 0 10px;
 }
 button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
   cursor: pointer;
+  white-space: nowrap;
+}
+button:hover:not(:disabled),
+select:hover {
+  background: var(--over);
 }
 button:disabled {
-  opacity: 0.45;
+  opacity: 0.35;
   cursor: default;
 }
-button.main,
-button[aria-pressed='true'] {
+button.main {
   background: var(--hot);
   color: var(--onhot);
   font-weight: 600;
 }
+button.main:hover:not(:disabled) {
+  background: #ffa38a;
+}
+button.ico {
+  width: 32px;
+  padding: 0;
+  background: none;
+  color: var(--dim);
+}
+button.ico:hover:not(:disabled) {
+  background: var(--raise);
+  color: var(--ink);
+}
+svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+svg.solid {
+  fill: currentColor;
+}
 :is(button, select, input, textarea, summary, .key):focus-visible {
   outline: 2px solid #fff;
-  outline-offset: 2px;
+  outline-offset: 1px;
 }
-main {
+.seg {
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 8px;
+  background: var(--bg);
+}
+.seg button {
+  flex: 1 1 auto;
+  min-height: 28px;
+  padding: 0 8px;
+  background: none;
+  color: var(--dim);
+}
+.seg button:hover {
+  color: var(--ink);
+}
+.seg button[aria-pressed='true'] {
+  background: var(--over);
+  color: var(--ink);
+}
+input[type='number'] {
+  appearance: textfield;
+  -moz-appearance: textfield;
+  font-variant-numeric: tabular-nums;
+}
+input[type='number']::-webkit-inner-spin-button {
+  display: none;
+}
+input[type='range'] {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  height: 20px;
+  margin: 0;
+  background: none;
+  cursor: pointer;
+}
+input[type='range']::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--dim) var(--p, 0%), var(--over) var(--p, 0%));
+}
+input[type='range']::-moz-range-track {
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--dim) var(--p, 0%), var(--over) var(--p, 0%));
+}
+input[type='range']::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px;
+  height: 14px;
+  margin-top: -5px;
+  border-radius: 50%;
+  background: var(--ink);
+}
+input[type='range']::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--ink);
+}
+textarea {
+  width: 100%;
+  resize: none;
+  background: var(--bg);
+  padding: 10px;
+  font:
+    13px/1.55 ui-monospace,
+    Menlo,
+    monospace;
+  white-space: pre;
+  overflow: auto;
+}
+progress {
+  width: 100%;
+  accent-color: var(--hot);
+}
+.gap {
   flex: 1;
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.row.end {
+  justify-content: flex-end;
+  margin-top: 16px;
+}
+.hint {
+  margin: 0;
+  font-size: 13px;
+  color: var(--dim);
+}
+
+/* ---------- шапка ---------- */
+header {
+  grid-area: head;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background: var(--panel);
+}
+h1 {
+  font-size: 15px;
+  font-weight: 600;
+  margin: 0 12px 0 4px;
+}
+h2 {
+  font-size: 18px;
+  font-weight: 600;
+  margin: 0 0 14px;
+}
+.pick {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--dim);
+}
+.pick select {
+  color: var(--ink);
+}
+#export {
+  margin-left: 6px;
+}
+
+/* ---------- картинка и пуск ---------- */
+#viewer {
+  grid-area: view;
+  display: flex;
+  flex-direction: column;
   min-height: 0;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 340px;
 }
 #stage {
   position: relative;
+  flex: 1;
   min-height: 0;
   overflow: hidden;
-  background: #0b060e;
 }
 #frame {
   position: absolute;
@@ -124,261 +286,463 @@ main {
   cursor: grabbing;
 }
 #tool,
+#stat,
 #loose {
   position: absolute;
-  left: 12px;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
+  background: rgba(24, 24, 27, 0.86);
 }
 #tool {
-  top: 12px;
+  left: 20px;
+  top: 20px;
+}
+#stat {
+  right: 20px;
+  top: 20px;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0;
+  padding: 6px 10px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+#speed {
+  color: var(--dim);
 }
 #loose {
-  bottom: 12px;
-  right: 12px;
-}
-#loosewhat {
-  background: rgba(23, 13, 27, 0.85);
-  border-radius: 8px;
-  padding: 7px 12px;
+  left: 50%;
+  bottom: 20px;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100% - 24px);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 6px 6px 14px;
+  border-radius: 10px;
 }
 #wait {
   position: absolute;
   inset: 0;
   display: grid;
   place-content: center;
-  gap: 10px;
+  gap: 12px;
   text-align: center;
-  background: rgba(11, 6, 14, 0.8);
+  background: rgba(18, 18, 20, 0.86);
   padding: 20px;
 }
 #wait p {
   margin: 0;
-  font-size: 18px;
+  font-size: 16px;
   max-width: 46ch;
 }
-progress {
-  width: 100%;
-  accent-color: var(--hot);
+#bar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  background: var(--panel);
 }
+#times {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--dim);
+}
+#clock {
+  color: var(--ink);
+  font-size: 18px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  min-width: 2.6em;
+  text-align: right;
+}
+#length {
+  width: 52px;
+  min-height: 28px;
+  padding: 0 6px;
+  text-align: center;
+  color: var(--ink);
+}
+#move {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+#play {
+  width: 46px;
+  height: 46px;
+  margin: 0 8px;
+  padding: 0;
+  border-radius: 50%;
+  background: var(--hot);
+  color: var(--onhot);
+}
+#play:hover {
+  background: #ffa38a;
+}
+#play svg {
+  width: 24px;
+  height: 24px;
+}
+#right {
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* ---------- настройки ---------- */
 aside {
+  grid-area: side;
   background: var(--panel);
   display: flex;
   flex-direction: column;
   min-height: 0;
 }
 #tabs {
-  display: flex;
-  gap: 6px;
-  padding: 10px 14px;
-}
-#tabs button {
-  flex: 1;
-  padding: 0 6px;
+  margin: 12px 12px 0;
 }
 #view,
 #text {
   overflow-y: auto;
-  padding: 0 14px 16px;
+  padding: 12px;
   flex: 1;
   min-height: 0;
-}
-#text {
   display: flex;
   flex-direction: column;
+  gap: 14px;
+}
+#which {
+  display: grid;
+  grid-template-columns: repeat(4, auto);
+  gap: 4px;
+}
+#which button {
+  flex-direction: column;
+  gap: 3px;
+  min-height: 50px;
+  padding: 0 4px;
+  font-size: 13px;
+  background: none;
+  color: var(--dim);
+}
+#which svg {
+  color: var(--c);
+}
+#which button:hover {
+  background: var(--raise);
+}
+#which button[aria-pressed='true'] {
+  background: var(--over);
+  color: var(--ink);
+}
+#fields {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+#fields .hint {
+  margin-bottom: 4px;
+}
+.f {
+  display: grid;
+  grid-template-columns: 82px minmax(0, 1fr) 58px;
   gap: 10px;
+  align-items: center;
+  min-height: 32px;
+}
+.f > span {
+  color: var(--dim);
+}
+.f.two {
+  grid-template-columns: 82px minmax(0, 1fr);
+}
+.f.tall {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 5px;
+  padding-block: 4px;
+}
+.f input[type='number'] {
+  width: 100%;
+  min-height: 28px;
+  padding: 0 8px;
+  text-align: right;
+}
+.f select {
+  width: 100%;
+}
+.f textarea {
+  height: 62px;
+  font: inherit;
+  white-space: pre-wrap;
+}
+.f input[type='color'] {
+  width: 100%;
+  height: 30px;
+  border: 0;
+  padding: 0;
+  background: none;
+  cursor: pointer;
+}
+.f .seg button {
+  font-size: 13px;
+  padding: 0 4px;
+}
+#palettes {
+  display: grid;
+  gap: 2px;
+}
+#palettes button {
+  justify-content: flex-start;
+  gap: 10px;
+  background: none;
+  padding: 0 8px;
+}
+#palettes button:hover {
+  background: var(--raise);
+}
+#palettes button[aria-pressed='true'] {
+  background: var(--over);
+}
+#palettes i {
+  flex: 1;
+  height: 12px;
+  border-radius: 3px;
+  order: 1;
+}
+#palettes button {
+  display: grid;
+  grid-template-columns: 1fr 62px;
+  text-align: left;
+}
+#point {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.sect {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.sect b {
+  font-weight: 600;
+}
+summary {
+  cursor: pointer;
+  padding: 6px 0;
+  color: var(--dim);
+}
+summary:hover {
+  color: var(--ink);
 }
 #src {
-  flex: 1 0 280px;
-}
-textarea {
-  width: 100%;
-  resize: none;
-  background: #140a18;
-  padding: 10px;
-  font:
-    13px/1.5 ui-monospace,
-    Menlo,
-    monospace;
-  white-space: pre;
-  overflow: auto;
+  flex: 1 0 240px;
 }
 #err,
 #gerr {
   color: #ffb3a0;
   margin: 0;
 }
+#err:empty {
+  display: none;
+}
 pre {
   overflow-x: auto;
-  background: #140a18;
-  border-radius: 8px;
+  background: var(--bg);
+  border-radius: 6px;
   padding: 10px;
   font-size: 13px;
 }
-.row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
-fieldset {
-  border: 0;
-  border-top: 1px solid var(--raise);
-  margin: 0;
-  padding: 10px 0;
-}
-.sect {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 4px;
-}
-.sect b {
-  font-size: 16px;
-}
-.sect button {
-  min-height: 32px;
-}
-.f {
-  display: grid;
-  grid-template-columns: 92px minmax(0, 1fr) 68px;
-  gap: 8px;
-  align-items: center;
-  min-height: 36px;
-  color: var(--dim);
-}
-.f.two {
-  grid-template-columns: 92px minmax(0, 1fr);
-}
-.f input[type='range'] {
-  width: 100%;
-  accent-color: var(--hot);
-}
-.f input[type='number'] {
-  width: 100%;
-  min-height: 30px;
-  padding: 0 6px;
-  color: var(--ink);
-}
-.f select,
-.f textarea {
-  width: 100%;
-  color: var(--ink);
-}
-.f textarea {
-  height: 58px;
-  font: inherit;
-  margin: 4px 0;
-  white-space: pre-wrap;
-}
-.f input[type='color'] {
-  width: 100%;
-  height: 34px;
-  border: 0;
-  padding: 0;
-  background: none;
-}
-#pt {
-  background: var(--raise);
-  border-radius: 10px;
-  padding: 10px 12px;
-  margin-bottom: 10px;
-}
-#pt :is(input, select, button) {
-  background: var(--bg);
-}
+
+/* ---------- дорожки ---------- */
 footer {
+  grid-area: time;
   background: var(--panel);
-  border-top: 2px solid var(--bg);
+  position: relative;
 }
-#bar label {
-  color: var(--dim);
+#split {
+  position: absolute;
+  z-index: 6;
+  left: 0;
+  right: 0;
+  top: -5px;
+  height: 9px;
+  cursor: ns-resize;
+  touch-action: none;
 }
-#length {
-  width: 74px;
-}
-#clock {
-  font-weight: 600;
-  font-size: 18px;
-  font-variant-numeric: tabular-nums;
-  min-width: 118px;
-}
-#info {
-  color: var(--dim);
-  font-variant-numeric: tabular-nums;
-}
-#play {
-  min-width: 84px;
+#split:hover {
+  background: linear-gradient(var(--hot), var(--hot)) 0 50% / 100% 2px no-repeat;
 }
 #scroll {
   overflow: auto;
-  max-height: 34vh;
+  max-height: 44vh;
+  overscroll-behavior: contain;
 }
 #time {
   position: relative;
-  min-width: 640px;
-  --name: 132px;
   touch-action: pan-x pan-y;
   user-select: none;
   -webkit-user-select: none;
 }
+#top {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  height: 32px;
+  background: var(--panel);
+}
+#corner,
+.name {
+  position: sticky;
+  left: 0;
+  z-index: 3;
+  width: var(--name);
+  display: flex;
+  align-items: center;
+  background: var(--panel);
+}
+#corner {
+  height: 32px;
+  padding: 0 6px;
+}
+#corner .ico {
+  min-height: 28px;
+  width: 28px;
+}
 #ruler {
-  position: relative;
-  margin: 0 18px 0 var(--name);
-  height: 24px;
+  position: absolute;
+  inset: 0 18px 0 calc(var(--name) + 12px);
   cursor: ew-resize;
   touch-action: none;
 }
 #ruler span {
   position: absolute;
-  top: 2px;
+  top: 5px;
   transform: translateX(-50%);
   font-size: 13px;
+  font-variant-numeric: tabular-nums;
   color: var(--dim);
   pointer-events: none;
 }
+#ruler span::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 21px;
+  height: 6px;
+  border-left: 1px solid var(--dim);
+}
 .line {
+  position: relative;
   display: flex;
-  height: 27px;
+  height: 28px;
   border-top: 1px solid var(--bg);
 }
-.line > button {
-  width: var(--name);
+.name {
   flex: none;
-  background: none;
-  min-height: 0;
-  border-radius: 0;
-  text-align: left;
-  color: var(--dim);
-  padding: 0 0 0 14px;
+  padding-right: 6px;
 }
-.line > button.loose {
+.name button:first-child {
+  flex: 1;
+  height: 100%;
+  min-height: 0;
+  justify-content: flex-start;
+  gap: 8px;
+  padding: 0 0 0 12px;
+  border-radius: 0;
+  background: none;
+  color: var(--dim);
+}
+.name button:first-child:hover {
+  color: var(--ink);
+}
+.name svg {
+  color: var(--c);
+}
+.name .ico {
+  width: 26px;
+  min-height: 26px;
+}
+.name .ico svg {
+  color: var(--dim);
+}
+.name .ico:hover svg {
+  color: var(--ink);
+}
+.line.act .name {
+  background: var(--raise);
+}
+.line.act .name button:first-child {
+  color: var(--ink);
+}
+.line.loose .name .ico svg {
   color: var(--hot);
+  fill: var(--hot);
 }
 .lane {
   position: relative;
   flex: 1;
-  margin-right: 18px;
-  background: linear-gradient(var(--raise), var(--raise)) 0 50% / 100% 2px no-repeat;
+  margin: 0 18px 0 12px;
+  background: repeating-linear-gradient(90deg, var(--line) 0 1px, transparent 1px var(--step)) #18181b;
+}
+.line.act .lane {
+  background-color: #212125;
+}
+.lane > svg {
+  position: absolute;
+  inset: 3px 0 0;
+  width: 100%;
+  height: calc(100% - 3px);
+  stroke: none;
+  fill: var(--c);
+  opacity: 0.17;
+  pointer-events: none;
+}
+.lane > u {
+  position: absolute;
+  bottom: 0;
+  height: 4px;
+  pointer-events: none;
+}
+.lane[data-lane='back'] > u {
+  top: 3px;
+  height: auto;
 }
 .key {
   position: absolute;
   top: 4px;
-  height: 18px;
-  min-width: 18px;
-  margin-left: -9px;
-  padding: 0;
-  border-radius: 9px;
-  background: #c98fc0;
+  height: 19px;
+  margin-left: -7px;
+  border-radius: 4px;
   cursor: grab;
   touch-action: none;
 }
-.key.on {
-  background: var(--hot);
-  box-shadow: 0 0 0 2px #fff;
+.key.long {
+  background: color-mix(in srgb, var(--c) 38%, #18181b);
+}
+.key::before {
+  content: '';
+  position: absolute;
+  left: 2px;
+  top: 4.5px;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  rotate: 45deg;
+  background: var(--c);
+}
+.key:hover::before {
+  scale: 1.2;
+}
+.key.on::before {
+  background: #fff;
+}
+.key.on.long {
+  outline: 1.5px solid #fff;
 }
 .key i {
   position: absolute;
@@ -388,47 +752,54 @@ footer {
   width: 11px;
   cursor: ew-resize;
 }
-.key s {
+.key:hover i {
+  background: linear-gradient(var(--ink), var(--ink)) 3px 50% / 2px 11px no-repeat;
+}
+.lane s {
   position: absolute;
-  left: 22px;
-  right: 8px;
-  top: 0;
+  top: 4px;
   font-size: 13px;
-  line-height: 18px;
+  line-height: 19px;
   text-decoration: none;
-  color: #2a0c26;
+  text-overflow: ellipsis;
   overflow: hidden;
   white-space: nowrap;
   pointer-events: none;
 }
-#head {
+#head,
+#knob {
   position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 2px;
-  margin-left: -1px;
-  background: #fff;
   pointer-events: none;
 }
-#head::before {
-  content: '';
-  position: absolute;
+#head {
+  z-index: 2;
   top: 0;
-  left: -5px;
-  border: 6px solid transparent;
-  border-top-color: #fff;
+  bottom: 0;
+  width: 1px;
+  background: var(--hot);
 }
+#knob {
+  z-index: 2;
+  bottom: 0;
+  width: 11px;
+  height: 13px;
+  margin-left: -5px;
+  background: var(--hot);
+  clip-path: polygon(0 0, 100% 0, 100% 55%, 50% 100%, 0 55%);
+}
+
+/* ---------- окна и подсказка ---------- */
 dialog {
   color: var(--ink);
   background: var(--panel);
-  border: 0;
-  border-radius: 14px;
+  border: 1px solid var(--over);
+  border-radius: 12px;
   padding: 20px;
-  width: min(620px, 94vw);
+  width: min(560px, 94vw);
   max-height: 92vh;
 }
 dialog::backdrop {
-  background: rgba(11, 6, 14, 0.7);
+  background: rgba(10, 10, 12, 0.7);
 }
 dialog video {
   width: 100%;
@@ -437,55 +808,136 @@ dialog video {
   margin: 12px 0;
   background: #000;
 }
+dialog p {
+  color: var(--dim);
+}
+dialog label {
+  display: grid;
+  gap: 4px;
+  color: var(--dim);
+}
+dialog label :is(select, input) {
+  color: var(--ink);
+}
 #dset {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px 18px;
+  gap: 12px;
 }
 #gsrc {
   height: 40vh;
   margin-bottom: 8px;
 }
+#keys {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 8px 16px;
+  margin: 0;
+}
+#keys dd {
+  margin: 0;
+  color: var(--dim);
+}
+#tip {
+  position: fixed;
+  z-index: 20;
+  max-width: 260px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: #f0f0f2;
+  color: #17171a;
+  font-size: 13px;
+  pointer-events: none;
+}
+
+/* ---------- во весь экран ---------- */
+body.wide {
+  grid: 'view' minmax(0, 1fr) / minmax(0, 1fr);
+}
+body.wide > :is(header, aside, footer) {
+  display: none;
+}
+
+/* ---------- узкий экран ---------- */
 @media (max-width: 860px) {
-  body {
+  body:not(.wide) {
     height: auto;
+    grid: 'head' auto 'view' auto 'time' auto 'side' auto / minmax(0, 1fr);
     overflow: auto;
   }
-  main {
-    display: block;
-  }
-  #stage {
-    height: 56vw;
-    min-height: 240px;
+  body:not(.wide) #viewer {
     position: sticky;
     top: 0;
-    z-index: 2;
+    z-index: 8;
+    background: var(--bg);
   }
-  main,
-  footer {
+  body:not(.wide) #stage {
     flex: none;
+    height: 56vw;
+    min-height: 230px;
   }
-  body {
-    display: grid;
+  :root {
+    --name: 164px;
   }
-  footer {
-    order: 0;
+  h1,
+  .pick span,
+  #speed,
+  #clock + span,
+  #split,
+  .far {
+    display: none;
   }
-  #view {
-    max-height: 46vh;
+  #tool {
+    left: 8px;
+    top: 8px;
+  }
+  #stat {
+    right: 8px;
+    top: 8px;
+  }
+  #loose {
+    bottom: 8px;
+  }
+  #time {
+    min-width: 640px;
   }
   button,
-  select {
-    min-height: 44px;
-  }
-  .sect button {
+  select,
+  .seg button {
     min-height: 40px;
   }
+  button.ico {
+    width: 40px;
+  }
+  #corner,
+  #top {
+    height: 40px;
+  }
+  #corner .ico {
+    width: 30px;
+    min-height: 38px;
+  }
+  #ruler span {
+    top: 9px;
+  }
+  #ruler span::after {
+    top: 25px;
+  }
+  .line {
+    height: 36px;
+  }
+  .key,
+  .lane s {
+    top: 8px;
+  }
+  #src {
+    font-size: 16px;
+  }
 }
-.hint {
-  margin: 2px 0 6px;
-  font-size: 13px;
-  color: var(--dim);
+@media (prefers-reduced-motion: no-preference) {
+  .key::before {
+    transition: scale 0.12s;
+  }
 }
 
     </style>
@@ -493,56 +945,152 @@ dialog video {
   <body>
     <header>
       <h1>Студия роста</h1>
-      <select id="organism" aria-label="Организм"></select>
-      <button id="own">Свой геном</button>
+      <label class="pick" data-tip="Какой организм растёт. К каждому есть готовый сценарий"
+        ><span>Организм</span
+        ><select id="organism"></select
+      ></label>
+      <button id="own" data-i="genome" data-tip="Вставить текст генома и вырастить по нему">
+        Свой геном
+      </button>
       <span class="gap"></span>
-      <button id="undo" title="Ctrl+Z">Отменить</button
-      ><button id="redo" title="Ctrl+Shift+Z">Вернуть</button>
-      <button id="export" class="main">Сохранить видео</button>
+      <button id="undo" class="ico" data-i="undo" aria-label="Отменить" data-tip="Отменить, Ctrl+Z"></button
+      ><button
+        id="redo"
+        class="ico"
+        data-i="redo"
+        aria-label="Вернуть"
+        data-tip="Вернуть, Ctrl+Shift+Z"
+      ></button
+      ><button
+        id="help"
+        class="ico"
+        data-i="help"
+        aria-label="Клавиши и мышь"
+        data-tip="Клавиши и мышь, ?"
+      ></button>
+      <button id="export" class="main" data-i="down">Сохранить видео</button>
       
     </header>
-    <main>
+    <section id="viewer" aria-label="Просмотр">
       <div id="stage">
         <div id="frame"><canvas id="gl"></canvas><canvas id="over"></canvas></div>
-        <div id="tool" role="group" aria-label="Что двигает мышь">
-          <button id="tcam" aria-pressed="true">Крутить камеру</button
-          ><button id="tcut" aria-pressed="false">Двигать срез</button>
+        <div id="tool" class="seg" role="group" aria-label="Что двигает мышь">
+          <button
+            id="tcam"
+            data-i="camera"
+            aria-pressed="true"
+            data-tip="Мышь крутит камеру, колесо приближает, с Shift сдвигает. Клавиша 1"
+          >
+            Камера</button
+          ><button
+            id="tcut"
+            data-i="cut"
+            aria-pressed="false"
+            data-tip="Мышь двигает плоскость среза, с Shift поворачивает её. Клавиша 2"
+          >
+            Срез
+          </button>
         </div>
+        <button id="stat" data-tip="Показать или скрыть, сколько миллисекунд занимает кадр">
+          <span id="info"></span><span id="speed"></span>
+        </button>
         <div id="loose" hidden>
-          <span id="loosewhat"></span><button id="commit" class="main">Поставить точки</button
-          ><button id="drop">К сценарию</button>
+          <span id="loosewhat"></span
+          ><button id="commit" class="main" data-tip="Записать в сценарий на текущей секунде, K">
+            Запомнить точкой</button
+          ><button id="drop" data-tip="Забыть сдвиг и показать, как в сценарии">Вернуть</button>
         </div>
         <div id="wait">
           <p id="waitt" role="status">Запускаю видеокарту</p>
           <progress id="waitp" max="1" value="0"></progress>
         </div>
       </div>
-      <aside>
-        <div id="tabs" role="group" aria-label="Панель">
-          <button id="tview" aria-pressed="true">Настройки кадра</button
-          ><button id="ttext" aria-pressed="false">Сценарий текстом</button>
+      <div id="bar">
+        <div id="times">
+          <output id="clock"></output><span>из</span
+          ><input
+            id="length"
+            type="number"
+            min="1"
+            max="600"
+            step="0.5"
+            aria-label="Длина ролика, секунд"
+            data-tip="Длина ролика в секундах"
+          /><span>с</span>
         </div>
-        <div id="view"></div>
-        <div id="text" hidden>
-          <textarea
-            id="src"
-            spellcheck="false"
-            autocapitalize="off"
-            autocomplete="off"
-            aria-label="Сценарий"
-          ></textarea>
-          <p id="err" role="status"></p>
-          <div class="row">
-            <button id="copy">Скопировать</button><button id="save">Сохранить файлом</button
-            ><button id="open">Открыть файл</button><button id="fresh">Начать с примера</button>
-          </div>
-          <details>
-            <summary>Как писать сценарий</summary>
-            <p>
-              Одна строка это одна точка: время в секундах, дорожка, значения. Что не написано, берётся из
-              прошлой точки той же дорожки.
-            </p>
-            <pre>
+        <div id="move">
+          <button
+            id="home"
+            class="ico far"
+            data-i="start"
+            aria-label="В начало"
+            data-tip="В начало, Home"
+          ></button
+          ><button
+            id="prev"
+            class="ico"
+            data-i="prev"
+            aria-label="Предыдущая точка"
+            data-tip="К предыдущей точке, стрелка вверх"
+          ></button
+          ><button id="play" data-i="play" aria-label="Пуск" data-tip="Пуск и пауза, пробел"></button
+          ><button
+            id="next"
+            class="ico"
+            data-i="next"
+            aria-label="Следующая точка"
+            data-tip="К следующей точке, стрелка вниз"
+          ></button
+          ><button
+            id="end"
+            class="ico far"
+            data-i="end"
+            aria-label="В конец"
+            data-tip="В конец, End"
+          ></button>
+        </div>
+        <div id="right">
+          <button
+            id="wide"
+            class="ico"
+            data-i="full"
+            aria-label="Во весь экран"
+            data-tip="Во весь экран, F"
+          ></button>
+        </div>
+      </div>
+    </section>
+    <aside>
+      <div id="tabs" class="seg" role="group" aria-label="Панель">
+        <button id="tview" aria-pressed="true">Настройки</button
+        ><button id="ttext" aria-pressed="false">Сценарий текстом</button>
+      </div>
+      <div id="view">
+        <div id="which" role="group" aria-label="Дорожка"></div>
+        <div id="fields"></div>
+        <div id="point"></div>
+      </div>
+      <div id="text" hidden>
+        <textarea
+          id="src"
+          spellcheck="false"
+          autocapitalize="off"
+          autocomplete="off"
+          aria-label="Сценарий"
+        ></textarea>
+        <p id="err" role="status"></p>
+        <div class="row">
+          <button id="copy">Скопировать</button><button id="save">Сохранить файлом</button
+          ><button id="open">Открыть файл</button
+          ><button id="fresh" data-tip="Заменить сценарий примером. Можно отменить">Пример</button>
+        </div>
+        <details>
+          <summary>Как писать сценарий</summary>
+          <p>
+            Одна строка это одна точка: время в секундах, дорожка, значения. Что не написано, берётся из
+            прошлой точки той же дорожки.
+          </p>
+          <pre>
 9.5  growth 192 hold 3
 11   cut turn 60 pos 1
 13   cut pos 0 hold 2
@@ -551,45 +1099,79 @@ dialog video {
 18   camera turn 200 zoom 1.4
 18   back #3b1740 #100a18
 19   title "{cells} клеток" hold 3</pre>
-            <p>
-              <code>hold 3</code> останавливает значение на 3 секунды. <code>linear</code> едет ровно,
-              <code>jump</code> переключает сразу. Без них движение плавное.
-            </p>
-            <p>
-              <code>cut</code>: <code>pos</code> от 1 (срез снаружи) через 0 (середина) до −1,
-              <code>turn</code> и <code>tilt</code> поворачивают плоскость, <code>thick 0.1</code> оставляет
-              ломтик, <code>off</code> убирает срез.
-            </p>
-            <p>
-              <code>look</code>: <code>opacity</code> прозрачность всех клеток,
-              <code>above 0.5</code> оставляет плотными клетки, у которых текущий цвет выше половины шкалы.
-            </p>
-            <p><code>color</code>: <span id="modes"></span></p>
-            <p>Палитры: <span id="pals"></span></p>
-            <p>
-              <code>appear</code>: <code>bud</code> отпочковаться, <code>pop</code> выпрыгнуть,
-              <code>fly</code> прилететь, <code>fade</code> проявиться. <code>time</code> в секундах,
-              <code>glow</code> вспышка.
-            </p>
-          </details>
-        </div>
-      </aside>
-    </main>
-    <footer>
-      <div id="bar">
-        <button id="play" class="main">Пуск</button><button id="home">В начало</button>
-        <output id="clock"></output><span id="info"></span><span class="gap"></span>
-        <label>Длина, с <input id="length" type="number" min="1" max="600" step="0.5" /></label>
-        <button id="all">Точка на всех дорожках</button>
+          <p>
+            <code>hold 3</code> останавливает значение на 3 секунды. <code>linear</code> едет ровно,
+            <code>jump</code> переключает сразу. Без них движение плавное.
+          </p>
+          <p>
+            <code>cut</code>: <code>pos</code> от 1 (срез снаружи) через 0 (середина) до −1,
+            <code>turn</code> и <code>tilt</code> поворачивают плоскость, <code>thick 0.1</code> оставляет
+            ломтик, <code>off</code> убирает срез.
+          </p>
+          <p>
+            <code>look</code>: <code>opacity</code> прозрачность всех клеток, <code>above 0.5</code> оставляет
+            плотными клетки, у которых текущий цвет выше половины шкалы.
+          </p>
+          <p><code>color</code>: <span id="modes"></span></p>
+          <p>Палитры: <span id="pals"></span></p>
+          <p>
+            <code>appear</code>: <code>bud</code> отпочковаться, <code>pop</code> выпрыгнуть,
+            <code>fly</code> прилететь, <code>fade</code> проявиться. <code>time</code> в секундах,
+            <code>glow</code> вспышка.
+          </p>
+        </details>
       </div>
+    </aside>
+    <footer aria-label="Дорожки">
+      <div id="split" data-tip="Потяни, чтобы изменить высоту дорожек"></div>
       <div id="scroll">
         <div id="time">
-          <div id="ruler"></div>
+          <div id="top">
+            <div id="corner">
+              <button
+                id="all"
+                class="ico"
+                data-i="all"
+                aria-label="Точка на всех дорожках"
+                data-tip="Поставить точку сразу на всех дорожках"
+              ></button>
+              <span class="gap"></span>
+              <button
+                id="zout"
+                class="ico"
+                data-i="minus"
+                aria-label="Мельче"
+                data-tip="Шкала мельче, Ctrl и колесо"
+              ></button
+              ><button
+                id="zfit"
+                class="ico"
+                data-i="fit"
+                aria-label="Целиком"
+                data-tip="Весь ролик целиком"
+              ></button
+              ><button
+                id="zin"
+                class="ico"
+                data-i="plus"
+                aria-label="Крупнее"
+                data-tip="Шкала крупнее, Ctrl и колесо"
+              ></button>
+            </div>
+            <div id="ruler"></div>
+            <b id="knob"></b>
+          </div>
           <div id="rows"></div>
           <div id="head"></div>
         </div>
       </div>
     </footer>
+    <div id="tip" role="tooltip" hidden></div>
+    <dialog id="hdlg" aria-labelledby="ht">
+      <h2 id="ht">Клавиши и мышь</h2>
+      <dl id="keys"></dl>
+      <div class="row end"><button id="hclose" class="main">Понятно</button></div>
+    </dialog>
     <dialog id="dlg" aria-labelledby="dlgt">
       <h2 id="dlgt">Сохранить видео</h2>
       <div id="dset">
@@ -611,7 +1193,7 @@ dialog video {
       <p id="dsay"></p>
       <progress id="dprog" max="1" value="0" hidden></progress>
       <video id="dvid" controls loop playsinline hidden></video>
-      <div class="row">
+      <div class="row end">
         <button id="dgo" class="main">Записать</button
         ><button id="dsave" class="main" hidden>Скачать MP4</button><button id="dclose">Закрыть</button>
       </div>
@@ -631,7 +1213,7 @@ dialog video {
         >
       </div>
       <p id="gerr" role="status"></p>
-      <div class="row">
+      <div class="row end">
         <button id="ggo" class="main">Вырастить</button><button id="gclose">Закрыть</button>
       </div>
     </dialog>
@@ -3789,6 +4371,7 @@ class Renderer {
       { width: w, height: h } = ctx.canvas,
       rec = scene.rec;
     const cam = cameraAt(rec, S, w / h);
+    const from = performance.now();
     // пересобирать клетки нужно, только если изменилось что-то кроме камеры
     const key = JSON.stringify([S.ticks, S.cuts, S.look, S.color, S.appear]);
     if (key !== this.built) {
@@ -3797,6 +4380,7 @@ class Renderer {
     }
     scene.pack(cam.eye, this.pack);
     if (scene.count) dev.queue.writeBuffer(this.inst, 0, this.pack, 0, scene.count * FIELDS);
+    this.cellsMs = performance.now() - from; // сколько процессор собирал список клеток
 
     // свет привязан к камере: форма читается с любой стороны
     const L = [-0.48, 0.72, 0.62],
@@ -3984,10 +4568,16 @@ async function exportVideo(renderer, sc, progress = () => {}) {
   const gl = setupCanvas(renderer.dev, new OffscreenCanvas(w, h)),
     flat = new OffscreenCanvas(w, h),
     c = flat.getContext('2d', { alpha: false });
+  const began = performance.now();
+  let cells = 0,
+    draw = 0,
+    probes = 0;
   try {
     for (let i = 0; i < total; i++) {
       const S = stateAt(sc, i / fps);
+      const from = performance.now();
       renderer.render(gl, S);
+      cells += renderer.cellsMs;
       c.drawImage(gl.canvas, 0, 0);
       drawTitle(c, w, h, S, renderer.scene.rec);
       const frame = new VideoFrame(flat, {
@@ -3996,6 +4586,12 @@ async function exportVideo(renderer, sc, progress = () => {}) {
       });
       enc.encode(frame, { keyFrame: i % (fps * 2) === 0 });
       frame.close();
+      // видеокарту ждём только на каждом десятом кадре, чтобы замер не тормозил запись
+      if (i % 10 === 0) {
+        await renderer.dev.queue.onSubmittedWorkDone();
+        draw += Math.max(0, performance.now() - from - renderer.cellsMs);
+        probes++;
+      }
       while (enc.encodeQueueSize > 3 && !fail) await breathe();
       await breathe();
       if (fail) throw fail;
@@ -4009,7 +4605,12 @@ async function exportVideo(renderer, sc, progress = () => {}) {
     gl.unconfigure();
   }
   muxer.finalize();
-  return { blob: new Blob([target.buffer], { type: 'video/mp4' }), codec: config.codec, frames: total };
+  // миллисекунды на кадр в среднем; rest: сжатие и всё остальное
+  const ms = { all: (performance.now() - began) / total, cells: cells / total, draw: draw / probes };
+  // отрисовку меряем не на каждом кадре, поэтому среднее может вылезти за весь кадр
+  ms.draw = Math.min(ms.draw, ms.all - ms.cells);
+  ms.rest = Math.max(0, ms.all - ms.cells - ms.draw);
+  return { blob: new Blob([target.buffer], { type: 'video/mp4' }), codec: config.codec, frames: total, ms };
 }
 // Организмы, которые студия умеет вырастить сама, и готовый сценарий к каждому.
 const ORGANISMS = {
@@ -4132,6 +4733,69 @@ const SIZES = {
   '1080x1920': 'вертикальное',
   '1080x1080': 'квадрат',
 };
+// значки: контуры на поле 20 на 20
+const ICON = {
+  play: 'M6.5 3.8v12.4L16.5 10z',
+  pause: 'M6 4h2.6v12H6zM11.4 4H14v12h-2.6z',
+  start: 'M5 4.5v11M15 5v10l-7-5z',
+  end: 'M15 4.5v11M5 5v10l7-5z',
+  prev: 'M7 5l-5 5 5 5M13.5 6.5L17 10l-3.5 3.5L10 10z',
+  next: 'M13 5l5 5-5 5M6.5 6.5L10 10l-3.5 3.5L3 10z',
+  undo: 'M7 4L3 8l4 4M3.5 8H12a4.2 4.2 0 010 8.4H8',
+  redo: 'M13 4l4 4-4 4M16.5 8H8a4.2 4.2 0 000 8.4h4',
+  full: 'M3.5 7.5v-4h4M12.5 3.5h4v4M16.5 12.5v4h-4M7.5 16.5h-4v-4',
+  help: 'M7 7.4a3 3 0 115 2.2c-1 .8-2 1.4-2 2.9M10 15.6v.1',
+  plus: 'M10 4.5v11M4.5 10h11',
+  minus: 'M4.5 10h11',
+  fit: 'M3 5v10M17 5v10M6 10h8M8 7.8L5.8 10 8 12.2M12 7.8l2.2 2.2-2.2 2.2',
+  trash: 'M4 6h12M8 6V4h4v2M5.5 6l.8 10.5h7.4L14.5 6',
+  down: 'M10 3.5v9M6.5 9.2l3.5 3.5 3.5-3.5M4 16.5h12',
+  all: 'M10 2l3 3-3 3-3-3zM10 12l3 3-3 3-3-3zM3 10h14',
+  key: 'M10 5l5 5-5 5-5-5z',
+  genome: 'M6 3c0 5 8 5 8 10v4M14 3c0 5-8 5-8 10v4M7.5 5h5M7.5 15h5',
+  growth: 'M10 17V9M10 9.5C10 6 8 4 4 4c0 3.8 2 5.5 6 5.5zM10 12c0-3 2-4.5 6-4.5 0 3-2 4.5-6 4.5z',
+  camera: 'M3 6h9v8H3zM12 9.2l5-2.7v7l-5-2.7',
+  cut: 'M10 2.5v15M7.5 5H3.5v10h4M12.5 5h1M15.5 5h1v2M16.5 9.5v1M16.5 13v2h-1M13.5 15h-1',
+  look: 'M10 3a7 7 0 100 14 7 7 0 000-14zM10 3v14M10 7h6M10 11h6.5M10 15h4',
+  color: 'M10 3c3 3.6 5 6 5 8.6a5 5 0 01-10 0C5 9 7 6.6 10 3z',
+  appear: 'M10 3v3.5M10 13.5V17M3 10h3.5M13.5 10H17M5 5l2.4 2.4M12.6 12.6L15 15M15 5l-2.4 2.4M7.4 12.6L5 15',
+  back: 'M3 4h14v12H3zM3 13.5l4-4 4 4 2.5-2.5 3.5 3.5',
+  title: 'M4 7V4.5h12V7M10 4.5V16M7.5 16h5',
+};
+const icon = (n) =>
+  `<svg viewBox="0 0 20 20" aria-hidden="true"${n === 'play' || n === 'pause' ? ' class="solid"' : ''}><path d="${ICON[n]}"/></svg>`;
+const setIcon = (el, n) => {
+  el.querySelector('svg')?.remove();
+  el.insertAdjacentHTML('afterbegin', icon(n));
+};
+// чем занята дорожка, одной строкой
+const ABOUT = {
+  growth: 'До какого тика организм вырос к этой секунде.',
+  camera: 'Можно крутить прямо мышью в кадре.',
+  cut: 'Место 1 это снаружи, 0 середина. Плоскость можно тянуть мышью.',
+  look: 'Клетки, у которых цвет выше порога, остаются плотными.',
+  color: 'По какому признаку красить клетки.',
+  appear: 'Как появляется новорождённая клетка.',
+  back: 'Два цвета сверху вниз или своя картинка.',
+  title: '{cells} в тексте заменится числом клеток.',
+};
+// редкие поля, спрятаны под «Ещё»
+const RARE = { camera: ['x', 'y', 'follow'], title: ['size'] };
+const KEYS = [
+  ['Пробел', 'пуск и пауза'],
+  ['← →', 'на кадр назад и вперёд, с Shift на секунду'],
+  ['↑ ↓', 'к предыдущей и следующей точке'],
+  ['Home, End', 'в начало и в конец'],
+  ['K', 'запомнить точкой то, что сдвинуто'],
+  ['Delete', 'удалить выбранную точку'],
+  ['Ctrl+Z', 'отменить, с Shift вернуть'],
+  ['1, 2', 'мышь двигает камеру или срез'],
+  ['F', 'во весь экран'],
+  ['Мышь в кадре', 'крутит, с Shift сдвигает, колесо приближает'],
+  ['Дорожка', 'двойной щелчок ставит точку, её можно тащить'],
+  ['Край точки', 'потяни вправо, и значение будет стоять'],
+  ['Ctrl и колесо', 'растянуть или сжать шкалу'],
+];
 // поля панели: имя, подпись, от, до, шаг
 const FIELD = {
   growth: [['tick', 'Тик', 0, 300, 1]],
@@ -4180,6 +4844,8 @@ let time = 0,
   playing = false,
   over = {},
   sel = null, // [дорожка, точка]
+  act = 'growth', // дорожка, чьи настройки открыты
+  scale = 1, // во сколько раз шкала шире окна
   tool = 'camera',
   dirty = true,
   busy = false,
@@ -4291,34 +4957,56 @@ const options = (o, now) => {
     .map(([k, t]) => `<option value="${esc(k)}">${esc(t)}</option>`)
     .join('');
 };
-function panel() {
-  $('view').innerHTML =
-    '<div id="pt" hidden></div>' +
-    Object.entries(TRACKS)
+const seg = (at, o) =>
+  `<div class="seg" role="group">${Object.entries(o)
+    .map(([k, t]) => `<button data-set="${at}" data-v="${k}">${t}</button>`)
+    .join('')}</div>`;
+function field(name, [f, label, lo, hi, st]) {
+  const id = `f-${name}-${f}`,
+    at = `data-f="${name}.${f}" aria-label="${label}"`;
+  if (f === 'palette')
+    return `<div class="f tall"><span>${label}</span><div id="palettes">${Object.entries(PAL)
       .map(
-        ([name, T]) =>
-          `<fieldset data-track="${name}"><div class="sect"><b>${T.title}</b><button data-add="${name}"></button></div>` +
-          FIELD[name]
-            .map(([f, label, lo, hi, st]) => {
-              const id = `f-${name}-${f}`,
-                at = `data-f="${name}.${f}" aria-label="${label}"`;
-              if (lo === 'color')
-                return `<label class="f two">${label}<input type="color" id="${id}" ${at}></label>`;
-              if (lo === 'text')
-                return `<label class="f two">${label}<textarea id="${id}" ${at}></textarea></label>`;
-              if (typeof lo === 'object')
-                return `<label class="f two">${label}<select id="${id}" ${at}></select></label>`;
-              return `<div class="f"><span>${label}</span><input type="range" id="${id}" ${at} min="${lo}" max="${hi}" step="${st}"><input type="number" id="${id}-n" ${at} step="${st}"></div>`;
-            })
-            .join('') +
-          (name === 'look'
-            ? '<p class="hint">Клетки, у которых значение цвета выше порога, остаются плотными.</p>'
-            : '') +
-          (name === 'back' ? '<button id="pick">Выбрать картинку</button>' : '') +
-          '</fieldset>',
+        ([k, t]) =>
+          `<button data-set="color.palette" data-v="${k}"><i style="background:linear-gradient(90deg,${PALETTES[k]})"></i>${t}</button>`,
       )
-      .join('');
-  $('pick').onclick = () => $('pic').click();
+      .join('')}</div></div>`;
+  if (f === 'by')
+    return `<label class="f two"><span>${label}</span><select id="${id}" ${at}></select></label>`;
+  if (lo === 'color')
+    return `<label class="f two"><span>${label}</span><input type="color" id="${id}" ${at}></label>`;
+  if (lo === 'text')
+    return `<label class="f tall"><span>${label}</span><textarea id="${id}" ${at}></textarea></label>`;
+  if (typeof lo === 'object')
+    return `<div class="f tall"><span>${label}</span>${seg(`${name}.${f}`, lo)}</div>`;
+  return `<div class="f"><span data-reset="${name}.${f}" data-tip="Двойной щелчок вернёт обычное значение">${label}</span><input type="range" id="${id}" ${at} min="${lo}" max="${hi}" step="${st}"><input type="number" id="${id}-n" ${at} step="${st}"></div>`;
+}
+// открывает настройки одной дорожки
+function panel() {
+  $('which').innerHTML = Object.entries(TRACKS)
+    .map(
+      ([n, T]) =>
+        `<button data-go="${n}" style="--c:var(--${n})" aria-pressed="${n === act}">${icon(n)}${T.title}</button>`,
+    )
+    .join('');
+  const rare = RARE[act] ?? [],
+    make = (l) => l.map((f) => field(act, f)).join('');
+  $('fields').innerHTML =
+    `<p class="hint">${ABOUT[act]}</p>` +
+    make(FIELD[act].filter((f) => !rare.includes(f[0]))) +
+    (act === 'back' ? '<button id="pick">Выбрать картинку</button>' : '') +
+    (rare.length
+      ? `<details><summary>Ещё</summary>${make(FIELD[act].filter((f) => rare.includes(f[0])))}</details>`
+      : '');
+  if (act === 'back') $('pick').onclick = () => $('pic').click();
+  $('point').of = null;
+}
+function choose(name) {
+  if (name === act) return;
+  act = name;
+  panel();
+  showPanel();
+  for (const l of $('rows').children) l.classList.toggle('act', l.dataset.track === act);
 }
 const nowValue = (name) => {
   if (over[name]) return over[name];
@@ -4332,13 +5020,15 @@ const keyHere = (name) =>
   sc.tracks[name].find(
     (k) => time >= k.t - 0.051 && time <= k.t + Math.max(0.051, name === 'title' ? k.hold || 3 : k.hold),
   );
+// точка, которую показывает панель: выбранная или та, на которой стоим
+const shown = () => (sel?.[0] === act ? sel[1] : keyHere(act));
 function showPanel() {
-  for (const el of $('view').querySelectorAll('[data-f]')) {
-    const [name, f] = el.dataset.f.split('.');
-    const v = nowValue(name)[f];
+  const now = nowValue(act);
+  for (const el of $('fields').querySelectorAll('[data-f]')) {
+    const f = el.dataset.f.split('.')[1],
+      v = now[f];
     if (el.tagName === 'SELECT') {
-      const list = f === 'by' ? colorChoices() : FIELD[name].find((x) => x[0] === f)[2];
-      const html = options(list, v);
+      const html = options(colorChoices(), v);
       if (el.made !== html) {
         el.innerHTML = html;
         el.made = html;
@@ -4346,40 +5036,68 @@ function showPanel() {
     }
     if (el === document.activeElement && el.type !== 'range') continue;
     el.value = typeof v === 'number' ? +v.toFixed(3) : v;
+    if (el.type === 'range')
+      el.style.setProperty('--p', `${((el.value - el.min) / (el.max - el.min)) * 100}%`);
   }
-  for (const b of $('view').querySelectorAll('[data-add]')) {
-    const n = b.dataset.add;
-    b.textContent = keyHere(n) ? 'Обновить точку' : 'Поставить точку';
-    b.classList.toggle('main', !!over[n]);
+  for (const b of $('fields').querySelectorAll('[data-set]'))
+    b.ariaPressed = String(now[b.dataset.set.split('.')[1]] === b.dataset.v);
+
+  const k = shown(),
+    p = $('point'),
+    state = over[act] ? (keyHere(act) ? 'update' : 'add') : k ? k : 'none';
+  if (p.of !== state) {
+    p.of = state;
+    p.innerHTML =
+      state === k
+        ? `<div class="sect"><b>Точка</b><button id="pdel" class="ico" aria-label="Удалить точку" data-tip="Удалить точку, Delete">${icon('trash')}</button></div>
+      <label class="f two"><span>Секунда</span><input type="number" id="ptime" min="0" step="0.1"></label>
+      <label class="f two"><span>Стоит, с</span><input type="number" id="phold" min="0" step="0.1" data-tip="Сколько секунд значение не меняется"></label>
+      <div class="f tall"><span>Как приходит сюда</span>${seg('ease', EAS)}</div>`
+        : `<button data-add="${act}" class="${state === 'none' ? '' : 'main'}">${icon('key')}${state === 'update' ? 'Обновить точку' : 'Поставить точку'}</button>` +
+          (state === 'none'
+            ? '<p class="hint">Здесь точки нет, значение идёт от прошлой к следующей.</p>'
+            : '<p class="hint">Пока это только на экране, в сценарий ещё не записано.</p>');
+    if (state === k) {
+      const set = (f) => (e) => {
+        f(k, Math.max(0, +e.target.value || 0));
+        sel = [act, k];
+        edited();
+      };
+      $('ptime').onchange = set((q, v) => (q.t = v));
+      $('phold').onchange = set((q, v) => (q.hold = v));
+      $('pdel').onclick = () => {
+        sel = [act, k];
+        removeKey();
+      };
+    }
   }
-  const p = $('pt');
-  p.hidden = !sel;
-  if (sel && p.of !== sel[1]) {
-    p.of = sel[1];
-    p.innerHTML = `<div class="sect"><b>Точка: ${TRACKS[sel[0]].title.toLowerCase()}</b><button id="pdel">Удалить</button></div>
-      <label class="f two">Время, с<input type="number" id="ptime" min="0" step="0.1"></label>
-      <label class="f two">Стоит, с<input type="number" id="phold" min="0" step="0.1"></label>
-      <label class="f two">Приходит<select id="pease">${options(EAS, 'smooth')}</select></label>`;
-    const set = (f) => (e) => {
-      if (!sel) return;
-      f(sel[1], e.target.value);
-      edited();
-    };
-    $('ptime').onchange = set((k, v) => (k.t = Math.max(0, +v || 0)));
-    $('phold').onchange = set((k, v) => (k.hold = Math.max(0, +v || 0)));
-    $('pease').onchange = set((k, v) => (k.ease = v));
-    $('pdel').onclick = removeKey;
-  }
-  if (sel) {
+  if (state === k) {
     for (const [id, v] of [
-      ['ptime', +sel[1].t.toFixed(3)],
-      ['phold', +sel[1].hold.toFixed(3)],
-      ['pease', sel[1].ease],
+      ['ptime', +k.t.toFixed(3)],
+      ['phold', +k.hold.toFixed(3)],
     ])
       if ($(id) !== document.activeElement) $(id).value = v;
+    for (const b of p.querySelectorAll('[data-set]')) b.ariaPressed = String(b.dataset.v === k.ease);
   }
 }
-$('view').oninput = (e) => {
+// Новое значение поля. Стоим на точке: меняется она сама. Иначе это сдвиг, который ждёт кнопки «Поставить точку».
+function setValue(name, f, v, done) {
+  pause();
+  const k = !over[name] && keyHere(name);
+  if (k) {
+    k.v = { ...k.v, [f]: v };
+    sel = [name, k];
+    if (done) edited();
+    else refresh();
+  } else {
+    over[name] = { ...nowValue(name), [f]: v };
+    changed();
+  }
+  // подвинул место среза у выключенного: пусть сразу будет видно плоскость
+  if (name === 'cut') setTool('cut');
+  if (name === 'back' && v === 'image' && !R?.hasImage) $('pic').click();
+}
+$('fields').oninput = (e) => {
   const at = e.target.dataset.f;
   if (!at) return;
   const [name, f] = at.split('.');
@@ -4388,26 +5106,40 @@ $('view').oninput = (e) => {
     v = Number(v);
     if (e.target.value === '' || !Number.isFinite(v)) return;
   }
-  pause();
-  over[name] = { ...nowValue(name), [f]: v };
-  // подвинул место среза у выключенного: пусть сразу будет видно плоскость
-  if (name === 'cut') setTool('cut');
-  if (name === 'back' && v === 'image' && !R.hasImage) $('pic').click();
-  changed();
+  setValue(name, f, v, false);
+};
+// ползунок отпущен: шаг истории
+$('fields').onchange = () => edited();
+$('fields').ondblclick = (e) => {
+  const at = e.target.dataset.reset;
+  if (!at) return;
+  const [name, f] = at.split('.');
+  setValue(name, f, defaults(name)[f], true);
 };
 $('view').onclick = (e) => {
-  const n = e.target.dataset.add;
-  if (n) putKeys([n]);
+  const b = e.target.closest('button');
+  if (!b) return;
+  if (b.dataset.go) return choose(b.dataset.go);
+  if (b.dataset.add) return putKeys([b.dataset.add]);
+  if (b.dataset.set === 'ease') {
+    const k = shown();
+    if (!k) return;
+    k.ease = b.dataset.v;
+    edited();
+  } else if (b.dataset.set) setValue(...b.dataset.set.split('.'), b.dataset.v, true);
 };
 // ставит точки из того, что сейчас на экране
 function putKeys(names) {
   pause();
+  if (names.length === 1) choose(names[0]);
   for (const name of names) {
     const v = { ...nowValue(name) },
       k = keyHere(name),
       t = Math.round(time * 100) / 100;
-    if (k) k.v = v;
-    else {
+    if (k) {
+      k.v = v;
+      if (names.length === 1) sel = [name, k];
+    } else {
       const made = { t, hold: name === 'title' ? 3 : 0, ease: 'smooth', v, note: '' };
       sc.tracks[name].push(made);
       if (names.length === 1) sel = [name, made];
@@ -4427,32 +5159,103 @@ function removeKey() {
 const label = (name, k) =>
   ({
     growth: () => `тик ${Math.round(k.v.tick)}`,
-    title: () => k.v.text,
+    camera: () => `${Math.round(k.v.turn)}°`,
+    cut: () => (k.v.pos >= 1.05 ? 'снаружи' : `место ${+k.v.pos.toFixed(2)}`),
+    look: () => (k.v.opacity >= 1 ? 'плотно' : `${Math.round(k.v.opacity * 100)} %`),
     color: () => colorChoices()[k.v.by] ?? k.v.by,
+    appear: () => STY[k.v.style],
+    title: () => k.v.text,
   })[name]?.() ?? '';
+// что происходит между точками: кривая значения или полоска цвета
+function trace(name) {
+  const L = sc.length,
+    l = sc.tracks[name].filter((k) => k.t <= L);
+  if (!l.length) return '';
+  if (name === 'color' || name === 'back')
+    return l
+      .map((k, i) => {
+        const to = l[i + 1]?.t ?? L,
+          from = i ? k.t : 0,
+          paint = name === 'color' ? (PALETTES[k.v.palette] ?? []) : [k.v.top, k.v.bottom];
+        return `<u style="left:${(from / L) * 100}%;width:${((to - from) / L) * 100}%;background:linear-gradient(${name === 'color' ? 90 : 180}deg,${esc(paint)})"></u>`;
+      })
+      .join('');
+  const f = { growth: 'tick', camera: 'turn', cut: 'pos', look: 'opacity' }[name];
+  if (!f) return '';
+  const n = 240,
+    v = Array.from({ length: n + 1 }, (_, i) => valueAt(sc, name, (i / n) * L)[f]),
+    lo = Math.min(...v, name === 'camera' ? Infinity : 0),
+    hi = Math.max(...v, name === 'camera' ? -Infinity : 1),
+    pts = v.map((y, i) => `${i},${(1 - (y - lo) / (hi - lo || 1)).toFixed(3)}`).join(' ');
+  return `<svg viewBox="0 0 ${n} 1" preserveAspectRatio="none" aria-hidden="true"><polygon points="0,1 ${pts} ${n},1"/></svg>`;
+}
 function timeline() {
   const L = sc.length,
-    every = [0.5, 1, 2, 5, 10, 30, 60].find((s) => L / s <= 16) ?? 120;
+    W = $('ruler').clientWidth || 800,
+    every = [0.1, 0.5, 1, 2, 5, 10, 30, 60].find((s) => (s / L) * W >= 56) ?? 120;
   let r = '';
-  for (let t = 0; t <= L + 1e-6; t += every)
-    r += `<span style="left:${(t / L) * 100}%">${+t.toFixed(1)}</span>`;
+  for (let i = 0; i * every <= L + 1e-6; i++)
+    r += `<span style="left:${((i * every) / L) * 100}%">${+(i * every).toFixed(1)}</span>`;
   $('ruler').innerHTML = r;
+  $('time').style.setProperty('--step', `${(every / L) * W}px`);
   $('rows').innerHTML = Object.entries(TRACKS)
-    .map(
-      ([name, T]) =>
-        `<div class="line"><button data-go="${name}" class="${over[name] ? 'loose' : ''}">${T.title}</button><div class="lane" data-lane="${name}">` +
-        sc.tracks[name]
+    .map(([name, T]) => {
+      const l = sc.tracks[name];
+      return (
+        `<div class="line${name === act ? ' act' : ''}" data-track="${name}" style="--c:var(--${name})"><div class="name"><button data-go="${name}">${icon(name)}${T.title}</button><button class="ico" data-put="${name}" aria-label="Поставить точку: ${T.title}" data-tip="Поставить точку на текущей секунде">${icon('key')}</button></div><div class="lane" data-lane="${name}">${trace(name)}` +
+        l
           .map((k, i) => {
-            const hold = name === 'title' ? k.hold || 3 : k.hold;
-            return k.t > L
-              ? ''
-              : `<div class="key${sel?.[1] === k ? ' on' : ''}" tabindex="0" role="button" aria-label="${T.title}, ${+k.t.toFixed(2)} с" data-k="${name}.${i}" style="left:${(k.t / L) * 100}%;width:calc(${(Math.min(hold, L - k.t) / L) * 100}% + 18px)"><s>${esc(label(name, k))}</s><i></i></div>`;
+            if (k.t > L) return '';
+            const hold = Math.min(name === 'title' ? k.hold || 3 : k.hold, L - k.t),
+              room = ((Math.min(l[i + 1]?.t ?? L, L) - k.t) / L) * W - 20;
+            return (
+              `<div class="key${sel?.[1] === k ? ' on' : ''}${hold > 0 ? ' long' : ''}" tabindex="0" role="button" aria-label="${T.title}, ${+k.t.toFixed(2)} с" data-k="${name}.${i}" style="left:${(k.t / L) * 100}%;width:calc(${(hold / L) * 100}% + 14px)"><i></i></div>` +
+              (room > 26
+                ? `<s style="left:calc(${(k.t / L) * 100}% + 11px);max-width:${room}px">${esc(label(name, k))}</s>`
+                : '')
+            );
           })
           .join('') +
-        '</div></div>',
-    )
+        '</div></div>'
+      );
+    })
     .join('');
 }
+// масштаб шкалы; секунда под указателем остаётся на месте
+function setScale(k, x) {
+  const s = $('scroll'),
+    b = s.getBoundingClientRect();
+  x ??= $('knob').getBoundingClientRect().left;
+  const t = timeAt(x);
+  scale = Math.max(1, Math.min(40, k));
+  $('time').style.width = `${scale * 100}%`;
+  timeline();
+  s.scrollLeft = $('ruler').offsetLeft + (t / sc.length) * $('ruler').offsetWidth - (x - b.left);
+  headAt();
+}
+$('zin').onclick = () => setScale(scale * 1.5);
+$('zout').onclick = () => setScale(scale / 1.5);
+$('zfit').onclick = () => setScale(1);
+$('scroll').addEventListener(
+  'wheel',
+  (e) => {
+    if (!e.ctrlKey && !e.metaKey) return;
+    e.preventDefault();
+    setScale(scale * Math.exp(-e.deltaY * 0.004), e.clientX);
+  },
+  { passive: false },
+);
+// высота дорожек
+$('split').onpointerdown = (e) => {
+  const from = e.clientY,
+    h = $('scroll').offsetHeight;
+  $('split').setPointerCapture(e.pointerId);
+  $('split').onpointermove = (m) => {
+    const now = Math.max(90, Math.min(innerHeight * 0.6, h + from - m.clientY));
+    $('scroll').style.height = $('scroll').style.maxHeight = `${now}px`;
+  };
+  $('split').onpointerup = $('split').onpointercancel = () => ($('split').onpointermove = null);
+};
 const timeAt = (x) => {
   const b = $('ruler').getBoundingClientRect();
   return Math.max(0, Math.min(sc.length, ((x - b.left) / b.width) * sc.length));
@@ -4476,8 +5279,14 @@ $('time').onpointerdown = (e) => {
     };
     pause();
     delete over[name];
+    choose(name);
     seek(Math.min(sc.length, k.t));
   } else if (e.target.closest('#ruler, .lane')) {
+    const lane = e.target.closest('.lane');
+    if (lane) {
+      sel = null;
+      choose(lane.dataset.lane);
+    }
     drag = { seek: true };
     pause();
     seek(timeAt(e.clientX));
@@ -4490,8 +5299,21 @@ $('time').onpointermove = (e) => {
   if (drag.seek) return seek(timeAt(e.clientX));
   if (!drag.moved && Math.abs(e.clientX - drag.x) < 4) return;
   drag.moved = true;
-  const d = ((e.clientX - drag.x) / $('ruler').clientWidth) * sc.length,
-    snap = (v) => Math.round(v * 10) / 10;
+  const sec = sc.length / $('ruler').clientWidth,
+    d = (e.clientX - drag.x) * sec,
+    // липнет к точкам других дорожек, иначе к десятым долям секунды
+    snap = (v) => {
+      let best = Math.round(v * 10) / 10,
+        near = 6 * sec;
+      for (const k of Object.values(sc.tracks).flat())
+        if (k !== drag.k)
+          for (const t of [k.t, k.t + k.hold])
+            if (Math.abs(t - v) < near) {
+              near = Math.abs(t - v);
+              best = t;
+            }
+      return best;
+    };
   if (drag.edge) drag.k.hold = Math.max(0, snap(drag.hold + d));
   else {
     drag.k.t = Math.max(0, Math.min(sc.length, snap(drag.t + d)));
@@ -4510,11 +5332,13 @@ $('time').ondblclick = (e) => {
   seek(Math.round(timeAt(e.clientX) * 10) / 10);
   putKeys([lane.dataset.lane]);
 };
-$('time').onclick = (e) => {
-  const n = e.target.dataset.go;
-  if (!n) return;
-  tab('view');
-  $('view').querySelector(`[data-track=${n}]`).scrollIntoView({ block: 'start' });
+$('rows').onclick = (e) => {
+  const b = e.target.closest('button');
+  if (b?.dataset.put) putKeys([b.dataset.put]);
+  else if (b?.dataset.go) {
+    tab('view');
+    choose(b.dataset.go);
+  }
 };
 $('time').onkeydown = (e) => {
   const el = e.target.closest('.key');
@@ -4523,13 +5347,18 @@ $('time').onkeydown = (e) => {
   e.stopPropagation();
   const [name, i] = el.dataset.k.split('.');
   sel = [name, sc.tracks[name][i]];
+  choose(name);
   seek(sel[1].t);
 };
 
 // ---------- время ----------
+function showPlay(on) {
+  setIcon($('play'), on ? 'pause' : 'play');
+  $('play').ariaLabel = on ? 'Пауза' : 'Пуск';
+}
 function pause() {
+  if (playing) showPlay(false);
   playing = false;
-  $('play').textContent = 'Пуск';
 }
 function seek(t) {
   time = Math.max(0, Math.min(sc.length, t));
@@ -4542,10 +5371,35 @@ $('play').onclick = () => {
   if (time >= sc.length - 0.01) time = 0;
   delete over.growth;
   playing = true;
-  $('play').textContent = 'Пауза';
+  showPlay(true);
   refresh();
 };
-$('home').onclick = () => seek(0);
+const go = (t) => {
+  pause();
+  seek(t);
+};
+// ближайшая точка любой дорожки в эту сторону
+function jump(dir) {
+  const all = Object.values(sc.tracks)
+    .flat()
+    .map((k) => k.t)
+    .filter((t) => t <= sc.length && (t - time) * dir > 0.001);
+  go(all.length ? (dir > 0 ? Math.min(...all) : Math.max(...all)) : dir > 0 ? sc.length : 0);
+}
+$('home').onclick = () => go(0);
+$('end').onclick = () => go(sc.length);
+$('prev').onclick = () => jump(-1);
+$('next').onclick = () => jump(1);
+// во весь экран: картинка и пуск, без панелей. Если браузер не даёт, картинка займёт всё окно.
+function wide(on = !document.body.classList.contains('wide')) {
+  document.body.classList.toggle('wide', on);
+  $('wide').ariaPressed = String(on);
+  if (on) document.documentElement.requestFullscreen?.().catch(() => {});
+  else if (document.fullscreenElement) document.exitFullscreen();
+  dirty = true;
+}
+$('wide').onclick = () => wide();
+document.onfullscreenchange = () => document.fullscreenElement || wide(false);
 $('all').onclick = () => putKeys(Object.keys(TRACKS).filter((n) => n !== 'title' || over.title));
 $('commit').onclick = () => putKeys(Object.keys(over));
 $('drop').onclick = () => {
@@ -4570,6 +5424,8 @@ function setTool(t) {
 $('tcam').onclick = () => setTool('camera');
 $('tcut').onclick = () => {
   setTool('cut');
+  tab('view');
+  choose('cut');
   if (!rec) return;
   // срез стоял снаружи: ставим его поперёк взгляда посередине, чтобы было за что тянуть
   const c = nowValue('cut');
@@ -4662,17 +5518,24 @@ $('over').addEventListener(
 function changed() {
   dirty = true;
   $('loose').hidden = !Object.keys(over).length;
-  $('loosewhat').textContent = `Не по сценарию: ${Object.keys(over)
+  $('loosewhat').textContent = `Сдвинуто не по сценарию: ${Object.keys(over)
     .map((n) => TRACKS[n].title.toLowerCase())
     .join(', ')}`;
-  for (const b of $('rows').querySelectorAll('[data-go]')) b.classList.toggle('loose', !!over[b.dataset.go]);
+  for (const l of $('rows').children) l.classList.toggle('loose', !!over[l.dataset.track]);
   showPanel();
   headAt();
 }
 function headAt() {
   const b = $('ruler');
-  $('head').style.left = `${b.offsetLeft + (time / sc.length) * b.offsetWidth}px`;
-  $('clock').textContent = `${time.toFixed(1)} из ${+sc.length.toFixed(1)} с`;
+  const x = b.offsetLeft + (time / sc.length) * b.offsetWidth;
+  $('head').style.left = $('knob').style.left = `${x}px`;
+  $('clock').textContent = time.toFixed(1).replace('.', ',');
+  // шкала крупнее окна: при проигрывании едет за головкой
+  if (playing && scale > 1) {
+    const s = $('scroll');
+    if (x > s.scrollLeft + s.clientWidth - 30 || x < s.scrollLeft + b.offsetLeft)
+      s.scrollLeft = x - b.offsetLeft - 30;
+  }
   if (rec) {
     const t = Math.max(0, Math.min(rec.ticks, Math.floor(nowValue('growth').tick)));
     $('info').textContent =
@@ -4694,7 +5557,8 @@ function refresh() {
 function fit() {
   const s = $('stage'),
     a = sc.size[0] / sc.size[1],
-    w = Math.max(1, Math.min(s.clientWidth, s.clientHeight * a));
+    pad = innerWidth > 860 && !document.body.classList.contains('wide') ? 24 : 0,
+    w = Math.max(1, Math.min(s.clientWidth - pad, (s.clientHeight - pad) * a));
   $('frame').style.width = `${w}px`;
   $('frame').style.height = `${w / a}px`;
   const d = Math.min(devicePixelRatio || 1, 2),
@@ -4707,9 +5571,29 @@ function fit() {
       dirty = true;
     }
 }
+// сколько занимает кадр, сглаженно: сборка клеток на процессоре, отрисовка на видеокарте, промежуток между кадрами
+const speed = {};
+const ms = (v) => v.toFixed(v < 10 ? 1 : 0).replace('.', ',');
 function paint() {
   const S = stateAt(sc, time, over);
+  const from = performance.now();
   lastCam = R.render(gl, S);
+  if (!speed.wait) {
+    speed.wait = true;
+    const cells = R.cellsMs;
+    g.dev.queue.onSubmittedWorkDone().then(
+      () => {
+        const add = (k, v) => (speed[k] = speed[k] === undefined ? v : speed[k] * 0.9 + v * 0.1);
+        add('cells', cells);
+        add('draw', Math.max(0, performance.now() - from - cells));
+        speed.wait = false;
+        $('speed').textContent =
+          `кадр: клетки ${ms(speed.cells)}, отрисовка ${ms(speed.draw)} мс` +
+          (playing && speed.gap ? `, ${Math.round(1000 / speed.gap)} к/с` : '');
+      },
+      () => {},
+    );
+  }
   const o = $('over'),
     c = o.getContext('2d');
   c.clearRect(0, 0, o.width, o.height);
@@ -4751,10 +5635,12 @@ function plane(c, cut) {
   }
 }
 function frame(t) {
-  const dt = Math.min(0.1, (t - last) / 1000 || 0);
+  const gap = t - last;
+  const dt = Math.min(0.1, gap / 1000 || 0);
   last = t;
   if (rec && !busy) {
     if (playing) {
+      if (t > 0 && gap < 5000) speed.gap = speed.gap ? speed.gap * 0.95 + gap * 0.05 : gap;
       time += dt;
       if (time >= sc.length) {
         time = sc.length;
@@ -4870,7 +5756,7 @@ $('pic').onchange = async (e) => {
     delete over.back;
     edited();
   } catch {
-    $('pick').textContent = 'Не картинка, выбери другую';
+    if ($('pick')) $('pick').textContent = 'Не картинка, выбери другую';
   }
 };
 
@@ -4955,7 +5841,7 @@ $('dgo').onclick = async () => {
     $('dvid').src = URL.createObjectURL(film);
     dialogState('done');
     $('dsay').textContent =
-      `Готово: ${(film.size / 1048576).toFixed(1)} МБ.` +
+      `Готово: ${(film.size / 1048576).toFixed(1)} МБ. На кадр ${ms(out.ms.all)} мс: клетки ${ms(out.ms.cells)}, отрисовка ${ms(out.ms.draw)}, сжатие и остальное ${ms(out.ms.rest)}.` +
       (out.codec.startsWith('avc')
         ? ''
         : ' Браузер записал его кодеком VP9 или AV1, QuickTime такой файл может не открыть. Chrome и VLC откроют.');
@@ -4989,7 +5875,16 @@ addEventListener('keydown', (e) => {
   if (ctrl && e.code === 'KeyZ') (e.shiftKey ? $('redo') : $('undo')).click();
   else if (ctrl && e.code === 'KeyY') $('redo').click();
   else if (ctrl || e.altKey) return;
-  else if (e.code === 'Space' && e.target.tagName !== 'BUTTON') $('play').click();
+  else if (e.code === 'Space' && !e.target.matches('button, summary')) $('play').click();
+  else if (e.code === 'KeyF') wide();
+  else if (e.code === 'Escape' && document.body.classList.contains('wide')) wide(false);
+  else if (e.code === 'Digit1') $('tcam').click();
+  else if (e.code === 'Digit2') $('tcut').click();
+  else if (e.code === 'Home') $('home').click();
+  else if (e.code === 'End') $('end').click();
+  else if (e.key === '?') $('help').click();
+  else if ((e.code === 'ArrowUp' || e.code === 'ArrowDown') && e.target.type !== 'range')
+    jump(e.code === 'ArrowUp' ? -1 : 1);
   else if (e.code === 'KeyK') putKeys(Object.keys(over));
   else if (e.code === 'Delete' || e.code === 'Backspace') removeKey();
   else if ((e.code === 'ArrowLeft' || e.code === 'ArrowRight') && e.target.type !== 'range') {
@@ -4998,6 +5893,39 @@ addEventListener('keydown', (e) => {
   } else return;
   e.preventDefault();
 });
+
+// ---------- значки, подсказки, справка ----------
+for (const b of document.querySelectorAll('[data-i]')) setIcon(b, b.dataset.i);
+$('keys').innerHTML = KEYS.map(([k, t]) => `<dt>${k}</dt><dd>${t}</dd>`).join('');
+$('help').onclick = () => $('hdlg').showModal();
+$('hclose').onclick = () => $('hdlg').close();
+$('stat').onclick = () => ($('speed').hidden = !$('speed').hidden);
+// после щелчка мышью кнопка отдаёт фокус, чтобы пробел всегда был пуском
+document.addEventListener('click', (e) => {
+  if (e.detail && !document.querySelector('dialog[open]')) e.target.closest?.('button')?.blur();
+});
+let tipWait = 0;
+function hideTip() {
+  clearTimeout(tipWait);
+  $('tip').hidden = true;
+}
+document.addEventListener('pointerover', (e) => {
+  hideTip();
+  const el = e.target.closest?.('[data-tip]');
+  if (!el || e.pointerType === 'touch' || e.buttons) return;
+  tipWait = setTimeout(() => {
+    if (!el.isConnected) return;
+    const t = $('tip'),
+      b = el.getBoundingClientRect();
+    t.textContent = el.dataset.tip;
+    t.hidden = false;
+    const x = b.left + b.width / 2 - t.offsetWidth / 2,
+      y = b.bottom + 8;
+    t.style.left = `${Math.max(8, Math.min(innerWidth - t.offsetWidth - 8, x))}px`;
+    t.style.top = `${y + t.offsetHeight > innerHeight - 8 ? b.top - t.offsetHeight - 8 : y}px`;
+  }, 400);
+});
+document.addEventListener('pointerdown', hideTip, true);
 
 // ---------- запуск ----------
 (async () => {
@@ -5022,8 +5950,11 @@ addEventListener('keydown', (e) => {
   sc = parseScenario(current);
   panel();
   refresh();
+  let wide0 = 0;
   new ResizeObserver(() => {
     dirty = true;
+    if ($('ruler').clientWidth !== wide0) timeline();
+    wide0 = $('ruler').clientWidth;
     headAt();
   }).observe($('time'));
   try {
