@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>Цена изобретения в поколениях</title><meta name="description" content="Сколько поколений эволюция тратит на новую функцию. Прямо на странице можно вырастить мьютекс из генов."><link rel="canonical" href="https://elqver.github.io/morphogenesis/evolution/"><meta property="og:type" content="website"><meta property="og:locale" content="ru_RU"><meta property="og:title" content="Цена изобретения в поколениях"><meta property="og:description" content="Сколько поколений эволюция тратит на новую функцию. Прямо на странице можно вырастить мьютекс из генов."><meta property="og:url" content="https://elqver.github.io/morphogenesis/evolution/"><meta property="og:image" content="https://elqver.github.io/morphogenesis/previews/evolution.jpg"><meta name="twitter:card" content="summary_large_image">
+
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Geologica:wght@400;600;800&family=Golos+Text:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a2226);--ink:light-dark(#07272c,#e8f7f7);--sea:light-dark(#67c5ca,#0f4a50);--pale:light-dark(#e3f5f5,#10333a);--sun:#f2e51d;--hot:light-dark(#d81e55,#ff7a9d);--rose:#f74370;--line:light-dark(#07272c33,#e8f7f733);--on:#07272c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:60px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Golos Text",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(36px,4.6vw,68px) max(5vw,16px)}.in{max-width:1180px;margin:auto}
+.sea{background:var(--sea)}.pale{background:var(--pale)}
+h1,h2,h3,.big{font-family:Geologica,"Golos Text",sans-serif;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,4.7vw,52px);font-weight:800}h2{font-size:clamp(25px,3vw,36px);font-weight:800;margin-bottom:18px}h3{font-size:19px;font-weight:600;line-height:1.25;margin:14px 0 6px}
+p{margin:0 0 13px;max-width:68ch}a{color:inherit;text-underline-offset:3px}figure{margin:0}canvas,svg{display:block;width:100%}
+figcaption,.note{font-size:14.5px;line-height:1.45;margin-top:12px;max-width:78ch}
+:focus-visible{outline:3px solid var(--rose);outline-offset:3px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px 56px;align-items:center}.top{align-items:start}.wide{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
+.hero{padding-block:clamp(22px,3vw,44px)}.hero p{font-size:19px;margin:18px 0}
+#tis{aspect-ratio:1.12;border-radius:20px;background:#07272c;cursor:pointer;touch-action:manipulation}
+nav{border-bottom:1px solid var(--line);background:var(--bg)}nav div{display:flex;gap:26px;overflow-x:auto;white-space:nowrap;padding:0 max(5vw,16px)}nav a{flex:none;padding:12px 0;font-size:15px;text-decoration:none}nav a:hover{text-decoration:underline}
+@media(min-width:900px){nav{position:sticky;top:0;z-index:2}}
+.four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px;margin-top:26px}.four svg{aspect-ratio:1.25;background:#07272c;border-radius:16px}.four p{font-size:15.5px;line-height:1.45;margin:0}
+.time{position:relative;margin:112px 0 104px}.strip{position:relative;display:flex;height:64px;color:var(--on);font-size:14px}.strip span{padding:6px 8px;overflow:hidden;white-space:nowrap}
+.pin{position:absolute;font-size:14.5px;line-height:1.3;border-left:2px solid var(--ink);padding:0 0 0 8px;width:230px}.pin b{display:block}.pin i{position:absolute;left:-2px;height:12px;background:var(--ink)}
+.up{bottom:100%;padding-bottom:16px}.dn{top:100%;padding-top:16px}.up i{bottom:0}.dn i{top:0}.rt{border-left:0;border-right:2px solid var(--ink);text-align:right;padding:0 8px 0 0}.rt i{left:auto;right:-2px}.up.pin{padding-bottom:16px}.dn.pin{padding-top:16px}
+.r{display:grid;grid-template-columns:minmax(0,330px) minmax(0,1fr);gap:2px 20px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.r small{display:block;font-size:14px;line-height:1.35}
+.b{display:flex;align-items:center;gap:10px}.b i{height:28px;border-radius:0 6px 6px 0;flex:none}.b b{white-space:nowrap;font-family:Geologica,sans-serif}
+.k1{background:var(--rose)}.k2{background:#f2c51d}.k3{background:light-dark(#2c8d95,#67c5ca)}
+.keys{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:15px;margin:4px 0 16px}.keys i{display:inline-block;width:14px;height:14px;border-radius:3px;margin-right:7px;vertical-align:-2px}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px 40px;margin:22px 0}.big{font-size:clamp(30px,4vw,46px);font-weight:800;display:block;margin-bottom:6px}.facts p{font-size:16px;margin:0}
+.f{font:500 21px/1.6 Cambria,"STIX Two Math",Georgia,serif;background:var(--sun);color:var(--on);padding:10px 18px;border-radius:10px;display:inline-block;max-width:100%;margin:4px 0 16px}
+label{display:block;margin:0 0 14px;font-weight:500}label output{float:right;font-family:Geologica,sans-serif;font-weight:800}input[type=range]{width:100%;height:32px;accent-color:var(--hot);margin:0}
+.seg{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}button{font:600 16px "Golos Text",sans-serif;min-height:44px;padding:8px 18px;border:2px solid var(--ink);border-radius:10px;background:none;color:var(--ink);cursor:pointer}button[aria-pressed=true],.go{background:var(--sun);color:var(--on);border-color:var(--on)}button:hover{text-decoration:underline}
+.map{display:grid;grid-template-columns:74px repeat(6,minmax(0,1fr));gap:4px;text-align:center;font-size:14px}.map>div{border-radius:7px;padding:9px 2px;line-height:1.2;color:var(--on)}.map .h{color:var(--ink);padding:6px 2px;align-self:center}.map b{display:block;font:800 clamp(13px,1.9vw,20px)/1.2 Geologica,sans-serif}.map .best{outline:3px solid var(--ink);outline-offset:-3px}.map span{font-size:13px}
+ol.rec{list-style:none;padding:0;margin:22px 0 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 56px}ol.rec p{margin:0}
+.src{columns:2;column-gap:56px;font-size:15px;padding-left:24px}.src li{break-inside:avoid;margin-bottom:9px}sup{line-height:0;font-size:12px}sup a{text-decoration:none;font-weight:600}
+#log{min-height:3.2em;font-size:16px}.genes{font-size:15.5px;margin:0;padding-left:20px}
+@media(max-width:860px){.two,.wide{grid-template-columns:minmax(0,1fr)}.hero figure{order:-1}.four{grid-template-columns:1fr 1fr}.facts,ol.rec{grid-template-columns:minmax(0,1fr)}.src{columns:1}}
+@media(max-width:600px){.r{grid-template-columns:minmax(0,1fr)}.time{margin:14px 0 0}.pin{position:static;width:auto;border:0;padding:12px 0 0!important;text-align:left}.pin i{display:none}.strip{height:52px;font-size:13px}.map{grid-template-columns:44px repeat(6,minmax(0,1fr));gap:3px}.map span{display:none}.four{gap:22px 16px}}
+</style></head><body>
+<header class="band sea hero"><div class="in two"><div><h1>Сколько поколений стоит изобретение</h1>
+<p>В опытах от сотни до десятков тысяч. Главное, можно ли собрать новое из того, что в геноме уже лежит. Для древних изобретений точного числа не знает никто.</p>
+<p>А запас в геноме помогает, если держать число мутаций в разумных пределах. Я проверил это на мьютексе из генов: прогнал 816 эволюций.</p>
+<button class="go" id="again">Перемешать ткань</button></div>
+<figure><canvas id="tis" role="img" aria-label="Ткань из шестиугольных клеток, в которой сами собой выделяются отдельные вожаки"></canvas><figcaption>Это и есть живой мьютекс. Каждая клетка мешает соседям стать вожаком, и вожаки расходятся сами. Нажмите на жёлтую клетку, чтобы её убить: место займёт одна из соседок.</figcaption></figure></div></header>
+<nav aria-label="Разделы"><div><a href="#mutex">Мьютексы в природе</a><a href="#time">Когда появились</a><a href="#price">Цена в поколениях</a><a href="#spare">Запас</a><a href="#rate">Сколько мутировать</a><a href="#own">Наш опыт</a><a href="#us">Что взять себе</a><a href="#src">Источники</a></div></nav>
+<main>
+<section class="band" id="mutex"><div class="in"><h2>Мьютексы в живом есть, и они разные</h2>
+<p>Задача та же, что у потоков: претенденты одинаковые, а ресурс должен достаться одному. Общий приём такой: кто вырвался вперёд, глушит остальных. Случайный шум решает, кто именно вырвется.</p>
+<div class="four" id="four"></div>
+<p class="note">Самый маленький генный мьютекс люди собрали сами: два репрессора глушат друг друга, и клетка помнит, кто победил. Условий два: хотя бы один должен глушить резко, а не плавно, и силы должны быть примерно равны.<sup><a href="#s5">5</a></sup> Из шести собранных вариантов один не заработал как раз из-за перекоса сил.</p>
+</div></section>
+
+<section class="band pale" id="time"><div class="in"><h2>Точного числа лет до мьютекса никто не знает</h2>
+<p>Гены не оставляют окаменелостей. Видно только, у каких ветвей дерева жизни механизм уже есть, а у каких нет. Поэтому дата всегда выглядит как окно, и окна широкие.</p>
+<div class="time" id="tl"></div>
+<div class="two top"><div><p>Лучше всего изучен Notch, тот самый механизм с картинки наверху. Из 22 его деталей 13 нашлись и вне животных. Сам рецептор и его сигнал Delta есть только у животных, и у их общего предка система, видимо, уже работала.<sup><a href="#s6">6</a></sup> То есть больше половины деталей лежало на складе до изобретения.</p></div>
+<div><p>Моя прикидка масштаба: окно в 100 миллионов лет вмещает 10<sup>8</sup> поколений, если поколение длится год, и почти 4·10<sup>10</sup>, если день. Это верхняя граница поиска. Сколько из этого времени ушло на сам замок, по геномам не видно. Дальше смотрим туда, где поколения считали поштучно.</p></div></div>
+</div></section>
+
+<section class="band" id="price"><div class="in"><h2>В опытах новое появляется за сотни и тысячи поколений</h2>
+<p>Шкала логарифмическая: каждый равный шаг вправо умножает число поколений.</p>
+<div class="keys"><span><i class="k1"></i>живые клетки</span><span><i class="k2"></i>компьютерная эволюция</span><span><i class="k3"></i>расчёт на бумаге</span></div>
+<div id="bars"></div>
+<div class="two top" style="margin-top:34px"><div><h3>Дёшево: переключить готовое</h3>
+<p>У бактерии удалили главный включатель жгутика. За 96 часов они снова поплыли: хватило двух мутаций, которые перенаправили на жгутик регулятор азотного обмена, дальний родственник потерянного.<sup><a href="#s12">12</a></sup> За счёт азота, кстати: мутанты стали хуже расти на аммонии.</p>
+<p>Включатель для гена вообще легко получить из мусора. Из 40 случайных кусков ДНК четыре сразу работали как промотор, а ещё 23 заработали после одной замены.<sup><a href="#s13">13</a></sup></p></div>
+<div><h3>Дорого: нужны шаги, за которые не платят</h3>
+<p>Кишечная палочка научилась есть цитрат на воздухе к поколению 31 500, и только в одной популяции из 12.<sup><a href="#s10">10</a></sup> Сначала подготовка из минимум двух мутаций, потом удача: удвоенный кусок ДНК поставил ген цитрата под чужой включатель. Потом доводка, до девяти копий этого куска.<sup><a href="#s11">11</a></sup></p>
+<p>В Avida, где эволюционируют программы, сложную операцию EQU нашли 23 популяции из 50. Когда награду за промежуточные операции убрали, не нашла ни одна из 50.<sup><a href="#s9">9</a></sup></p></div></div>
+<p style="margin-top:18px">Размер популяции важен не меньше поколений. Если нужны две заранее заданные мутации в одном месте, мухам хватает нескольких миллионов лет, а у людей расчёт даёт больше 100 миллионов: людей было слишком мало.<sup><a href="#s14">14</a></sup> На деле подходит обычно не одна заданная пара, а много разных, поэтому жизнь быстрее этой оценки.</p>
+</div></section>
+
+<section class="band sea" id="spare"><div class="in"><h2>Запас помогает искать, но сам по себе ничего не изобретает</h2>
+<div class="facts" id="facts"></div>
+<p>Из этого складывается картина. Копия гена полезна сразу, если нужно больше белка. Отбор тогда бережёт копии, и у них есть время разойтись. Копия «про запас» живёт недолго: её быстрее ломает, чем улучшает.</p>
+<p>Устойчивость тоже двоякая. Расчёт показывает, что быстрее всего приспосабливаются системы со средней устойчивостью.<sup><a href="#s20">20</a></sup> Если ломается всё, пробовать нельзя. Если не меняется ничего, отбору не из чего выбирать.</p>
+</div></section>
+
+<section class="band" id="rate"><div class="in"><h2>Считать надо попадания в рабочую часть</h2>
+<div class="two top"><div>
+<p>Пусть на потомка приходится в среднем U мутаций, а доля рабочих генов равна h. Тогда рабочая часть остаётся нетронутой у такой доли детей:</p>
+<div class="f">P = e<sup>−U·h</sup></div>
+<p>Отсюда ловушка. Если мутации заданы на весь геном, пустой запас принимает удары на себя. Если на каждый ген, как в природе на каждую букву ДНК, запас просто добавляет новых ударов, а рабочей части легче не становится. Переключите и сравните.</p>
+<div class="seg" id="mode"><button aria-pressed="true" id="per-genome">На весь геном</button><button aria-pressed="false" id="per-gene">На каждый ген</button></div>
+<label>Рабочих генов <output id="oW"></output><input type="range" id="W" min="2" max="60" value="16"></label>
+<label>Генов в запасе <output id="oS"></output><input type="range" id="S" min="0" max="68" value="48"></label>
+<label><span id="lU">Мутаций на потомка</span> <output id="oU"></output><input type="range" id="U" min="0" max="40" value="20"></label></div>
+<figure><canvas id="kids" role="img" aria-label="Двадцать четыре потомка, у каждого отмечены попавшие мутации"></canvas>
+<figcaption><b id="kt"></b><br>Каждая строка это потомок. Слева рабочие гены, справа запас. Розовым отмечены удары по рабочей части, чёрным или белым по запасу.</figcaption></figure></div>
+<p style="margin-top:22px">Природа держится той же логики. У микробов выходит порядка 0,003 мутации на геном за деление, хотя длина геномов различается сильно, и у отдельных видов значение выше.<sup><a href="#s15">15</a></sup> У ребёнка человека около 70 новых мутаций,<sup><a href="#s16">16</a></sup> но у многоклеточных белки кодирует меньше 5 % генома.<sup><a href="#s17">17</a></sup> В моделях, где размер генома свободен, частые мутации сами выгоняют лишнюю ДНК: доля запаса зависит от произведения размера популяции на частоту мутаций.<sup><a href="#s18">18</a></sup> В генетических алгоритмах старый совет такой же: примерно одна мутация на геном, при жёстком отборе две или три.<sup><a href="#s19">19</a></sup></p>
+</div></section>
+
+<section class="band pale" id="own"><div class="in"><h2>Наш опыт: запас ускорил изобретение мьютекса в десятки раз</h2>
+<p>Две одинаковые клетки, восемь белков, гены с одним условием, как в нашем языке генома. Вначале работает один ген «всегда будь вожаком», остальное молчит. Отбор требует: вожак ровно один и всё время один и тот же. Сто геномов в поколении, предел 2000 поколений, по 24 запуска на клетку карты.</p><p>Если требовать, чтобы находка потом не терялась, лучшие числа по строкам такие: 1668, 443, 208, 103 и 28 поколений. Чем больше запас, тем больше мутаций можно себе позволить.</p>
+<div class="two top wide"><figure><div class="map" id="map"></div><figcaption>Крупно: сколько поколений нужно, чтобы замок нашла половина запусков. Прочерк: за 2000 поколений нашли меньше половины. Мелко: сколько запусков из 24 нашли. Чем желтее, тем лучше популяция держит найденное ещё 150 поколений, чем розовее, тем быстрее теряет. Рамкой отмечен самый быстрый столбец среди тех, где удержание не ниже 0,7.</figcaption></figure>
+<div><figure><svg id="sc" height="290" role="img" aria-label="Удержание найденного мьютекса падает с ростом числа вредных ударов на потомка"></svg><figcaption>Те же 30 клеток карты, но по горизонтали вредные удары на потомка: U, умноженное на измеренную долю вредных мутаций. Геномы разного размера ложатся примерно на одну кривую. До 0,5 удара изобретение держится.</figcaption></figure></div></div>
+<div class="two top" style="margin-top:34px"><div><h3>Вырастить мьютекс самому</h3>
+<p>Это тот же опыт, он идёт прямо в странице. Попробуйте 4 гена, а потом 64.</p>
+<div class="seg" id="Ls" aria-label="Генов в геноме"></div><div class="seg" id="Us" aria-label="Мутаций на потомка"></div>
+<button class="go" id="run">Запустить эволюцию</button></div>
+<figure><canvas id="live" style="aspect-ratio:2.4" role="img" aria-label="Оценка лучшего генома по поколениям"></canvas><p id="log" aria-live="polite" style="margin-top:10px"></p><ul class="genes" id="genes"></ul></figure></div>
+<p class="note"><b>Где это может обманывать.</b> Задача маленькая: среди геномов из 64 случайных генов готовый замок попадается примерно раз на 750, а из 4 генов раз на 75 000. Поэтому в правом столбце работает почти слепой перебор, и он быстро находит, но плохо хранит. Для формы целого организма удачные геномы намного реже, и сдвигать столбец вправо так смело нельзя. Уверенно переносить можно правило про вредные удары, а не сами числа поколений.</p>
+</div></section>
+
+<section class="band" id="us"><div class="in"><h2>Что я бы взял в наш геном</h2>
+<ol class="rec">
+<li><h3>Молчащий запас держать всегда</h3><p>Предел в 128 генов подходит. Ушной раковине по бумажному расчёту нужно около 57, значит, больше половины мест остаётся на пробы.</p></li>
+<li><h3>Мутации считать на потомка, а не на байт</h3><p>Иначе запас перестаёт защищать. Начать с одной: при 57 рабочих генах из 128 это почти полудара по рабочей части.</p></li>
+<li><h3>Подстраивать частоту по сломанным детям</h3><p>Движок сам мерит, сколько потомков стало заметно хуже родителя. Держать около 40 %: это и есть полудара, 1 − e<sup>−0,5</sup>. Если больше, мутаций слишком много.</p></li>
+<li><h3>Копию гена делать выключенной</h3><p>Включённая копия меняет дозу сразу, выключенная даёт черновик. Мутация «выключатель» потом пустит его в дело. Включённые копии я проверил ещё в 96 запусках: геном из 8 генов они ускорили в 3–6 раз, геном из 32 генов нет.</p></li>
+<li><h3>Платить за полпути</h3><p>Для мьютекса полпути это «вожаков стало меньше», а не только «ровно один». Без таких наград Avida получила 0 из 50.</p></li>
+<li><h3>Давать больше попыток</h3><p>В документе о языке отбор не нашёл запрет для червя: там было 60 поколений по 8 потомков, то есть около 480 проб на запуск. Здесь даже лучший безопасный вариант потратил около 2800. Похоже, мы остановились слишком рано.</p></li>
+</ol></div></section>
+
+<section class="band pale" id="src"><div class="in"><h2>Источники</h2><ol class="src" id="refs"></ol>
+<p class="note">Числа взяты из текста статей, кроме трёх мест. Возраст Xist сами авторы называют предварительным. Для пункта 16 я видел только редакционную сводку, для пункта 17 запись в базе BioNumbers. Перевод лет в поколения и советы для нашего генома мои.</p></div></section>
+</main>
+<script>// Тот же опыт, что и в прогонах для карты: две клетки, один замок. Числа совпадают с программой на C.
+const NP=8,TICKS=100,GL=5,SP=[0,.33,.3,.2,0,0,0,0],DC=[.4,.1,.15,.3,.4,.4,.1,.03],MK=[1,.3,.3,.4,1,1,.2,.1],NM=['вожак','дальний','средний','ближний','а','б','в','г'];
+const rng=q=>()=>{q=q+0x6D2B79F5|0;let t=Math.imul(q^q>>>15,1|q);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+class Pair{ // две одинаковые клетки, соседки по кольцу
+  constructor(G,R){this.R=R;this.v=new Float64Array(2*NP);this.w=new Float64Array(2*NP);this.m=new Float64Array(2*NP);const on=[];for(let i=0;i<G.length;i+=GL)if(G[i])on.push(G[i+1],G[i+2],G[i+3],G[i+4]/255);this.on=on}
+  step(){const{on,v,w,m,R}=this,n=on.length;
+    for(let c=0;c<2;c++){if(R()>.15)continue;const b=c*NP;m.fill(0,b,b+NP); // клетки перечитывают геном не в ногу
+      for(let i=0;i<n;i+=4){const z=v[b+on[i+1]],s=on[i+2];if(s===0||(s===1?z>on[i+3]:z<on[i+3]))m[b+on[i]]=MK[on[i]]}}
+    for(let c=0;c<2;c++){const b=c*NP,o=(1-c)*NP;for(let k=0;k<NP;k++)w[b+k]=Math.min(1,(v[b+k]+SP[k]*(v[o+k]+v[o+k]-2*v[b+k]))*(1-DC[k])+m[b+k])}
+    this.v=w;this.w=v}
+}
+function score(G,seed,trials){let sum=0;const T=TICKS/2;
+  for(let t=0;t<trials;t++){const s=new Pair(G,rng(seed+t*977|0));let a=0,n0=0,n1=0;
+    for(let i=0;i<TICKS;i++){s.step();if(i<T)continue;const x=s.v[0]>.5,y=s.v[NP]>.5;n0+=x;n1+=y;if(x||y)a+=x&&y?.5:1}
+    sum+=a/T*(.5+.5*Math.max(n0,n1)/T)}
+  return sum/trials}
+function mutate(G,L,R){const P=n=>R()*n|0,i=P(L)*GL,k=R();
+  if(k<.15)G[i]^=1;else if(k<.3)G[i+1]=P(NP);else if(k<.45)G[i+2]=P(NP);else if(k<.55)G[i+3]=1+P(2);
+  else if(k<.85)G[i+4]=Math.max(1,Math.min(254,G[i+4]+Math.trunc((R()-.5)*100)));
+  else{const j=P(L)*GL;G.copyWithin(j,i,i+GL)}}
+class Evo{ // сто геномов по L генов, в среднем U мутаций на потомка
+  constructor(L,U,seed){const R=this.R=rng(seed*7919+13|0),N=this.N=100,g=new Uint8Array(L*GL);Object.assign(this,{L,U,seed,gen:0,ok:0});
+    const P=n=>R()*n|0;for(let i=0;i<g.length;i+=GL){g[i]=0;g[i+1]=P(NP);g[i+2]=P(NP);g[i+3]=1+P(2);g[i+4]=1+P(254)}g.set([1,0,0,0,0]);
+    this.sd=1+Math.imul(seed,1000003)|0;const f=score(g,this.sd,6);this.pop=Array.from({length:N},()=>({g,f}));this.best=this.pop[0]}
+  poisson(){const e=Math.exp(-this.U);let k=0,p=this.R();while(p>e){k++;p*=this.R()}return k}
+  step(){const{R,N,L}=this;this.gen++;
+    if(this.gen%25===0){this.sd=this.gen*131+1+Math.imul(this.seed,1000003)|0;const m=new Map();for(const o of this.pop){if(!m.has(o.g))m.set(o.g,score(o.g,this.sd,6));o.nf=m.get(o.g)}this.pop=this.pop.map(o=>({g:o.g,f:o.nf}))}
+    const next=[];let best=null;
+    for(let i=0;i<N;i++){const a=this.pop[R()*N|0],b=this.pop[R()*N|0],p=a.f>=b.f?a:b;let k=this.poisson(),c=p;
+      if(k){const g=p.g.slice();while(k--)mutate(g,L,R);c={g,f:score(g,this.sd,6)}}
+      next.push(c);if(!best||c.f>best.f)best=c}
+    this.pop=next;this.best=best;if(best.f>.7&&this.gen%5===0)this.ok=score(best.g,777777,40);return this.ok>=.8}
+}
+</script>
+<script>{
+const $=i=>document.getElementById(i),css=(e,p)=>getComputedStyle(e)[p],calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const DATA=[{"L": 4, "U": 0.1, "med": 1667.5, "found": 13, "hold": 0.838, "harm": 0.489}, {"L": 4, "U": 0.3, "med": 0, "found": 10, "hold": 0.802, "harm": 0.502}, {"L": 4, "U": 1, "med": 0, "found": 6, "hold": 0.587, "harm": 0.521}, {"L": 4, "U": 3, "med": 0, "found": 9, "hold": 0.412, "harm": 0.412}, {"L": 4, "U": 10, "med": 1740.0, "found": 13, "hold": 0.158, "harm": 0.458}, {"L": 4, "U": 30, "med": 0, "found": 4, "hold": 0.045, "harm": 0.419}, {"L": 8, "U": 0.1, "med": 0, "found": 9, "hold": 0.824, "harm": 0.316}, {"L": 8, "U": 0.3, "med": 1162.5, "found": 16, "hold": 0.806, "harm": 0.317}, {"L": 8, "U": 1, "med": 442.5, "found": 20, "hold": 0.702, "harm": 0.323}, {"L": 8, "U": 3, "med": 455.0, "found": 20, "hold": 0.493, "harm": 0.223}, {"L": 8, "U": 10, "med": 377.5, "found": 23, "hold": 0.339, "harm": 0.226}, {"L": 8, "U": 30, "med": 287.5, "found": 24, "hold": 0.146, "harm": 0.214}, {"L": 16, "U": 0.1, "med": 0, "found": 11, "hold": 0.903, "harm": 0.198}, {"L": 16, "U": 0.3, "med": 720.0, "found": 22, "hold": 0.855, "harm": 0.186}, {"L": 16, "U": 1, "med": 207.5, "found": 24, "hold": 0.781, "harm": 0.197}, {"L": 16, "U": 3, "med": 132.5, "found": 24, "hold": 0.663, "harm": 0.156}, {"L": 16, "U": 10, "med": 142.5, "found": 24, "hold": 0.431, "harm": 0.12}, {"L": 16, "U": 30, "med": 47.5, "found": 24, "hold": 0.313, "harm": 0.133}, {"L": 32, "U": 0.1, "med": 0, "found": 11, "hold": 0.908, "harm": 0.134}, {"L": 32, "U": 0.3, "med": 700.0, "found": 22, "hold": 0.801, "harm": 0.125}, {"L": 32, "U": 1, "med": 255.0, "found": 24, "hold": 0.843, "harm": 0.141}, {"L": 32, "U": 3, "med": 102.5, "found": 24, "hold": 0.74, "harm": 0.101}, {"L": 32, "U": 10, "med": 67.5, "found": 24, "hold": 0.587, "harm": 0.096}, {"L": 32, "U": 30, "med": 30.0, "found": 24, "hold": 0.435, "harm": 0.079}, {"L": 64, "U": 0.1, "med": 0, "found": 12, "hold": 0.778, "harm": 0.08}, {"L": 64, "U": 0.3, "med": 762.5, "found": 22, "hold": 0.883, "harm": 0.091}, {"L": 64, "U": 1, "med": 360.0, "found": 24, "hold": 0.835, "harm": 0.096}, {"L": 64, "U": 3, "med": 147.5, "found": 24, "hold": 0.792, "harm": 0.086}, {"L": 64, "U": 10, "med": 27.5, "found": 24, "hold": 0.709, "harm": 0.057}, {"L": 64, "U": 30, "med": 30.0, "found": 24, "hold": 0.497, "harm": 0.051}];
+const ref=n=>`<sup><a href="#s${n}">${n}</a></sup>`;
+// источники
+$('refs').innerHTML=[
+['Выбор одной клетки из двух у червя, Notch, 2019','https://pmc.ncbi.nlm.nih.gov/articles/PMC6759384'],
+['Узор гетероцист: HetR и PatS','https://pmc.ncbi.nlm.nih.gov/articles/PMC6160991'],
+['Один нейрон, один обонятельный рецептор: McClintock, 2010','https://pmc.ncbi.nlm.nih.gov/articles/PMC2885747'],
+['Переключатель фага лямбда с чужим репрессором, 2004','https://pmc.ncbi.nlm.nih.gov/articles/PMC515287'],
+['Искусственный генный тумблер: Gardner, Cantor, Collins, 2000','https://www.doi.org/10.1038/35002131'],
+['Происхождение пути Notch, 2009','https://pmc.ncbi.nlm.nih.gov/articles/PMC2770060'],
+['Возраст животных и его неопределённость: dos Reis и др., 2015','https://pmc.ncbi.nlm.nih.gov/articles/PMC4651906/'],
+['История цианобактерий: Tomitani и др., 2006','https://pmc.ncbi.nlm.nih.gov/articles/PMC1459374'],
+['Сложные функции у цифровых организмов: Lenski и др., 2003','https://www.nature.com/articles/nature01568'],
+['Цитрат у кишечной палочки: Blount и др., 2008','https://pmc.ncbi.nlm.nih.gov/articles/PMC2430337'],
+['Геномы той же линии: Blount и др., 2012','https://pmc.ncbi.nlm.nih.gov/articles/PMC3461117'],
+['Возвращение жгутика: Taylor и др., 2015','https://eprints.whiterose.ac.uk/91020'],
+['Промоторы из случайной ДНК: Yona, Alm, Gore, 2018','https://pmc.ncbi.nlm.nih.gov/articles/PMC5906472/'],
+['Ожидание двух мутаций: Durrett, Schmidt, 2008','https://pmc.ncbi.nlm.nih.gov/articles/PMC2581952'],
+['Частота мутаций и размер генома: Sung и др., 2012','https://pmc.ncbi.nlm.nih.gov/articles/PMC3494944'],
+['Новые мутации у 1548 исландских семей: Jónsson и др., 2017','https://www.nature.com/articles/nature24018.pdf'],
+['Доля кодирующей ДНК, BioNumbers по Lynch и Marinov, 2015','https://bionumbers.hms.harvard.edu/bionumber.aspx?id=112120'],
+['Размер популяции, мутации и лишняя ДНК в модели Aevol, 2024','https://academic.oup.com/gbe/article/16/12/evae250/7905804'],
+['Как выбирать частоту мутаций в генетическом алгоритме: Ochoa, 2002','https://www.cs.stir.ac.uk/~goc/papers/SettingMutRateGECCO02.pdf'],
+['Устойчивость может ускорять приспособление: Draghi и др., 2010','https://pmc.ncbi.nlm.nih.gov/articles/PMC3071712'],
+['Прямая проверка гипотезы Оно, eLife','https://elifesciences.org/articles/97216'],
+['Новые гены в реальном времени: Näsvall и др., 2012','https://pmc.ncbi.nlm.nih.gov/articles/PMC4392837'],
+['Скрытый запас вариантов у РНК: Hayden, Ferrada, Wagner, 2011','https://www.ieu.uzh.ch/wagner/papers/Hayden_Nature_2011.pdf'],
+['Дрожжи с четырьмя наборами хромосом: Selmecki и др., 2015','https://pmc.ncbi.nlm.nih.gov/articles/PMC4497379'],
+['Коллекция Keio, выключение генов по одному: Baba и др., 2006','https://pmc.ncbi.nlm.nih.gov/articles/PMC1681482'],
+['Частота удвоений генов: Lynch, Conery, 2000','https://pubmed.ncbi.nlm.nih.gov/11073452/'],
+['Бактерии изобретают ставку на два варианта: Beaumont и др., 2009','https://link.springer.com/article/10.1038/nature08504'],
+['Генные схемы, выращенные в компьютере: François, Hakim, 2004','https://pmc.ncbi.nlm.nih.gov/articles/PMC327190'],
+['Многоклеточные дрожжи, видимые глазом: Bozdag и др., 2023','https://pmc.ncbi.nlm.nih.gov/articles/PMC10425966'],
+['Сколько нужно на глаз: Nilsson, Pelger, 1994','https://lup.lub.lu.se/record/1728468'],
+['Происхождение Xist: Elisaphenko и др., 2008','https://pmc.ncbi.nlm.nih.gov/articles/PMC2430539/']
+].map(([t,u],i)=>`<li id="s${i+1}"><a href="${u}">${t}</a></li>`).join('');
+// четыре живых мьютекса
+const Y='#f2e51d',T='#2c8d95',D='#154c53',cir=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`,bar=(x,y,a)=>`<g transform="translate(${x} ${y}) rotate(${a})" stroke="#f74370" stroke-width="4" stroke-linecap="round"><path d="M-14 0H12M12-8V8"/></g>`;
+$('four').innerHTML=[
+[cir(72,80,44,Y)+cir(72,80,16,'#07272c')+cir(168,80,25,T)+cir(168,80,9,D)+'<path d="M120 80H136M136 72V88" stroke="#f74370" stroke-width="4" stroke-linecap="round"/>','Две клетки червя','Одна станет якорной, вторая нет. В половине случаев побеждает левая, в половине правая.'+ref(1)],
+[[...Array(11)].map((_,i)=>{const x=-6+i*21,y=80+Math.sin(i*.6)*14;return i===2||i===9?'':cir(x,y,10.5,T)}).join('')+[2,9].map(i=>cir(-6+i*21,80+Math.sin(i*.6)*14,15,Y)).join('')+bar(74,54,-8)+bar(144,38,188),'Нить бактерий','Примерно каждая десятая клетка бросает фотосинтез и ловит азот. Короткий кусочек белка PatS запрещает это соседям.'+ref(2)],
+[[...Array(72)].map((_,i)=>`<rect x="${14+i%12*14.6}" y="${22+(i/12|0)*19.6}" width="10" height="15" rx="3" fill="${i===41?Y:D}"/>`).join(''),'Нейрон носа','У млекопитающих порядка тысячи генов рецепторов запаха, а нейрон включает один. Работающий рецептор глушит остальные, точный механизм ещё спорный.'+ref(3)],
+[`<path d="M100 14 134 34V72L100 92 66 72V34Z" fill="${T}"/><path d="M100 14V92M66 34 134 72M134 34 66 72" stroke="${D}" stroke-width="3"/><path d="M94 92h12v34H94z" fill="${Y}"/><path d="M96 126 62 108 48 146M104 126l34-18 14 38M98 126l-14 22M102 126l14 22" fill="none" stroke="${Y}" stroke-width="4"/>`,'Вирус лямбда','Затаиться или размножаться: белки CI и Cro борются за один участок ДНК. Cro заменили чужим репрессором, и схема осталась рабочей.'+ref(4)]
+].map(([g,h,t])=>`<div><svg viewBox="0 0 200 160" aria-hidden="true">${g}</svg><h3>${h}</h3><p>${t}</p></div>`).join('');
+// шкала времени, 2500 млн лет
+const at=m=>(2500-m)/25;
+$('tl').innerHTML=`<div class="strip">`+[['Палеопротерозой',2500,1600,'#f7839f'],['Мезопротерозой',1600,1000,'#fdb462'],['Неопротерозой',1000,539,'#fed07a'],['Палеозой',539,252,'#99c08d'],['Мезозой',252,66,'#67c5ca'],['',66,0,'#f2e51d']].map(([n,a,b,c])=>`<span style="width:${(a-b)/25}%;background:${c}">${n}</span>`).join('')+[[2450,2100],[833,650],[220,180]].map(([a,b])=>`<div style="position:absolute;bottom:0;height:9px;left:${at(a)}%;width:${(a-b)/25}%;background:#07272c"></div>`).join('')+'</div>'+
+[[2450,2100,'up','Клетки-ловцы азота у бактерий','2450–2100 млн лет назад, появились один раз',8],[833,650,'dn rt','Notch у общего предка животных','предок жил 833–650 млн лет назад',7],[220,180,'up rt','Xist, выключатель одной из двух X-хромосом','180–220 млн лет назад, собран из старого гена и мобильных элементов',31]].map(([a,b,k,h,t,n])=>{const r=k.includes('rt'),w=(a-b)/25;return`<div class="pin ${k}" style="${r?`right:${100-at(b)}%`:`left:${at(a)}%`}"><b>${h}</b>${t}${ref(n)}${n===7?' '+ref(6):''}</div>`}).join('');
+// цена
+$('bars').innerHTML=[
+['Геном с двумя режимами','бактерии сами меняют облик наугад: 9 раундов отбора, 2 линии из 12',90,'около 90',1,27],
+['Генный переключатель','собран отбором в модели, популяция около 100 схем',100,'меньше 100',2,28],
+['Генные часы','та же модель, нужны колебания',300,'несколько сотен',2,28],
+['Новый ген из старого','слабая побочная функция, копии, затем разделение труда',3000,'меньше 3000',1,22],
+['Тело, видимое глазом','дрожжи, 600 дней отбора, объём вырос в 20 000 раз',3000,'около 3000',1,29],
+['Операция EQU в Avida','23 популяции из 50, предел опыта',15873,'до 15 900',2,9],
+['Питание цитратом','кишечная палочка, 1 популяция из 12',31500,'31 500',1,10],
+['Глаз с хрусталиком','только оптика, 1829 шагов по одному проценту, нарочно медленно',363992,'364 000',3,30]
+].map(([h,t,v,l,k,n])=>`<div class="r"><div><b>${h}</b><small>${t}${ref(n)}</small></div><div class="b"><i class="k${k}" style="width:${(Math.log10(v)-1)/4.6*74}%"></i><b>${l}</b></div></div>`).join('');
+$('facts').innerHTML=[
+['3985 из 4288','генов кишечной палочки удалось выключить поодиночке, и клетка жила, хотя бы в лаборатории.'+ref(25)],
+['в 6–8 раз','быстрее приспосабливалась РНК, которой сначала дали накопить скрытые безвредные варианты.'+ref(23)],
+['в 3 раза','быстрее приспосабливались дрожжи с четырьмя наборами хромосом, чем с одним или двумя.'+ref(24)],
+['81 %','клеток с двумя копиями гена потеряли одну из них за четыре раунда мутаций. Поиск нового цвета вторая копия не ускорила.'+ref(21)],
+['1 на 100','генов удваивается за миллион лет. Большинство копий замолкает за несколько миллионов лет.'+ref(26)],
+['до 20 раз','выросла выработка белка у бактерий, когда копий слабого гена стало много. Потом копии разошлись по двум работам.'+ref(22)]
+].map(([b,t])=>`<div><span class="big">${b}</span><p>${t}</p></div>`).join('');
+// холсты в точных пикселях
+const fit=(c,h)=>{const d=Math.min(2,devicePixelRatio||1),w=c.clientWidth,H=h||c.clientHeight;c.width=w*d;c.height=H*d;const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);return[x,w,H]};
+// ткань: каждая клетка глушит соседей (модель Кольера и др. для Notch и Delta)
+const NX=17,NY=17,NC=NX*NY,De=new Float64Array(NC),No=new Float64Array(NC),nbr=[];
+for(let i=0;i<NC;i++){const x=i%NX,y=i/NX|0,o=y&1,l=[];for(const[a,b]of[[-1,0],[1,0],[o-1,-1],[o,-1],[o-1,1],[o,1]]){const X=x+a,Z=y+b;if(X>=0&&X<NX&&Z>=0&&Z<NY)l.push(Z*NX+X)}nbr.push(l)}
+const dead=new Float64Array(NC),mix=()=>{for(let i=0;i<NC;i++){De[i]=.5+Math.random()*.05;No[i]=.5;dead[i]=0}};mix();
+const tstep=()=>{const p=De.slice();for(let i=0;i<NC;i++){let s=0;for(const j of nbr[i])s+=p[j];s/=6;const s2=s*s;No[i]+=.12*(s2/(.01+s2)-No[i]);De[i]+=.12*(1/(1+100*No[i]**2*No[i]**2)-De[i]);if(dead[i]>0){dead[i]-=.012;if(dead[i]>0)De[i]=0}}};
+const tc=$('tis');let tw=1,th=1,tx;const hex=(x,y,r)=>{tx.beginPath();for(let k=0;k<6;k++){const a=Math.PI/3*k+Math.PI/6;tx.lineTo(x+r*Math.cos(a),y+r*Math.sin(a))}tx.closePath()};
+const geo=()=>{const s=Math.max(tw/(NX-.6),th/((NY-1.2)*.866));return s},pos=(i,s)=>[(i%NX+((i/NX|0)&1?.5:0)+.05)*s,((i/NX|0)*.866+.1)*s];
+const tdraw=()=>{const s=geo();tx.fillStyle='#07272c';tx.fillRect(0,0,tw,th);for(let i=0;i<NC;i++){const[x,y]=pos(i,s),v=Math.min(1,De[i]*1.1);if(dead[i]>0){hex(x,y,s*.2);tx.fillStyle='#f74370';tx.fill();continue}
+  hex(x,y,s*(.53+.05*v));const m=(a,b)=>a+(b-a)*v|0;tx.fillStyle=`rgb(${m(30,242)},${m(112,229)},${m(120,29)})`;tx.fill();
+  tx.beginPath();tx.arc(x,y,s*(.15+.05*v),0,7);tx.fillStyle=v>.5?'#07272c':'#8fdade';tx.fill()}};
+const tfit=()=>{[tx,tw,th]=fit(tc);tdraw()};const roT=new ResizeObserver(tfit);roT.observe(tc);tfit();
+for(let i=0;i<600;i++)tstep();tdraw();if(!calm){let on=true;const ioT=new IntersectionObserver(e=>on=e[0].isIntersecting);ioT.observe(tc);const loop=()=>{if(on){tstep();tdraw()}requestAnimationFrame(loop)};loop()}
+const settle=()=>{if(calm){for(let i=0;i<600;i++)tstep();tdraw()}};
+tc.addEventListener('click',e=>{const s=geo();let b=-1,m=1e9;for(let i=0;i<NC;i++){const[x,y]=pos(i,s),d=(x-e.offsetX)**2+(y-e.offsetY)**2;if(d<m){m=d;b=i}}dead[b]=1;De[b]=0;settle()});
+$('again').onclick=()=>{mix();settle()};
+// калькулятор
+let gene=false;const uv=()=>+(gene?.002*10**(+$('U').value/20):.1*10**(+$('U').value/20)).toPrecision(2),ru=x=>String(x).replace('.',',');
+const kids=()=>{const Wn=+$('W').value,Sn=+$('S').value,L=Wn+Sn,u=uv(),U=gene?u*L:u,hit=U*Wn/L;$('oW').textContent=Wn;$('oS').textContent=Sn;$('oU').textContent=ru(u);$('lU').textContent=gene?'Мутаций на ген':'Мутаций на потомка';
+  $('kt').textContent=`Нетронутая рабочая часть у ${Math.round(100*Math.exp(-hit))} % детей. На рабочую часть ${ru(+hit.toFixed(2))} удара, на пробы в запасе ${ru(+(U-hit).toFixed(2))}.`;
+  const[x,w,h]=fit($('kids'),380),R=rng(5),rh=h/24,gw=w/L,ink=css(document.body,'color');
+  for(let r=0;r<24;r++){const e=Math.exp(-U);let k=0,p=R();while(p>e){k++;p*=R()}const m=new Set;while(k--)m.add(R()*L|0);
+    for(let g=0;g<L;g++){x.fillStyle=m.has(g)?(g<Wn?'#f74370':ink):g<Wn?'#2c8d95':'#67c5ca66';const big=m.has(g)?1:0;x.fillRect(g*gw+.5-big,r*rh+2-big,Math.max(1,gw-1)+2*big,rh-4+2*big)}}};
+$('kids').style.height='380px';for(const i of['W','S','U'])$(i).addEventListener('input',kids);
+for(const[b,v]of[['per-genome',false],['per-gene',true]])$(b).onclick=()=>{gene=v;$('per-genome').setAttribute('aria-pressed',!v);$('per-gene').setAttribute('aria-pressed',v);kids()};
+const roK=new ResizeObserver(kids);roK.observe($('kids'));
+// карта прогонов
+const Lz=[4,8,16,32,64],Uz=[.1,.3,1,3,10,30],cell=(L,U)=>DATA.find(d=>d.L===L&&d.U===U);
+const col=h=>{const t=Math.max(0,Math.min(1,(h-.1)/.75)),m=(a,b)=>Math.round(a+(b-a)*t);return`rgb(${m(247,242)},${m(110,229)},${m(145,60)})`};
+$('map').innerHTML='<div class="h">генов</div>'+Uz.map(u=>`<div class="h"><b>${ru(u)}</b></div>`).join('')+Lz.map(L=>{const row=Uz.map(U=>cell(L,U)),ok=row.filter(d=>d.hold>=.7&&d.med),best=ok.sort((a,b)=>a.med-b.med)[0];return`<div class="h"><b>${L}</b></div>`+row.map(d=>`<div class="${d===best?'best':''}" style="background:${col(d.hold)}"><b>${d.med?Math.round(d.med):'—'}</b><span>${d.found} из 24</span></div>`).join('')}).join('')+'<div class="h"></div><div class="h" style="grid-column:2/-1">мутаций на потомка, подписи сверху</div>';
+const scat=()=>{const s=$('sc'),w=s.clientWidth,h=290,X=v=>44+(w-60)*(Math.log10(v)+2.3)/3.6,Y2=v=>h-44-(h-64)*v;let o='';
+  for(const v of[0,.5,1])o+=`<path d="M44 ${Y2(v)}H${w-8}" stroke="var(--line)"/><text x="36" y="${Y2(v)+5}" text-anchor="end">${ru(v)}</text>`;
+  for(const v of[.01,.1,.5,2,10])o+=`<text x="${X(v)}" y="${h-22}" text-anchor="middle">${ru(v)}</text>`;
+  o+=`<path d="M${X(.5)} ${Y2(1)}V${Y2(0)}" stroke="var(--hot)" stroke-width="2" stroke-dasharray="5 5"/><text x="${X(.5)+8}" y="${Y2(1)+6}">полудара</text><text x="${w-8}" y="${h-4}" text-anchor="end">вредных ударов на потомка</text><text x="44" y="12">удержание</text>`;
+  for(const d of DATA)o+=`<circle cx="${X(d.U*d.harm)}" cy="${Y2(d.hold)}" r="${3+Math.log2(d.L)}" fill="var(--sea)" stroke="var(--ink)" stroke-width="1.5"><title>${d.L} генов, ${ru(d.U)} мутаций: удержание ${ru(d.hold)}</title></circle>`;
+  s.innerHTML=`<g fill="currentColor" font-size="14">${o}</g>`};
+const roS=new ResizeObserver(scat);roS.observe($('sc'));
+// живая эволюция
+let Lc=32,Uc=3,job=0,hist=[],seed=2;
+const seg=(id,vs,cur,name,set)=>{$(id).innerHTML=vs.map(v=>`<button aria-pressed="${v===cur}" id="${id}${String(v).replace('.','_')}">${ru(v)}</button>`).join('')+`<span style="align-self:center">${name}</span>`;[...$(id).children].slice(0,-1).forEach((b,i)=>b.onclick=()=>{for(const c of $(id).children)c.setAttribute('aria-pressed',c===b);set(vs[i])})};
+seg('Ls',Lz,Lc,'генов',v=>Lc=v);seg('Us',Uz,Uc,'мутаций на потомка',v=>Uc=v);
+const graph=()=>{const[x,w,h]=fit($('live')),ink=css(document.body,'color');x.strokeStyle=x.fillStyle=ink;x.font='14px "Golos Text",sans-serif';x.globalAlpha=.3;x.setLineDash([5,5]);x.beginPath();const y=v=>h-24-(h-40)*v;x.moveTo(0,y(.8));x.lineTo(w,y(.8));x.stroke();x.setLineDash([]);x.globalAlpha=1;x.fillText('мьютекс готов',4,y(.8)-6);x.fillText('поколение '+hist.length,4,h-4);
+  if(hist.length>1){x.strokeStyle='#f74370';x.lineWidth=3;x.lineJoin='round';x.beginPath();hist.forEach((v,i)=>x.lineTo(i/(hist.length-1)*w,y(v)));x.stroke()}};
+const roL=new ResizeObserver(graph);roL.observe($('live'));
+const say=(G,i)=>`${NM[G[i+1]]}${G[i+3]?`, когда ${NM[G[i+2]]} ${G[i+3]===1?'>':'<'} ${ru((G[i+4]/255).toFixed(2))}`:' всегда'}`;
+// какие гены правда нужны: выключаем по одному
+const needed=G=>{const b=score(G,99,24),o=[];for(let i=0;i<G.length;i+=GL)if(G[i]){const t=G.slice();t[i]=0;if(score(t,99,24)<b-.05)o.push(say(G,i))}return o};
+const run=()=>{const me=++job,e=new Evo(Lc,Uc,seed++),L=Lc,U=Uc;hist=[];$('genes').innerHTML='';
+  const tick=()=>{if(me!==job)return;const t=performance.now();let done=false;while(!done&&e.gen<2000&&performance.now()-t<24){done=e.step();hist.push(e.best.f)}graph();
+    if(done){const g=needed(e.best.g);$('log').textContent=`Готово за ${e.gen} поколений (${L} генов, ${ru(U)} мутаций на потомка). ${g.length?'Без этих генов замок ломается:':'Поломка любого одного гена замок не портит: у каждого есть дублёр.'}`;$('genes').innerHTML=g.map(s=>`<li>${s}</li>`).join('')}
+    else if(e.gen>=2000)$('log').textContent=`За 2000 поколений мьютекс не найден (${L} генов, ${ru(U)} мутаций на потомка).`;
+    else{$('log').textContent='Идёт отбор, лучший геном набрал '+ru(e.best.f.toFixed(2))+' из 1.';setTimeout(tick,0)}};tick()};
+$('run').onclick=run;const ioR=new IntersectionObserver(e=>{if(e[0].isIntersecting){ioR.disconnect();run()}});ioR.observe($('live'));
+}</script></body></html>
