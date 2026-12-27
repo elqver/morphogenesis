@@ -3129,7 +3129,7 @@ If you want to offset all timestamps of a track such that the first one is zero,
 })();
 if (typeof module === "object" && typeof module.exports === "object") Object.assign(module.exports, Mp4Muxer)
 const WGSL = "// Тот же расчёт, что в src/world.rs. Только целые числа, отпечатки обязаны совпасть.\n// Порядок проходов за тик: diffuse несколько раз, act, birth, size, link. Запускает их web/src/sim.js.\nstruct U { tick: u32, log: u32 }\nstruct Mv { a: vec4i, b: vec4i }\nstruct Cell { site: u32, age: u32 }\nconst NONE = 0xffffffffu; const DIE = 0xfffffffeu;\n// Раскладка таблицы генома и номера генов, как в src/genome/mod.rs.\nconst O_PROT = 32u; const O_MODE = 74u; const O_START = 90u; const O_SITES = 154u;\nconst G_DIV = 50u; const G_DIE = 54u; const G_EAT = 55u;\nconst PW = 25u; // 21 слово белков, 2 слова выделения, 2 слова поглощения\n@group(0) @binding(0) var<uniform> u: U;\n@group(0) @binding(1) var<storage, read> t: array<u32>;\n@group(0) @binding(2) var<storage, read_write> nbr: array<u32>;\n@group(0) @binding(3) var<storage, read_write> m: array<Mv>;\n@group(0) @binding(4) var<storage, read_write> m2: array<Mv>;\n@group(0) @binding(5) var<storage, read_write> p: array<u32>;\n@group(0) @binding(6) var<storage, read_write> cells: array<Cell>;\n@group(0) @binding(7) var<storage, read_write> want: array<u32>;\n@group(0) @binding(8) var<storage, read_write> claim: array<atomic<u32>>;\n@group(0) @binding(9) var<storage, read_write> grid: array<u32>;\n@group(0) @binding(10) var<storage, read_write> cnt: array<atomic<u32>, 4>; // клеток, отпечаток, живых\n@group(0) @binding(11) var<storage, read_write> args: array<u32, 4>;\nvar<private> OFF: array<vec3i, 14> = array<vec3i, 14>(\n  vec3i(-1,-1,-1), vec3i(1,-1,-1), vec3i(-1,1,-1), vec3i(1,1,-1), vec3i(-1,-1,1), vec3i(1,-1,1), vec3i(-1,1,1), vec3i(1,1,1),\n  vec3i(2,0,0), vec3i(-2,0,0), vec3i(0,2,0), vec3i(0,-2,0), vec3i(0,0,2), vec3i(0,0,-2));\n\nfn mix32(v: u32) -> u32 { var h = v; h ^= h >> 16u; h *= 0x85ebca6bu; h ^= h >> 13u; h *= 0xc2b2ae35u; return h ^ (h >> 16u); }\nfn perm22(site: u32) -> u32 {\n  let k = 0x3fffffu; var v = (site ^ (mix32(u.tick) & k)) & k;\n  v = (v * 0x2c1b3c6du) & k; v ^= v >> 11u; v = (v * 0x297a2d39u) & k; return v ^ (v >> 11u);\n}\nfn prio(site: u32) -> u32 { return ((u.tick + 1u) << 22u) | perm22(site); } // новый тик сам отменяет старые заявки\nfn xyz(site: u32) -> vec3i {\n  let k = (1u << u.log) - 1u; let v = site >> 1u;\n  return vec3i(vec3u(v & k, (v >> u.log) & k, (v >> (2u * u.log)) & k)) * 2 + i32(site & 1u);\n}\nfn stepSite(c: vec3i, d: u32) -> u32 {\n  let n = c + OFF[d]; let hi = i32((2u << u.log) - 2u);\n  if (any(n < vec3i(2)) || any(n >= vec3i(hi))) { return NONE; }\n  let q = vec3u(n >> vec3u(1u));\n  return ((q.x | (q.y << u.log) | (q.z << (2u * u.log))) << 1u) | u32(n.x & 1);\n}\n\n@compute @workgroup_size(64) fn diffuse(@builtin(global_invocation_id) id: vec3u) {\n  let c = id.x; let v = m[c]; var a = vec4i(0); var b = vec4i(0);\n  for (var d = 0u; d < 14u; d++) {\n    let n = nbr[c * 14u + d];\n    if (n != 0u) { let o = m[n - 1u]; let w = select(1, 2, d < 8u); a += w * (o.a - v.a); b += w * (o.b - v.b); }\n  }\n  let pa = vec4i(unpack4xU8(p[c * PW + 21u])); let pb = vec4i(unpack4xU8(p[c * PW + 22u]));\n  let sa = vec4i(vec4u(t[0], t[4], t[8], t[12])); let sb = vec4i(vec4u(t[16], t[20], t[24], t[28]));\n  let ea = vec4i(unpack4xU8(p[c * PW + 23u])) * vec4i(vec4u(t[3], t[7], t[11], t[15])); let eb = vec4i(unpack4xU8(p[c * PW + 24u])) * vec4i(vec4u(t[19], t[23], t[27], t[31]));\n  let ka = vec4i(vec4u(t[1], t[5], t[9], t[13])) + (ea >> vec4u(8u)); let kb = vec4i(vec4u(t[17], t[21], t[25], t[29])) + (eb >> vec4u(8u));\n  let ma = vec4i(vec4u(t[2], t[6], t[10], t[14])); let mb = vec4i(vec4u(t[18], t[22], t[26], t[30]));\n  let six = vec4u(6u); let four = vec4u(4u); let tw = vec4u(12u); let cap = vec4i(1 << 24u);\n  m2[c] = Mv(clamp(v.a + (((a >> six) * sa) >> four) - (v.a >> tw) * ka + pa * ma, vec4i(0), cap),\n             clamp(v.b + (((b >> six) * sb) >> four) - (v.b >> tw) * kb + pb * mb, vec4i(0), cap));\n}\n\nvar<private> x: array<u32, 53>;\nfn ev(g: u32) -> i32 {\n  let e = t[O_START + g + 1u]; var best = 0; var cur = 255;\n  for (var i = t[O_START + g]; i < e; i++) {\n    let s = t[O_SITES + i];\n    var r = clamp(((i32(x[(s >> 16u) & 63u]) - i32(s & 0xffffu)) >> ((s >> 24u) & 15u)) + 128, 0, 255);\n    if ((s & 0x400000u) != 0u) { r = 255 - r; }\n    cur = min(cur, r);\n    if ((s & 0x800000u) != 0u) { best = max(best, cur); cur = 255; }\n  }\n  return best;\n}\nfn mget(c: u32, f: u32) -> i32 { if (f < 4u) { return m[c].a[f]; } return m[c].b[f - 4u]; }\nfn direction(c: u32, site: u32, mode: u32) -> u32 {\n  let o = O_MODE + mode * 4u; let f = t[o]; let style = t[o + 1u]; let noise = i32(t[o + 2u]);\n  var g = vec3i(0);\n  if (style != 0u) {\n    let me = mget(c, f);\n    for (var d = 0u; d < 14u; d++) { let n = nbr[c * 14u + d]; if (n != 0u) { g += OFF[d] * (select(1, 2, d < 8u) * (mget(n - 1u, f) - me)); } }\n    let q = abs(g); let bits = 32u - countLeadingZeros(u32(max(q.x, max(q.y, q.z))));\n    if (bits > 10u) { g = g >> vec3u(bits - 10u); } else { g = g << vec3u(10u - bits); }\n  }\n  var best = -2147483647 - 1; var to = NONE; let pos = xyz(site); let tk = mix32(u.tick);\n  for (var d = 0u; d < 14u; d++) {\n    if (nbr[c * 14u + d] != 0u) { continue; }\n    let s = stepSite(pos, d); if (s == NONE) { continue; }\n    let dot3 = ((g.x * OFF[d].x + g.y * OFF[d].y + g.z * OFF[d].z) * select(512, 591, d < 8u)) >> 10u;\n    var q = 0; if (style == 1u) { q = dot3; } else if (style == 2u) { q = -dot3; } else if (style == 3u) { q = -abs(dot3); }\n    let j = i32(mix32((site * 14u + d) ^ tk) & 1023u);\n    q = q * 4 + ((j * noise) >> 6u);\n    if (q > best) { best = q; to = s; }\n  }\n  return to;\n}\n@compute @workgroup_size(64) fn act(@builtin(global_invocation_id) id: vec3u) {\n  let c = id.x; let site = cells[c].site;\n  if (site == NONE) { want[c] = NONE; return; }\n  let v = m[c];\n  for (var f = 0u; f < 4u; f++) { x[f] = u32(min(v.a[f] >> 8u, 65535)); x[f + 4u] = u32(min(v.b[f] >> 8u, 65535)); }\n  let base = c * PW;\n  for (var i = 0u; i < 21u; i++) { let w = p[base + i]; x[8u + 2u * i] = w & 0xffffu; x[9u + 2u * i] = w >> 16u; }\n  var free = 0u; for (var d = 0u; d < 14u; d++) { free += u32(nbr[c * 14u + d] == 0u); }\n  x[50] = free * 4681u; x[51] = 65535u; x[52] = mix32(site ^ mix32(u.tick ^ 0x5bd1e995u)) & 0xffffu;\n  for (var k = 0u; k < 2u; k++) {\n    var w = 0u; for (var f = 0u; f < 4u; f++) { w |= u32(ev(k * 4u + f)) << (8u * f); }\n    p[base + 21u + k] = w;\n    w = 0u; for (var f = 0u; f < 4u; f++) { w |= u32(ev(G_EAT + k * 4u + f)) << (8u * f); }\n    p[base + 23u + k] = w;\n  }\n  for (var i = 0u; i < 21u; i++) {\n    var w = 0u;\n    for (var h = 0u; h < 2u; h++) {\n      let q = 2u * i + h; let sp = t[O_PROT + q] & 255u; var n = i32(x[8u + q]);\n      if (sp != 15u) { n += (ev(8u + q) * 257 - n) >> sp; }\n      w |= (u32(n) & 0xffffu) << (16u * h);\n    }\n    p[base + i] = w;\n  }\n  let age = cells[c].age; cells[c].age = min(age + 1u, 255u);\n  if (ev(G_DIE) > 127) { want[c] = DIE; return; }\n  var mode = 0u; var best = 127;\n  for (var k = 0u; k < 4u; k++) { let a = ev(G_DIV + k); if (a > best) { best = a; mode = k; } }\n  var to = NONE;\n  if (best > 127 && free > 0u && age >= t[O_MODE + mode * 4u + 3u]) { to = direction(c, site, mode); }\n  want[c] = to;\n  if (to != NONE) { atomicMax(&claim[to], prio(site)); }\n}\n@compute @workgroup_size(64) fn birth(@builtin(global_invocation_id) id: vec3u) {\n  let c = id.x; let to = want[c];\n  if (to == NONE) { return; }\n  let site = cells[c].site; let base = c * PW;\n  if (to == DIE) {\n    cells[c].site = NONE; grid[site] = 0u; m[c] = Mv(vec4i(0), vec4i(0));\n    for (var i = 0u; i < PW; i++) { p[base + i] = 0u; }\n    return;\n  }\n  if (atomicLoad(&claim[to]) != prio(site)) { return; }\n  let n = atomicAdd(&cnt[0], 1u); if (n >= arrayLength(&cells)) { return; }\n  cells[c].age = 0u; cells[n] = Cell(to, 0u); grid[to] = n + 1u;\n  let one = vec4u(1u); let h = Mv(m[c].a >> one, m[c].b >> one); m[c] = h; m[n] = h;\n  for (var i = 0u; i < 21u; i++) {\n    let w = p[base + i]; var mine = w; var kid = w;\n    for (var k = 0u; k < 2u; k++) {\n      let mask = 0xffffu << (16u * k); let inh = t[O_PROT + 2u * i + k] >> 8u;\n      if (inh == 1u) { kid &= ~mask; } else if (inh == 2u) { mine &= ~mask; }\n    }\n    p[base + i] = mine; p[n * PW + i] = kid;\n  }\n  for (var i = 21u; i < PW; i++) { p[n * PW + i] = p[base + i]; }\n}\n@compute @workgroup_size(64) fn link(@builtin(global_invocation_id) id: vec3u) {\n  let c = id.x; let site = cells[c].site;\n  if (site == NONE) { for (var d = 0u; d < 14u; d++) { nbr[c * 14u + d] = 0u; } return; }\n  let q = xyz(site);\n  for (var d = 0u; d < 14u; d++) { let s = stepSite(q, d); var v = 0u; if (s != NONE) { v = grid[s]; } nbr[c * 14u + d] = v; }\n}\n@compute @workgroup_size(1) fn size() { args[0] = (atomicLoad(&cnt[0]) + 63u) / 64u; args[1] = 1u; args[2] = 1u; }\n@compute @workgroup_size(64) fn digest(@builtin(global_invocation_id) id: vec3u) {\n  let c = id.x; let site = cells[c].site; if (site == NONE) { return; }\n  var h = mix32(site); let v = m[c];\n  for (var f = 0u; f < 4u; f++) { h = mix32(h ^ u32(v.a[f])); }\n  for (var f = 0u; f < 4u; f++) { h = mix32(h ^ u32(v.b[f])); }\n  for (var i = 0u; i < 21u; i++) { h = mix32(h ^ p[c * PW + i]); }\n  atomicAdd(&cnt[1], h); atomicAdd(&cnt[2], 1u);\n}\n";
-const CELLS = "// Отрисовка клеток для просмотра и видео: усечённые октаэдры со скруглёнными рёбрами, свет, тень, фон.\nstruct V {\n  right: vec4f, up: vec4f, back: vec4f, // строки поворота, w: центр кадра\n  k: vec4f,                             // расстояние, фокус, стороны кадра, радиус в кадре\n  lx: vec4f, ly: vec4f, lz: vec4f,      // оси света, w: центр шара тени\n  s: vec4f,                             // радиус шара тени, непрозрачность картинки, её стороны, зерно\n  top: vec4f, bottom: vec4f,\n}\n@group(0) @binding(0) var<uniform> v: V;\n@group(0) @binding(1) var shadow: texture_depth_2d;\n@group(0) @binding(2) var cmp: sampler_comparison;\n@group(0) @binding(3) var img: texture_2d<f32>;\n@group(0) @binding(4) var smp: sampler;\n\nstruct In {\n  @location(0) p: vec3f, @location(1) n: vec3f,\n  @location(2) at: vec4f, @location(3) c: vec4f, @location(4) e: vec4f,\n}\nstruct O {\n  @builtin(position) pos: vec4f, @location(0) l: vec3f, @location(1) w: vec3f,\n  @location(2) @interpolate(flat) n: vec3f, @location(3) @interpolate(flat) c: vec4f, @location(4) @interpolate(flat) e: vec2f,\n}\nfn centre() -> vec3f { return vec3f(v.right.w, v.up.w, v.back.w); }\n@vertex fn vs(i: In) -> O {\n  var o: O; o.l = i.p; o.n = i.n; o.c = i.c; o.e = i.e.xy;\n  o.w = i.at.xyz + i.p * i.at.w * 0.975;\n  let d = o.w - centre();\n  let z = v.k.x - dot(d, v.back.xyz); let near = max(0.5, v.k.x * 0.02); let far = v.k.x + 600.0;\n  o.pos = vec4f(dot(d, v.right.xyz) * v.k.y / v.k.z, dot(d, v.up.xyz) * v.k.y, far * (z - near) / (far - near), z);\n  return o;\n}\nfn lit(w: vec3f) -> vec3f { // место в карте тени и глубина\n  let d = w - vec3f(v.lx.w, v.ly.w, v.lz.w);\n  return vec3f(dot(d, v.lx.xyz), dot(d, v.ly.xyz), -dot(d, v.lz.xyz)) / v.s.x;\n}\n@vertex fn vsShadow(i: In) -> @builtin(position) vec4f {\n  let q = lit(i.at.xyz + i.p * i.at.w * 0.975); return vec4f(q.xy, q.z * 0.5 + 0.5, 1.0);\n}\n// Нормаль со скруглёнными рёбрами: у ребра подмешиваются соседние грани. Клетка симметрична, хватает 7 граней.\nfn soft(l: vec3f, n: vec3f) -> vec3f {\n  let s = select(vec3f(-1.0), vec3f(1.0), l >= vec3f(0.0)); let q = abs(l); let h = 0.57735;\n  var r = vec3f(0.0); let w = 0.2;\n  r += vec3f(1, 0, 0) * smoothstep(1.0 - w, 1.0, q.x) + vec3f(0, 1, 0) * smoothstep(1.0 - w, 1.0, q.y) + vec3f(0, 0, 1) * smoothstep(1.0 - w, 1.0, q.z);\n  let f = vec4f(q.x + q.y + q.z, -q.x + q.y + q.z, q.x - q.y + q.z, q.x + q.y - q.z) * h; let g = smoothstep(vec4f(0.866 - w), vec4f(0.866), f);\n  r += (vec3f(1, 1, 1) * g.x + vec3f(-1, 1, 1) * g.y + vec3f(1, -1, 1) * g.z + vec3f(1, 1, -1) * g.w) * h;\n  return normalize(r * s + n * 0.35);\n}\nfn shade(w: vec3f) -> f32 {\n  let q = lit(w); let uv = q.xy * vec2f(0.5, -0.5) + 0.5; let t = 1.0 / 2048.0; var s = 0.0;\n  for (var i = -1; i <= 1; i++) { for (var j = -1; j <= 1; j++) {\n    s += textureSampleCompareLevel(shadow, cmp, uv + vec2f(f32(i), f32(j)) * t * 1.4, q.z * 0.5 + 0.5 - 0.0022 - 0.25 / v.s.x * 0.5);\n  } }\n  return s / 9.0;\n}\nfn film(c: vec3f) -> vec3f { return clamp(c * (2.51 * c + 0.03) / (c * (2.43 * c + 0.59) + 0.14), vec3f(0.0), vec3f(1.0)); }\nfn srgb(c: vec3f) -> vec3f { return select(1.055 * pow(c, vec3f(1.0 / 2.4)) - 0.055, c * 12.92, c < vec3f(0.0031308)); }\n@fragment fn fs(o: O) -> @location(0) vec4f {\n  let N = soft(o.l, o.n); let L = v.lz.xyz;\n  let E = normalize(centre() + v.back.xyz * v.k.x - o.w);\n  let nl = dot(N, L); let sh = shade(o.w + o.n * 0.35);\n  let nv = clamp(dot(N, E), 0.0, 1.0); let rim = pow(1.0 - nv, 3.0);\n  let ao = o.e.x; let base = o.c.rgb;\n  let key = vec3f(1.0, 0.93, 0.84) * max(nl * 0.85 + 0.15, 0.0) * mix(0.12, 1.0, sh) * 1.4;\n  let sky = mix(vec3f(0.42, 0.26, 0.36), vec3f(0.62, 0.7, 0.95), dot(N, v.up.xyz) * 0.5 + 0.5) * 0.85;\n  let under = base * base * vec3f(0.5, 0.2, 0.2); // тёплый просвет изнутри\n  let H = normalize(L + E); let sp = pow(max(dot(N, H), 0.0), 48.0) * 0.35 * sh;\n  var c = base * (key * mix(0.6, 1.0, ao) + sky * ao) + under * ao + sp * ao + rim * vec3f(0.2, 0.22, 0.36) * ao;\n  let hot = select(vec3f(1.0, 0.12, 0.1), vec3f(1.0, 0.85, 0.5), o.e.y > 0.0);\n  c = mix(c, hot * 1.1, clamp(abs(o.e.y), 0.0, 1.0) * 0.8);\n  let a = select(clamp(o.c.a * (0.7 + 1.1 * rim), 0.0, 1.0), 1.0, o.c.a > 0.995);\n  return vec4f(srgb(film(c * 0.92)) * a, a);\n}\n\nstruct B { @builtin(position) pos: vec4f, @location(0) uv: vec2f }\n@vertex fn vsBack(@builtin(vertex_index) i: u32) -> B {\n  let q = vec2f(f32((i << 1u) & 2u), f32(i & 2u)); var o: B;\n  o.pos = vec4f(q * 2.0 - 1.0, 0.9999999, 1.0); o.uv = vec2f(q.x, 1.0 - q.y); return o;\n}\n@fragment fn fsBack(o: B) -> @location(0) vec4f {\n  var c = mix(v.top.rgb, v.bottom.rgb, smoothstep(0.0, 1.0, o.uv.y));\n  let r = (o.uv - vec2f(0.5, 0.48)) * vec2f(v.k.z, 1.0);\n  c += (v.top.rgb * 0.35 + 0.02) * exp(-dot(r, r) * 3.5); // мягкое пятно света за организмом\n  // картинка закрывает кадр целиком, лишнее обрезается\n  let f = v.k.z / v.s.z; let uv = (o.uv - 0.5) * select(vec2f(1.0, 1.0 / f), vec2f(f, 1.0), f < 1.0) + 0.5;\n  c = mix(c, textureSampleLevel(img, smp, uv, 0.0).rgb, v.s.y);\n  let g = fract(sin(dot(o.pos.xy, vec2f(12.9898, 78.233)) + v.s.w) * 43758.5453) - 0.5; // зерно прячет полосы на градиенте\n  return vec4f(c + g / 170.0, 1.0);\n}\n";
+const CELLS = "// Отрисовка клеток для просмотра и видео: усечённые октаэдры со скруглёнными рёбрами, свет, тень, фон.\nstruct V {\n  right: vec4f, up: vec4f, back: vec4f, // строки поворота, w: центр кадра\n  k: vec4f,                             // расстояние, фокус, стороны кадра, радиус в кадре\n  lx: vec4f, ly: vec4f, lz: vec4f,      // оси света, w: центр шара тени\n  s: vec4f,                             // радиус шара тени, непрозрачность картинки, её стороны, зерно\n  top: vec4f, bottom: vec4f,\n}\n@group(0) @binding(0) var<uniform> v: V;\n@group(0) @binding(1) var shadow: texture_depth_2d;\n@group(0) @binding(2) var cmp: sampler_comparison;\n@group(0) @binding(3) var img: texture_2d<f32>;\n@group(0) @binding(4) var smp: sampler;\n@group(1) @binding(0) var<storage, read> rows: array<vec4f>;    // по 3 на клетку: место и размер, краска, свет\n@group(1) @binding(1) var<storage, read> corners: array<vec4f>; // по 7 на грань: нормаль и 6 углов\nconst TIGHT = 0.975; // клетка чуть меньше своего места, между соседями видна щель\n\nfn clip(w: vec3f) -> vec4f {\n  let d = w - centre(); let z = v.k.x - dot(d, v.back.xyz); let near = max(0.5, v.k.x * 0.02); let far = v.k.x + 600.0;\n  return vec4f(dot(d, v.right.xyz) * v.k.y / v.k.z, dot(d, v.up.xyz) * v.k.y, far * (z - near) / (far - near), z);\n}\nstruct F {\n  @invariant @builtin(position) pos: vec4f, @location(0) l: vec3f, @location(1) w: vec3f,\n  @location(2) @interpolate(flat) n: vec3f, @location(3) @interpolate(flat) c: vec4f, @location(4) @interpolate(flat) e: vec2f,\n  @location(5) @interpolate(flat) shut: u32, @location(6) @interpolate(flat) out: vec3f,\n}\nfn centre() -> vec3f { return vec3f(v.right.w, v.up.w, v.back.w); }\nfn outward(k: f32) -> vec3f { // см. outward в scene.js\n  let a = vec2f(floor(k / 2048.0), k % 2048.0) / 1023.0 - 1.0; let z = 1.0 - abs(a.x) - abs(a.y);\n  let t = max(-z, 0.0); return normalize(vec3f(a - select(vec2f(-t), vec2f(t), a >= vec2f(0.0)), z));\n}\n// Одна открытая грань. Закрытые грани не рисуются, поэтому клетка с закрытыми гранями занимает своё место\n// целиком, иначе в щель был бы виден фон. Саму щель дорисовывает fsFace.\nfn corner(code: u32, i: u32) -> F {\n  let a = (code >> 4u) * 3u; let d = (code & 15u) * 7u; let at = rows[a]; let e = rows[a + 2u];\n  var o: F; o.shut = ~u32(e.z) & 16383u; o.l = corners[d + 1u + i].xyz; o.n = corners[d].xyz; o.c = rows[a + 1u]; o.e = e.xy; o.out = outward(e.w);\n  o.w = at.xyz + o.l * at.w * select(TIGHT, 1.0, o.shut != 0u);\n  return o;\n}\n@vertex fn vsFace(@location(0) code: u32, @builtin(vertex_index) i: u32) -> F {\n  var o = corner(code, i); o.pos = clip(o.w); return o;\n}\n@vertex fn vsFaceShadow(@location(0) code: u32, @builtin(vertex_index) i: u32) -> @builtin(position) vec4f {\n  let q = lit(corner(code, i).w); return vec4f(q.xy, q.z * 0.5 + 0.5, 1.0);\n}\nfn lit(w: vec3f) -> vec3f { // место в карте тени и глубина\n  let d = w - vec3f(v.lx.w, v.ly.w, v.lz.w);\n  return vec3f(dot(d, v.lx.xyz), dot(d, v.ly.xyz), -dot(d, v.lz.xyz)) / v.s.x;\n}\n// Нормаль со скруглёнными рёбрами: у ребра подмешиваются соседние грани. Клетка симметрична, хватает 7 граней.\nfn soft(l: vec3f, n: vec3f) -> vec3f {\n  let s = select(vec3f(-1.0), vec3f(1.0), l >= vec3f(0.0)); let q = abs(l); let h = 0.57735;\n  var r = vec3f(0.0); let w = 0.2;\n  r += vec3f(1, 0, 0) * smoothstep(1.0 - w, 1.0, q.x) + vec3f(0, 1, 0) * smoothstep(1.0 - w, 1.0, q.y) + vec3f(0, 0, 1) * smoothstep(1.0 - w, 1.0, q.z);\n  let f = vec4f(q.x + q.y + q.z, -q.x + q.y + q.z, q.x - q.y + q.z, q.x + q.y - q.z) * h; let g = smoothstep(vec4f(0.866 - w), vec4f(0.866), f);\n  r += (vec3f(1, 1, 1) * g.x + vec3f(-1, 1, 1) * g.y + vec3f(1, -1, 1) * g.z + vec3f(1, 1, -1) * g.w) * h;\n  return normalize(r * s + n * 0.35);\n}\nfn shade(w: vec3f) -> f32 {\n  let q = lit(w); let uv = q.xy * vec2f(0.5, -0.5) + 0.5; let t = 1.0 / 2048.0; var s = 0.0;\n  let z = q.z * 0.5 + 0.5 - 0.0022 - 0.25 / v.s.x * 0.5;\n  for (var i = -1; i <= 1; i++) { for (var j = -1; j <= 1; j++) {\n    s += textureSampleCompareLevel(shadow, cmp, uv + vec2f(f32(i), f32(j)) * t * 1.4, z);\n  } }\n  return s / 9.0;\n}\nfn film(c: vec3f) -> vec3f { return clamp(c * (2.51 * c + 0.03) / (c * (2.43 * c + 0.59) + 0.14), vec3f(0.0), vec3f(1.0)); }\nfn srgb(c: vec3f) -> vec3f { return select(1.055 * pow(c, vec3f(1.0 / 2.4)) - 0.055, c * 12.92, c < vec3f(0.0031308)); }\n// w место, N мягкая нормаль, n нормаль грани, e: свет и вспышка\nfn light(w: vec3f, N: vec3f, n: vec3f, base: vec3f, e: vec2f) -> vec3f {\n  let L = v.lz.xyz; let E = normalize(centre() + v.back.xyz * v.k.x - w);\n  let nl = dot(N, L); let sh = shade(w + n * 0.35);\n  let nv = clamp(dot(N, E), 0.0, 1.0); let rim = pow(1.0 - nv, 3.0);\n  let ao = e.x;\n  let key = vec3f(1.0, 0.93, 0.84) * max(nl * 0.85 + 0.15, 0.0) * mix(0.12, 1.0, sh) * 1.4;\n  let sky = mix(vec3f(0.42, 0.26, 0.36), vec3f(0.62, 0.7, 0.95), dot(N, v.up.xyz) * 0.5 + 0.5) * 0.85;\n  let under = base * base * vec3f(0.5, 0.2, 0.2); // тёплый просвет изнутри\n  let H = normalize(L + E); let sp = pow(max(dot(N, H), 0.0), 48.0) * 0.35 * sh;\n  var c = base * (key * mix(0.6, 1.0, ao) + sky * ao) + under * ao + sp * ao + rim * vec3f(0.2, 0.22, 0.36) * ao;\n  let hot = select(vec3f(1.0, 0.12, 0.1), vec3f(1.0, 0.85, 0.5), e.y > 0.0);\n  c = mix(c, hot * 1.1, clamp(abs(e.y), 0.0, 1.0) * 0.8);\n  return srgb(film(c * 0.92));\n}\n// Тёмная щель у рёбер, за которыми сосед: насколько точка l близка к закрытой грани\nconst GAP = 0.8;\nfn slit(l: vec3f, shut: u32, px: f32) -> f32 {\n  let s = vec3u(l > vec3f(0.0)); let q = abs(l); let h = s.x * 4u + s.y * 2u + s.z;\n  let k = vec4u(h, h ^ 4u, h ^ 2u, h ^ 1u); let r = vec3u(8u, 10u, 12u) + s;\n  let a = q * vec3f((vec3u(shut) >> r) & vec3u(1u));\n  let b = vec4f(q.x + q.y + q.z, -q.x + q.y + q.z, q.x - q.y + q.z, q.x + q.y - q.z) / 1.5 * vec4f((vec4u(shut) >> k) & vec4u(1u));\n  let m = max(max(max(a.x, a.y), a.z), max(max(b.x, b.y), max(b.z, b.w)));\n  return clamp((m - TIGHT) / max(px, 1e-4) + 0.5, 0.0, 1.0) * min(1.0, (1.0 - TIGHT) / max(px, 1e-4) * 2.0);\n}\n@fragment fn fsFace(o: F) -> @location(0) vec4f {\n  let px = length(fwidth(o.l)) * 0.7; let c = light(o.w, soft(o.l, o.n), o.n, o.c.rgb, o.e);\n  return vec4f(c * mix(1.0, GAP, slit(o.l, o.shut, px)), 1.0);\n}\n\n// Стеклянная оболочка. Середина прозрачная, к краю тела стекло гуще: край берётся по форме всего тела, а не\n// каждой клетки, поэтому контур чистый\nfn glass(o: F, px: f32, s: f32) -> vec4f {\n  let E = normalize(centre() + v.back.xyz * v.k.x - o.w); let k = sqrt(o.c.a);\n  let N = normalize(o.out + soft(o.l, o.n) * 0.45) * s;\n  let edge = pow(1.0 - abs(dot(o.out, E)), 2.5);\n  let a = o.c.a + (1.0 - o.c.a) * min(0.6, k * 0.9) * edge;\n  let c = light(o.w, N, o.n * s, o.c.rgb, o.e);\n  let H = normalize(v.lz.xyz + E); let shine = pow(max(dot(N, H), 0.0), 60.0) * 0.5 * k;\n  return vec4f(c * a + shine, min(1.0, a + shine * 0.5 + slit(o.l, o.shut, px) * 0.35 * k));\n}\n@fragment fn fsNone() -> @location(0) vec4f { return vec4f(0.0); }\n@fragment fn fsGlass(o: F) -> @location(0) vec4f { return glass(o, length(fwidth(o.l)) * 0.7, 1.0); }\n// Глубина дальней стенки. Боковины ступенек ближней стенки тоже отвёрнуты от глаза, но к дальней не относятся\n@fragment fn fsRearDepth(o: F) -> @location(0) vec4f {\n  if (dot(o.out, centre() + v.back.xyz * v.k.x - o.w) > 0.0) { discard; }\n  return vec4f(0.0);\n}\n@fragment fn fsRear(o: F) -> @location(0) vec4f { // дальняя стенка бледнее\n  let E = normalize(centre() + v.back.xyz * v.k.x - o.w);\n  return glass(o, length(fwidth(o.l)) * 0.7, -1.0) * 0.45 * smoothstep(0.0, -0.2, dot(o.out, E));\n}\n\n// Гладкая поверхность вместо мелких клеток. Рисунок клеток наносится по месту точки и пропадает вдали\nstruct K { @builtin(position) pos: vec4f, @location(0) w: vec3f, @location(1) n: vec3f, @location(2) c: vec3f, @location(3) e: vec2f }\n@vertex fn vsSkin(@location(0) p: vec3f, @location(1) n: vec3f, @location(2) c: vec3f, @location(3) e: vec2f) -> K {\n  return K(clip(p), p, n, c, e);\n}\n@vertex fn vsSkinShadow(@location(0) p: vec3f) -> @builtin(position) vec4f { let q = lit(p); return vec4f(q.xy, q.z * 0.5 + 0.5, 1.0); }\n@fragment fn fsSkin(o: K) -> @location(0) vec4f {\n  let px = length(fwidth(o.w)); let n = normalize(o.n);\n  let a = round(o.w * 0.5) * 2.0; let b = floor(o.w * 0.5) * 2.0 + 1.0;\n  let l = o.w - select(b, a, distance(o.w, a) < distance(o.w, b));\n  let far = smoothstep(0.35, 0.8, px); // от 6 до 2.5 точек на клетку\n  let c = light(o.w, normalize(mix(soft(l, n), n, 0.35 + 0.65 * far)), n, o.c, o.e);\n  return vec4f(c * mix(1.0, GAP, slit(l, 16383u, px * 0.7) * (1.0 - far) * 0.8), 1.0);\n}\n\nstruct B { @builtin(position) pos: vec4f, @location(0) uv: vec2f }\n@vertex fn vsBack(@builtin(vertex_index) i: u32) -> B {\n  let q = vec2f(f32((i << 1u) & 2u), f32(i & 2u)); var o: B;\n  o.pos = vec4f(q * 2.0 - 1.0, 0.9999999, 1.0); o.uv = vec2f(q.x, 1.0 - q.y); return o;\n}\n@fragment fn fsBack(o: B) -> @location(0) vec4f {\n  var c = mix(v.top.rgb, v.bottom.rgb, smoothstep(0.0, 1.0, o.uv.y));\n  let r = (o.uv - vec2f(0.5, 0.48)) * vec2f(v.k.z, 1.0);\n  c += (v.top.rgb * 0.35 + 0.02) * exp(-dot(r, r) * 3.5); // мягкое пятно света за организмом\n  // картинка закрывает кадр целиком, лишнее обрезается\n  let f = v.k.z / v.s.z; let uv = (o.uv - 0.5) * select(vec2f(1.0, 1.0 / f), vec2f(f, 1.0), f < 1.0) + 0.5;\n  c = mix(c, textureSampleLevel(img, smp, uv, 0.0).rgb, v.s.y);\n  let g = fract(sin(dot(o.pos.xy, vec2f(12.9898, 78.233)) + v.s.w) * 43758.5453) - 0.5; // зерно прячет полосы на градиенте\n  return vec4f(c + g / 170.0, 1.0);\n}\n";
 const SRC = {"ball": "# Шар: одна клетка-организатор пускает сигнал A, все делятся, пока сигнал слышен\nsubsteps 8\nmorphogen A spread=40 decay=4 make=8000\nprotein ORG hold keep=mother\ngene A: ORG>0.5\ndivide random cycle=4: A>0.004~1 & free>0.05\nstart ORG=1\n", "worm": "# Червь: кончик ползёт вперёд по собственному следу, стебель за ним утолщается\nsubsteps 8\nmorphogen T spread=40 decay=40 make=4000   # след кончика\nmorphogen B spread=40 decay=40 make=8000   # сигнал стебля \"толстей\"\nprotein TIP  speed=0 keep=daughter\nprotein STEM speed=0 keep=mother\nprotein AGE  speed=7\ngene T: TIP>0.5\ngene TIP: TIP>0.5 & AGE<0.85\ngene STEM: TIP>0.5 | STEM>0.5\ngene B: STEM>0.5\ngene AGE: always\ndivide toward T noise=64 cycle=3: TIP>0.5\ndivide random cycle=6: B>0.06~2 & TIP<0.5\nstart TIP=1\n", "coral": "# Коралл: кончик подавляет соседей, поэтому новые ветки возникают только вдали от него\nsubsteps 8\nmorphogen T spread=40 decay=12 make=4000\nmorphogen B spread=40 decay=40 make=3000\nprotein TIP  speed=0 keep=daughter\nprotein STEM speed=0 keep=mother\nprotein AGE  speed=7\ngene T: TIP>0.5\ngene TIP: TIP>0.5 & AGE<0.92 | noise>0.998~0 & T<0.004~1 & free>0.2 & AGE<0.8 & AGE>0.2\ngene STEM: TIP>0.5 | STEM>0.5\ngene B: STEM>0.5\ngene AGE: always\ndivide toward T noise=128 cycle=3: TIP>0.5\ndivide random cycle=6: B>0.06~2 & TIP<0.5\nstart TIP=1\n", "bowl": "# Чаша: сначала шар, потом разведчик на краю помечает соседей, и помеченные разом умирают\nsubsteps 8\nmorphogen A spread=40 decay=4 make=8000   # сигнал роста от центра\nmorphogen T spread=40 decay=60 make=4000  # след разведчика\nmorphogen K spread=40 decay=4 make=30000  # метка гибели от полюса\nprotein ORG hold keep=mother\nprotein TIP speed=0 keep=daughter\nprotein AGE speed=6                        # общие часы, у всех клеток идут одинаково\nprotein POLE speed=0 keep=mother\nprotein DOOM speed=0\ngene A: ORG>0.5\ngene T: TIP>0.5\ngene TIP: TIP>0.5 & AGE<0.62\ngene AGE: always\ngene POLE: TIP>0.5 & AGE>0.6 | POLE>0.5\ngene K: POLE>0.5\ngene DOOM: DOOM>0.5 | K>0.05~3 & AGE>0.95\ndivide toward T noise=64 cycle=4: TIP>0.5\ndivide random cycle=4: A>0.004~1 & AGE<0.95 & TIP<0.5\ndie: DOOM>0.5 & AGE>0.98\nstart ORG=1 TIP=1\n", "auricle": "# Черновая раковина уха. Растёт сплошная заготовка, в ней разом умирают середина и один бок,\n# остаётся тонкая чаша, потом её край утолщается валиком.\nsubsteps 8\nmorphogen A spread=40 decay=4 make=1200    # сигнал роста от стержня\nmorphogen T spread=40 decay=60 make=4000   # след кончика, который кладёт стержень\nmorphogen S spread=40 decay=60 make=4000   # след разведчика\nmorphogen K spread=40 decay=4 make=30000   # метка гибели от полюса\nmorphogen B spread=40 decay=60 make=3000   # сигнал края \"толстей\"\nprotein ORG speed=0 keep=mother            # стержень\nprotein TIP speed=0 keep=daughter\nprotein SEED hold keep=mother\nprotein SCOUT speed=0 keep=daughter\nprotein AGE speed=6                        # часы роста\nprotein POLE speed=0 keep=mother\nprotein DOOM speed=0\nprotein RIM speed=0 keep=mother\nprotein LATE speed=4                       # часы лепки, идут после гибели\ngene A: ORG>0.5\ngene T: TIP>0.5\ngene S: SCOUT>0.5\ngene ORG: ORG>0.5 | TIP>0.5 | SEED>0.5\ngene TIP: TIP>0.5 & AGE<0.55\ngene SCOUT: SCOUT>0.5 & AGE<0.62 | SEED>0.5 & AGE>0.05 & AGE<0.1\ngene AGE: always\ngene POLE: SCOUT>0.5 & AGE>0.6 | POLE>0.5\ngene K: POLE>0.5\ngene DOOM: DOOM>0.5 | K>0.014~3 & AGE>0.95 | A>0.0055~2 & AGE>0.95\ngene RIM: RIM>0.5 | K>0.0134~0 & K<0.014~0 & A<0.0055~2 & AGE>0.95 & AGE<0.98\ngene LATE: AGE>0.985\ngene B: RIM>0.5\ndivide toward T noise=32 cycle=3: TIP>0.5\ndivide toward S noise=32 cycle=4: SCOUT>0.5 & AGE>0.13\ndivide across T noise=32 cycle=1: SCOUT>0.5 & AGE<0.13\ndivide random cycle=4: A>0.004~1 & AGE<0.95 & TIP<0.5 & SCOUT<0.5 | B>0.4~3 & LATE>0.3 & LATE<0.9\ndie: DOOM>0.5 & AGE>0.98\nstart ORG=1 TIP=1 SEED=1\n"};
 // Текст генома -> таблица чисел. То же, что src/genome/parse.rs, но в браузере и с понятными ошибками.
 // Раскладка таблицы описана в src/genome/mod.rs. O_ это смещения в таблице, G_ это номера генов.
@@ -3283,7 +3283,10 @@ async function gpu() {
     need = {};
   for (const k of ['maxStorageBufferBindingSize', 'maxBufferSize', 'maxStorageBuffersPerShaderStage'])
     need[k] = L[k];
-  const dev = await ad.requestDevice({ requiredLimits: need });
+  const dev = await ad.requestDevice({
+    requiredLimits: need,
+    requiredFeatures: ad.features.has('timestamp-query') ? ['timestamp-query'] : [], // нужен страницам замера
+  });
   dev.lostInfo = null;
   dev.lost.then((i) => (dev.lostInfo = i.message));
   dev.addEventListener('uncapturederror', (e) => {
@@ -3906,6 +3909,18 @@ const smoothstep = (a, b, x) => {
   return t * t * (3 - 2 * t);
 };
 
+// Грань открыта, если за ней нет плотного соседа. По маске из 14 бит сразу известны число открытых граней
+// и направление наружу.
+const OPEN = new Float32Array(16384 * 4);
+for (let m = 0; m < 16384; m++) {
+  const v = [0, 0, 0];
+  for (let d = 0; d < 14; d++) if ((m >> d) & 1) for (let j = 0; j < 3; j++) v[j] += NEAR14[d][j];
+  const len = Math.hypot(...v) || 1;
+  for (let j = 0; j < 3; j++) OPEN[4 * m + j] = (v[j] / len) * 5;
+  for (let d = 0; d < 14; d++) OPEN[4 * m + 3] += (m >> d) & 1;
+}
+const SOLID = 255;
+
 class Scene {
   constructor(rec) {
     this.rec = rec;
@@ -3922,15 +3937,27 @@ class Scene {
     this.marks = new Uint32Array(rec.n);
     this.life = new Float32Array(rec.n);
     this.val = new Float32Array(rec.n);
+    this.open = new Float32Array(rec.n);
     this.rgba = new Float32Array(rec.n * 4);
-    this.data = new Float32Array(rec.n * FIELDS);
+    // строки кадра: в строке i клетка id[i], её открытые грани mask[i] и числа для видеокарты
+    this.id = new Uint32Array(rec.n);
+    this.mask = new Uint16Array(rec.n);
+    this.kind = new Uint8Array(rec.n); // 0 плотная, 1 стекло гуще остального или меняется, 2 остальное стекло
+    this.data = new Float32Array(1024 * FIELDS);
+    this.frontRows = new Uint32Array(rec.n);
+    this.glassRows = new Uint32Array(rec.n);
+    this.codes = new Uint32Array(1024);
+    this.front = this.glass = this.id.subarray(0, 0);
+    this.marked = 0;
+    this.points = new Float32Array(0);
+    this.tris = new Uint32Array(64);
     this.solid = 0;
     this.count = 0;
   }
-  // значение от 0 до 1, по которому клетка красится; пишет в out
-  values(by, tick, out) {
+  // значение от 0 до 1, по которому красятся клетки list[0..m]; пишет в out по номеру в списке
+  values(by, tick, out, list, m) {
     const r = this.rec,
-      n = r.n,
+      { xyz, birth, death } = r,
       [cx, cy, cz, R] = r.ball;
     const ch = r.channels.findIndex((c) => c.name === by);
     if (ch >= 0) {
@@ -3944,37 +3971,69 @@ class Scene {
         ta = i * SNAP,
         tb = Math.min(r.ticks, j * SNAP),
         u = tb > ta ? Math.min(1, (tick - ta) / (tb - ta)) : 0;
-      for (let c = 0; c < n; c++) {
-        const inA = c < na && r.death[c] > ta,
-          inB = c < nb && r.death[c] > tb;
+      for (let k = 0; k < m; k++) {
+        const c = list[k],
+          inA = c < na && death[c] > ta,
+          inB = c < nb && death[c] > tb;
         const a = inA ? A[ch * na + c] : inB ? B[ch * nb + c] : lo,
           b = inB ? B[ch * nb + c] : a;
-        out[c] = (a + (b - a) * u - lo) / (hi - lo);
+        out[k] = (a + (b - a) * u - lo) / (hi - lo);
       }
     } else if (by === 'depth') {
-      for (let c = 0; c < n; c++)
-        out[c] = Math.hypot(r.xyz[3 * c] - cx, r.xyz[3 * c + 1] - cy, r.xyz[3 * c + 2] - cz) / R;
+      for (let k = 0; k < m; k++) {
+        const o = 3 * list[k];
+        out[k] = Math.hypot(xyz[o] - cx, xyz[o + 1] - cy, xyz[o + 2] - cz) / R;
+      }
     } else if (by === 'age') {
-      for (let c = 0; c < n; c++) out[c] = (tick - r.birth[c]) / r.ticks;
+      for (let k = 0; k < m; k++) out[k] = (tick - birth[list[k]]) / r.ticks;
     } else if (by === 'birth') {
-      for (let c = 0; c < n; c++) out[c] = r.birth[c] / r.ticks;
+      for (let k = 0; k < m; k++) out[k] = birth[list[k]] / r.ticks;
     } else if (by === 'generation') {
-      for (let c = 0; c < n; c++) out[c] = r.generation[c] / r.maxGeneration;
+      for (let k = 0; k < m; k++) out[k] = r.generation[list[k]] / r.maxGeneration;
     } else {
-      for (let c = 0; c < n; c++)
-        out[c] = 0.5 + ((r.xyz[3 * c + 1] - cy) * 0.75 + (r.xyz[3 * c] - cx) * 0.35) / R / 1.5;
+      for (let k = 0; k < m; k++) {
+        const o = 3 * list[k];
+        out[k] = 0.5 + ((xyz[o + 1] - cy) * 0.75 + (xyz[o] - cx) * 0.35) / R / 1.5;
+      }
     }
   }
-  // насколько клетка «есть» по недавнему прошлому: 0 нет, 1 есть, между ними она появляется или гибнет
+  // краски клеток списка; у перехода между двумя раскрасками смешиваются готовые краски
+  paint({ a, b, u }, tick, list, m) {
+    const { val, rgba } = this,
+      two = u > 0 && (a.by !== b.by || a.palette !== b.palette);
+    rgba.fill(0, 0, 4 * m);
+    for (const [v, w] of two
+      ? [
+          [a, 1 - u],
+          [b, u],
+        ]
+      : [[a, 1]]) {
+      this.values(v.by, tick, val, list, m);
+      const ramp = RAMPS[v.palette] ?? RAMPS.sunset;
+      for (let k = 0; k < m; k++) {
+        const q = val[k] > 0 ? (val[k] < 1 ? val[k] : 1) : 0,
+          i = 3 * Math.round(q * 255),
+          o = 4 * k;
+        rgba[o] += ramp[i] * w;
+        rgba[o + 1] += ramp[i + 1] * w;
+        rgba[o + 2] += ramp[i + 2] * w;
+        rgba[o + 3] += q * w;
+      }
+    }
+  }
+  // Насколько клетка «есть» по недавнему прошлому: 0 нет, 1 есть, между ними она появляется или гибнет.
+  // Клетки лежат по порядку рождения, поэтому ещё не родившиеся не просматриваются.
   lives(ticks) {
     const { birth, death, n } = this.rec,
       life = this.life,
       lo = Math.min(...ticks),
       hi = Math.max(...ticks);
-    for (let c = 0; c < n; c++) {
+    let c = 0;
+    for (; c < n; c++) {
       const b = birth[c],
         d = death[c];
-      if (b > hi || d <= lo) life[c] = 0;
+      if (b > hi) break;
+      if (d <= lo) life[c] = 0;
       else if (b <= lo && d > hi) life[c] = 1;
       else {
         let sum = 0;
@@ -3986,31 +4045,17 @@ class Scene {
         life[c] = Math.min(1, sum / (ticks.length - 1));
       }
     }
+    return c;
   }
   build(S) {
     const r = this.rec,
-      { n, xyz } = r,
-      { life, val, rgba, grid, at, off, marks, data } = this;
+      { xyz } = r,
+      { life, rgba, grid, at, off, marks, open, id, mask, kind, frontRows, glassRows } = this;
     const tick = Math.max(0, Math.min(r.ticks, S.ticks[0])),
+      late = Math.max(...S.ticks),
       [cx, cy, cz, R] = r.ball;
-    this.lives(S.ticks.map((t) => Math.max(0, Math.min(r.ticks, t))));
-
-    // цвет: у перехода между двумя раскрасками смешиваются готовые краски
-    const { a, b, u } = S.color,
-      two = u > 0 && (a.by !== b.by || a.palette !== b.palette);
-    const paint = (v, w) => {
-      this.values(v.by, tick, val);
-      const ramp = RAMPS[v.palette] ?? RAMPS.sunset;
-      for (let c = 0; c < n; c++) {
-        const q = val[c] > 0 ? (val[c] < 1 ? val[c] : 1) : 0,
-          i = 3 * Math.round(q * 255);
-        for (let j = 0; j < 3; j++) rgba[4 * c + j] += ramp[i + j] * w;
-        rgba[4 * c + 3] += q * w;
-      }
-    };
-    rgba.fill(0);
-    paint(a, two ? 1 - u : 1);
-    if (two) paint(b, u);
+    for (let i = 0; i < this.marked; i++) grid[at[marks[i]]] = 0;
+    const born = this.lives(S.ticks.map((t) => Math.max(0, Math.min(r.ticks, t))));
 
     // видимость: срез, прозрачность, порог
     const cuts = S.cuts.filter((c) => c.pos < 1.05 || c.thick > 0).length
@@ -4018,73 +4063,113 @@ class Scene {
       : [];
     const { opacity, above } = S.look;
     let m = 0;
-    for (let c = 0; c < n; c++) {
-      let w = life[c];
-      if (w <= 0) continue;
-      const k = above < 1 ? smoothstep(above - 0.05, above + 0.05, rgba[4 * c + 3]) : 0;
-      const alpha = opacity + (1 - opacity) * k;
-      if (alpha < 0.004) continue;
-      let open = 1;
+    for (let c = 0; c < born; c++) {
+      if (life[c] <= 0) continue;
+      let w = 1;
       if (cuts.length) {
         const x = xyz[3 * c] - cx,
           y = xyz[3 * c + 1] - cy,
           z = xyz[3 * c + 2] - cz;
-        open = 0;
+        w = 0;
         for (const p of cuts) {
           const d = x * p.n[0] + y * p.n[1] + z * p.n[2];
-          open += d <= p.p && d >= p.q;
+          w += d <= p.p && d >= p.q;
         }
-        open /= cuts.length;
-        if (!open) continue;
+        w /= cuts.length;
+        if (!w) continue;
       }
-      rgba[4 * c + 3] = alpha;
-      val[c] = open;
-      if (w === 1 && open === 1 && alpha > 0.995) grid[at[c]] = 1;
+      open[c] = w;
       marks[m++] = c;
     }
-    this.density(marks, m);
-
-    const { style, glow } = S.appear;
-    const front = [],
-      glass = [];
+    // от цвета видимость зависит только с порогом, иначе краска нужна лишь тем, кто останется на экране
+    let alphas = null;
+    if (above < 1) {
+      this.paint(S.color, tick, marks, m);
+      alphas = this.val;
+      let k = 0;
+      for (let i = 0; i < m; i++) {
+        const a = opacity + (1 - opacity) * smoothstep(above - 0.05, above + 0.05, rgba[4 * i + 3]);
+        if (a < 0.004) continue;
+        rgba.copyWithin(4 * k, 4 * i, 4 * i + 3);
+        marks[k] = marks[i];
+        alphas[k++] = a;
+      }
+      m = k;
+    } else if (opacity < 0.004) m = 0;
+    // Места целых клеток: у плотной SOLID, у стекла 1 или 2. Ступеней плотности стекла только две, поэтому
+    // граница между ними это замкнутая поверхность, а не россыпь отдельных граней
+    const dense = (opacity + 1) / 2;
+    let whole = 0;
     for (let i = 0; i < m; i++) {
       const c = marks[i],
-        solid = grid[at[c]];
-      let free = 0,
-        nx = 0,
-        ny = 0,
-        nz = 0;
-      for (let d = 0; d < 14; d++)
-        if (!grid[at[c] + off[d]]) {
-          free++;
-          nx += NEAR14[d][0];
-          ny += NEAR14[d][1];
-          nz += NEAR14[d][2];
-        }
-      if (!free) continue; // закрыта со всех сторон
-      const o = c * FIELDS,
-        w = life[c],
-        e = smoothstep(0, 1, Math.min(1, w * 1.6)),
-        open = val[c];
+        a = alphas ? alphas[i] : opacity;
+      if (life[c] !== 1 || open[c] !== 1) continue;
+      grid[at[c]] = a > 0.995 ? SOLID : a > dense ? 2 : 1;
+      whole++;
+    }
+    this.marked = m;
+    const m0 = m;
+    this.density(marks, m);
+
+    // Грань закрыта соседом той же ступени или плотнее. Поэтому у стекла видна только наружная оболочка,
+    // а не все слои сразу. Закрытые со всех сторон отпадают
+    let k = 0;
+    for (let i = 0; i < m; i++) {
+      const p = at[marks[i]];
+      let q = 16383;
+      if (whole) {
+        q = 0;
+        const mine = grid[p],
+          limit = mine || SOLID;
+        for (let d = 0; d < 14; d++) q |= (grid[p + off[d]] < limit) << d;
+        if (!q) continue;
+      }
+      if (alphas) {
+        rgba.copyWithin(4 * k, 4 * i, 4 * i + 3);
+        alphas[k] = alphas[i];
+      }
+      mask[k] = q;
+      id[k++] = marks[i];
+    }
+    m = k;
+    if (alphas) for (let i = 0; i < m; i++) rgba[4 * i + 3] = alphas[i];
+    else {
+      this.paint(S.color, tick, id, m);
+      for (let i = 0; i < m; i++) rgba[4 * i + 3] = opacity;
+    }
+
+    if (alphas || opacity <= 0.995 || S.appear.style === 'fade') this.body(marks, m0);
+    const { style, glow } = S.appear;
+    if (this.data.length < m * FIELDS) this.data = new Float32Array(Math.ceil(m * 1.3) * FIELDS);
+    const data = this.data;
+    let nf = 0,
+      ng = 0,
+      o = 0,
+      reach = 0; // дальше этого от середины ничего не нарисовано
+    k = 0;
+    for (let i = 0; i < m; i++) {
+      const c = id[i],
+        q = mask[i],
+        w = life[c];
       let x = xyz[3 * c],
         y = xyz[3 * c + 1],
         z = xyz[3 * c + 2],
-        size = smoothstep(0, 1, open),
-        alpha = rgba[4 * c + 3];
-      const len = Math.hypot(nx, ny, nz) || 1;
-      const dark = this.sample(x + (nx / len) * 5, y + (ny / len) * 5, z + (nz / len) * 5);
+        size = smoothstep(0, 1, open[c]),
+        alpha = rgba[4 * i + 3];
+      const dark = this.sample(x + OPEN[4 * q], y + OPEN[4 * q + 1], z + OPEN[4 * q + 2]);
       if (w < 1) {
-        const mo = r.mother[c];
+        const e = smoothstep(0, 1, Math.min(1, w * 1.6)),
+          mo = r.mother[c];
         if (style === 'fade') alpha *= e;
         else if (style === 'pop') size *= e * (1 + 0.45 * Math.sin(Math.PI * Math.min(1, w * 1.3)) * (1 - w));
         else if (style === 'fly') {
           const vx = x - cx,
             vy = y - cy,
             vz = z - cz,
-            q = ((1 - e) * R * 0.7) / (Math.hypot(vx, vy, vz) || 1);
-          x += vx * q;
-          y += vy * q;
-          z += vz * q;
+            f = ((1 - e) * R * 0.7) / (Math.hypot(vx, vy, vz) || 1);
+          x += vx * f;
+          y += vy * f;
+          z += vz * f;
           size *= e;
         } else {
           size *= 0.15 + 0.85 * e;
@@ -4101,64 +4186,223 @@ class Scene {
       data[o + 1] = y;
       data[o + 2] = z;
       data[o + 3] = size;
-      data[o + 4] = rgba[4 * c];
-      data[o + 5] = rgba[4 * c + 1];
-      data[o + 6] = rgba[4 * c + 2];
+      data[o + 4] = rgba[4 * i];
+      data[o + 5] = rgba[4 * i + 1];
+      data[o + 6] = rgba[4 * i + 2];
       data[o + 7] = alpha;
-      data[o + 8] = solid
-        ? Math.max(0.3, Math.min(1, 1.2 - dark * 1.15)) * (0.78 + 0.22 * Math.min(1, free / 7))
-        : Math.max(0.55, 1.1 - dark * 0.6);
+      data[o + 8] =
+        grid[at[c]] === SOLID
+          ? Math.max(0.3, Math.min(1, 1.2 - dark * 1.15)) * (0.78 + 0.22 * Math.min(1, OPEN[4 * q + 3] / 7))
+          : Math.max(0.55, 1.1 - dark * 0.6);
       // вспышка: плюс у новых, минус у гибнущих
-      data[o + 9] =
-        w < 1 ? glow * (1 - w) * (r.death[c] <= tick || r.death[c] <= Math.max(...S.ticks) ? -1 : 1) : 0;
-      (alpha > 0.995 ? front : glass).push(c);
+      data[o + 9] = w < 1 ? glow * (1 - w) * (r.death[c] <= tick || r.death[c] <= late ? -1 : 1) : 0;
+      data[o + 10] = q;
+      data[o + 11] = alpha > 0.995 ? 0 : this.outward(x, y, z);
+      o += FIELDS;
+      const far = Math.hypot(x - cx, y - cy, z - cz) + 1.2 * size;
+      if (far > reach) reach = far;
+      id[k] = c;
+      mask[k] = q;
+      kind[k] = alpha > 0.995 ? 0 : w < 1 || alpha > dense ? 1 : 2;
+      if (alpha > 0.995) frontRows[nf++] = k++;
+      else glassRows[ng++] = k++;
     }
-    for (let i = 0; i < m; i++) grid[at[marks[i]]] = 0;
-    this.front = front;
-    this.glass = glass;
-    this.solid = front.length;
-    this.count = front.length + glass.length;
+    this.front = frontRows.subarray(0, nf);
+    this.glass = glassRows.subarray(0, ng);
+    this.solid = nf;
+    this.count = k;
+    this.mid = [cx, cy, cz];
+    this.reach = reach;
+    this.sides();
   }
-  // Раскладывает клетки по порядку рисования: сначала непрозрачные, потом стекло от дальних к ближним.
-  // Для ячеек Вороного порядок по расстоянию до глаза точный, поэтому стекло не мерцает.
-  pack(eye, out) {
-    const { data, glass, front } = this;
-    const key = new Float64Array(glass.length);
-    glass.forEach((c, i) => {
-      const o = c * FIELDS;
-      const d = (data[o] - eye[0]) ** 2 + (data[o + 1] - eye[1]) ** 2 + (data[o + 2] - eye[2]) ** 2;
-      key[i] = -Math.round(d * 64) * 1048576 + i; // номер в младших разрядах, чтобы сортировать одни числа
-    });
-    key.sort();
-    let q = 0;
-    const put = (c) => {
-      const o = c * FIELDS;
-      for (let j = 0; j < FIELDS; j++) out[q++] = data[o + j];
-    };
-    front.forEach(put);
-    for (const k of key) put(glass[((k % 1048576) + 1048576) % 1048576]);
+  // Открытые грани: сначала плотных клеток, потом стекла, которое плотнее остального, потом остального стекла.
+  // В каждой тройке грани сложены по 14 направлениям: направление, которое целиком смотрит от камеры,
+  // пропускается одним махом. Код грани: номер строки и направление в младших 4 битах.
+  sides() {
+    const { front, glass, mask, kind } = this,
+      start = new Uint32Array(3 * 14 + 1),
+      lists = [front, glass];
+    for (const list of lists)
+      for (const i of list) for (let d = 0; d < 14; d++) start[14 * kind[i] + d + 1] += (mask[i] >> d) & 1;
+    for (let d = 0; d < 42; d++) start[d + 1] += start[d];
+    if (this.codes.length < start[42]) this.codes = new Uint32Array(Math.ceil(start[42] * 1.3));
+    const at = start.slice();
+    for (const list of lists)
+      for (const i of list)
+        for (let d = 0; d < 14; d++)
+          if ((mask[i] >> d) & 1) this.codes[at[14 * kind[i] + d]++] = (i << 4) | d;
+    this.start = start;
+  }
+  // Гладкая поверхность по плотным клеткам: узлы стоят через клетку, в кубике из 8 узлов одна вершина.
+  // Краска и свет вершины это среднее по наружным клеткам рядом, поэтому между клетками получается градиент.
+  skin() {
+    const { rec, marks, marked, grid, at, front, data } = this,
+      { xyz } = rec,
+      N = (this.D >> 1) + 3,
+      NN = N * N,
+      size = N * NN;
+    const f = (this.field ??= new Float32Array(size)).fill(0),
+      cube = (this.cube ??= new Int32Array(size)).fill(0);
+    const eight = [0, 1, N, N + 1, NN, NN + 1, NN + N, NN + N + 1];
+    const node = (x, y, z) => (x >> 1) + 2 + ((y >> 1) + 2) * N + ((z >> 1) + 2) * NN;
+    for (let i = 0; i < marked; i++) {
+      const c = marks[i];
+      if (grid[at[c]] !== SOLID) continue;
+      const o = 3 * c,
+        p = node(xyz[o], xyz[o + 1], xyz[o + 2]);
+      if (xyz[o] & 1) for (let j = 0; j < 8; j++) f[p + eight[j]] += 0.0625;
+      else f[p] += 0.5;
+    }
+    // краски наружных клеток по узлам, только там, где они есть
+    const slot = (this.slot ??= new Int32Array(size)).fill(0);
+    let paint = new Float32Array(front.length * 8 * 6 + 6),
+      slots = 0;
+    for (const i of front) {
+      const o = i * FIELDS,
+        p = node(data[o], data[o + 1], data[o + 2]);
+      for (let j = 0; j < 8; j++) {
+        const k = 6 * (slot[p + eight[j]] ||= ++slots);
+        for (let q = 0; q < 3; q++) paint[k + q] += data[o + 4 + q];
+        paint[k + 3] += data[o + 8];
+        paint[k + 4] += data[o + 9];
+        paint[k + 5]++;
+      }
+    }
+    if (this.points.length < front.length * 4 * 11) {
+      this.points = new Float32Array(front.length * 5 * 11);
+      this.tris = new Uint32Array(front.length * 5 * 6);
+    }
+    let { points, tris } = this,
+      verts = 0,
+      count = 0;
+    const ISO = 0.5,
+      made = [],
+      v = new Float32Array(8);
+    for (const i of front) {
+      const o = i * FIELDS,
+        base = node(data[o], data[o + 1], data[o + 2]);
+      for (let dz = -1; dz < 2; dz++)
+        for (let dy = -1; dy < 2; dy++)
+          for (let dx = -1; dx < 2; dx++) {
+            const p = base + dx + dy * N + dz * NN;
+            if (cube[p]) continue;
+            cube[p] = -1;
+            let inside = 0;
+            for (let j = 0; j < 8; j++) inside += (v[j] = f[p + eight[j]]) > ISO;
+            if (!inside || inside === 8) continue;
+            let x = 0,
+              y = 0,
+              z = 0,
+              n = 0;
+            for (let j = 0; j < 8; j++)
+              for (let b = 1; b < 8; b <<= 1) {
+                if (j & b || v[j] > ISO === v[j | b] > ISO) continue;
+                const u = (ISO - v[j]) / (v[j | b] - v[j]);
+                x += (j & 1) + (b === 1 ? u : 0);
+                y += ((j >> 1) & 1) + (b === 2 ? u : 0);
+                z += (j >> 2) + (b === 4 ? u : 0);
+                n++;
+              }
+            if ((verts + 1) * 11 > points.length) {
+              const more = new Float32Array(points.length * 2);
+              more.set(points);
+              this.points = points = more;
+            }
+            const q = verts * 11,
+              gx = v[0] + v[2] + v[4] + v[6] - v[1] - v[3] - v[5] - v[7],
+              gy = v[0] + v[1] + v[4] + v[5] - v[2] - v[3] - v[6] - v[7],
+              gz = v[0] + v[1] + v[2] + v[3] - v[4] - v[5] - v[6] - v[7],
+              len = Math.hypot(gx, gy, gz) || 1;
+            points[q] = ((p % N) - 2 + x / n) * 2;
+            points[q + 1] = ((((p / N) | 0) % N) - 2 + y / n) * 2;
+            points[q + 2] = (((p / NN) | 0) - 2 + z / n) * 2;
+            // по восьми узлам нормаль повторяет ступеньки тела, поэтому подмешан наклон грубой сетки
+            const [X, Y, Z] = points.subarray(q, q + 3),
+              g = (i, j, k) => this.sample(X - i, Y - j, Z - k) - this.sample(X + i, Y + j, Z + k),
+              s = [g(3, 0, 0), g(0, 3, 0), g(0, 0, 3)],
+              sl = Math.hypot(...s) || 1,
+              nx = (gx / len) * 0.3 + s[0] / sl,
+              ny = (gy / len) * 0.3 + s[1] / sl,
+              nz = (gz / len) * 0.3 + s[2] / sl,
+              nl = Math.hypot(nx, ny, nz) || 1;
+            points[q + 3] = nx / nl;
+            points[q + 4] = ny / nl;
+            points[q + 5] = nz / nl;
+            let w = 0;
+            for (let k = 6; k < 11; k++) points[q + k] = 0;
+            for (let j = 0; j < 8; j++) {
+              const k = 6 * slot[p + eight[j]];
+              if (!k) continue;
+              w += paint[k + 5];
+              for (let t = 0; t < 5; t++) points[q + 6 + t] += paint[k + t];
+            }
+            if (w) for (let k = 6; k < 11; k++) points[q + k] /= w;
+            cube[p] = ++verts;
+            made.push(p);
+          }
+    }
+    for (const p of made)
+      for (const [e, a, b] of [
+        [1, N, NN],
+        [N, NN, 1],
+        [NN, 1, N],
+      ]) {
+        const one = f[p] > ISO;
+        if (one === f[p + e] > ISO) continue;
+        const q = [cube[p], cube[p - a], cube[p - a - b], cube[p - b]];
+        if (q.some((x) => x < 1)) continue;
+        if (!one) q.reverse();
+        if (count + 6 > tris.length) {
+          const more = new Uint32Array(tris.length * 2);
+          more.set(tris);
+          this.tris = tris = more;
+        }
+        for (const j of [0, 1, 2, 0, 2, 3]) tris[count++] = q[j] - 1;
+      }
+    return { points, tris, verts, count };
   }
   // насколько плотно вокруг: грубая сетка, немного размытая. Отсюда мягкие тени во впадинах
   density(marks, m) {
-    const { C, dens, tmp, grid, at, rec } = this;
-    dens.fill(0);
+    this.soft = this.blur(marks, m, true, this.dens, this.tmp, 1);
+  }
+  // то же по всем клеткам, вместе со стеклом, и размыто сильнее: по этой сетке видно, куда смотрит поверхность тела
+  body(marks, m) {
+    this.dens2 ??= new Float32Array(this.C ** 3);
+    this.tmp2 ??= new Float32Array(this.C ** 3);
+    this.bulk = this.blur(marks, m, false, this.dens2, this.tmp2, 2);
+  }
+  blur(marks, m, solid, a, b, times) {
+    const { C, grid, at, rec } = this;
+    a.fill(0);
     for (let i = 0; i < m; i++) {
       const c = marks[i];
-      if (!grid[at[c]]) continue;
+      if (solid && grid[at[c]] !== SOLID) continue;
       const p = 3 * c;
-      dens[(rec.xyz[p] >> 2) + 1 + ((rec.xyz[p + 1] >> 2) + 1) * C + ((rec.xyz[p + 2] >> 2) + 1) * C * C] +=
+      a[(rec.xyz[p] >> 2) + 1 + ((rec.xyz[p + 1] >> 2) + 1) * C + ((rec.xyz[p + 2] >> 2) + 1) * C * C] +=
         1 / 16;
     }
-    let a = dens,
-      b = tmp;
-    for (const s of [1, C, C * C]) {
-      for (let i = s; i < a.length - s; i++) b[i] = a[i] * 0.5 + (a[i - s] + a[i + s]) * 0.25;
-      [a, b] = [b, a];
-    }
-    this.soft = a;
+    for (let k = 0; k < times; k++)
+      for (const s of [1, C, C * C]) {
+        for (let i = s; i < a.length - s; i++) b[i] = a[i] * 0.5 + (a[i - s] + a[i + s]) * 0.25;
+        [a, b] = [b, a];
+      }
+    return a;
   }
-  sample(x, y, z) {
-    const { C, soft } = this;
+  // направление наружу одним числом: по 11 бит на две координаты октаэдра
+  outward(x, y, z) {
+    const { bulk } = this,
+      f = (i, j, k) => this.sample(x + i, y + j, z + k, bulk);
+    let a = f(-3, 0, 0) - f(3, 0, 0),
+      b = f(0, -3, 0) - f(0, 3, 0),
+      c = f(0, 0, -3) - f(0, 0, 3);
+    const sum = Math.abs(a) + Math.abs(b) + Math.abs(c) || 1;
+    a /= sum;
+    b /= sum;
+    if (c < 0) [a, b] = [(1 - Math.abs(b)) * (a < 0 ? -1 : 1), (1 - Math.abs(a)) * (b < 0 ? -1 : 1)];
+    return Math.round((a + 1) * 1023) * 2048 + Math.round((b + 1) * 1023);
+  }
+  sample(x, y, z, soft = this.soft) {
+    const { C } = this;
     const X = Math.max(0, Math.min(C - 1.001, x / 4 + 0.5)),
       Y = Math.max(0, Math.min(C - 1.001, y / 4 + 0.5)),
       Z = Math.max(0, Math.min(C - 1.001, z / 4 + 0.5)),
@@ -4203,9 +4447,12 @@ function project(cam, p) {
 }
 // Рисует один кадр записи на любой холст: и на экран, и в видео. Кадр зависит только от сценария и времени.
 const CELLS_FORMAT = 'bgra8unorm';
+const SKIN = 11; // чисел на вершину гладкой поверхности: место, нормаль, краска, свет и вспышка
 
-// Усечённый октаэдр: 6 квадратов и 8 шестиугольников, на вершину место и нормаль грани
-function octahedronMesh() {
+// Усечённый октаэдр: 8 шестиугольников и 6 квадратов в порядке NEAR14. На грань нормаль и 6 углов по 4 числа,
+// у квадрата последний угол повторяется
+const FAN = new Uint16Array([0, 1, 2, 0, 2, 3, 0, 3, 4, 0, 4, 5]);
+function faceCorners() {
   const pts = [];
   for (const [a, b, c] of [
     [0, 1, 2],
@@ -4240,11 +4487,14 @@ function octahedronMesh() {
       );
     };
     face.sort((p, q) => ang(p) - ang(q));
-    for (let i = 1; i + 1 < face.length; i++)
-      for (const p of [face[0], face[i], face[i + 1]]) out.push(...p, ...n);
+    while (face.length < 6) face.push(face.at(-1));
+    for (const p of [n, ...face]) out.push(...p, 0);
   }
   return new Float32Array(out);
 }
+
+// Клетки мельче стольких точек экрана собираются в гладкую поверхность
+const SMALL = 4;
 
 class Renderer {
   static async create(dev) {
@@ -4265,61 +4515,80 @@ class Renderer {
       entries: [{ binding: 0, visibility: GPUShaderStage.VERTEX, buffer: {} }],
     });
     r.full = full;
+    const V = GPUShaderStage.VERTEX;
+    r.cells = dev.createBindGroupLayout({
+      entries: [0, 1].map((binding) => ({ binding, visibility: V, buffer: { type: 'read-only-storage' } })),
+    });
     const attr = (list, first) =>
       list.map(([offset, format], i) => ({ shaderLocation: first + i, offset, format }));
-    const buffers = [
+    const codes = [
       {
-        arrayStride: 24,
+        arrayStride: 4,
+        stepMode: 'instance',
+        attributes: [{ shaderLocation: 0, offset: 0, format: 'uint32' }],
+      },
+    ];
+    const skin = [
+      {
+        arrayStride: SKIN * 4,
         attributes: attr(
           [
             [0, 'float32x3'],
             [12, 'float32x3'],
+            [24, 'float32x3'],
+            [36, 'float32x2'],
           ],
           0,
-        ),
-      },
-      {
-        arrayStride: FIELDS * 4,
-        stepMode: 'instance',
-        attributes: attr(
-          [
-            [0, 'float32x4'],
-            [16, 'float32x4'],
-            [32, 'float32x4'],
-          ],
-          2,
         ),
       },
     ];
     const one = { srcFactor: 'one', dstFactor: 'one-minus-src-alpha' };
     const make = (vs, fs, o) =>
       dev.createRenderPipelineAsync({
-        layout: dev.createPipelineLayout({ bindGroupLayouts: [fs ? full : small] }),
-        vertex: { module: mod, entryPoint: vs, buffers: o.plain ? [] : buffers },
+        layout: dev.createPipelineLayout({
+          bindGroupLayouts: [fs ? full : small, ...(o.buffers === codes ? [r.cells] : [])],
+        }),
+        vertex: { module: mod, entryPoint: vs, buffers: o.buffers },
         ...(fs && {
           fragment: {
             module: mod,
             entryPoint: fs,
-            targets: [{ format: CELLS_FORMAT, ...(o.blend && { blend: { color: one, alpha: one } }) }],
+            targets: [
+              {
+                format: CELLS_FORMAT,
+                writeMask: o.blind ? 0 : 15,
+                ...(o.blend && { blend: { color: one, alpha: one } }),
+              },
+            ],
           },
         }),
-        primitive: { cullMode: o.plain ? 'none' : 'back' },
-        depthStencil: { format: 'depth32float', depthWriteEnabled: !!o.write, depthCompare: 'less' },
+        primitive: { cullMode: o.cull ?? 'back' },
+        depthStencil: {
+          format: 'depth32float',
+          depthWriteEnabled: !!o.write,
+          depthCompare: o.compare ?? 'less',
+        },
         multisample: { count: fs ? 4 : 1 },
       });
-    [r.pBack, r.pSolid, r.pGlass, r.pShadow] = await Promise.all([
-      make('vsBack', 'fsBack', { plain: true }),
-      make('vs', 'fs', { write: true }),
-      make('vs', 'fs', { blend: true }),
-      make('vsShadow', null, { write: true }),
-    ]);
-    const mesh = octahedronMesh();
-    r.verts = mesh.length / 6;
-    r.mesh = dev.createBuffer({
-      size: mesh.byteLength,
-      usage: GPUBufferUsage.VERTEX | GPUBufferUsage.COPY_DST,
-    });
-    dev.queue.writeBuffer(r.mesh, 0, mesh);
+    const pipes = {
+      pBack: make('vsBack', 'fsBack', { buffers: [], cull: 'none' }),
+      pFace: make('vsFace', 'fsFace', { buffers: codes, write: true }),
+      pFaceShadow: make('vsFaceShadow', null, { buffers: codes, write: true }),
+      pRearDepth: make('vsFace', 'fsRearDepth', { buffers: codes, write: true, blind: true, cull: 'front' }),
+      pRear: make('vsFace', 'fsRear', { buffers: codes, blend: true, compare: 'equal', cull: 'front' }),
+      pDepth: make('vsFace', 'fsNone', { buffers: codes, write: true, blind: true }),
+      pGlass: make('vsFace', 'fsGlass', { buffers: codes, blend: true, compare: 'equal' }),
+      pSkin: make('vsSkin', 'fsSkin', { buffers: skin, write: true }),
+      pSkinShadow: make('vsSkinShadow', null, { buffers: skin, write: true }),
+    };
+    for (const k in pipes) r[k] = await pipes[k];
+    const still = (data, usage) => {
+      const b = dev.createBuffer({ size: data.byteLength, usage: usage | GPUBufferUsage.COPY_DST });
+      dev.queue.writeBuffer(b, 0, data);
+      return b;
+    };
+    r.corners = still(faceCorners(), GPUBufferUsage.STORAGE);
+    r.fan = still(FAN, GPUBufferUsage.INDEX);
     r.uni = dev.createBuffer({ size: 160, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
     r.shadow = dev.createTexture({
       size: [2048, 2048],
@@ -4358,12 +4627,24 @@ class Renderer {
   setRecord(rec) {
     this.scene = new Scene(rec);
     this.built = '';
-    this.inst?.destroy();
-    this.pack = new Float32Array(rec.n * FIELDS);
-    this.inst = this.dev.createBuffer({
-      size: this.pack.byteLength,
-      usage: GPUBufferUsage.VERTEX | GPUBufferUsage.COPY_DST,
-    });
+  }
+  // буфер видеокарты под данные кадра, растёт по мере надобности
+  send(name, usage, data, count = data.length) {
+    let b = this[name];
+    const size = Math.max(256, count * 4);
+    if (!b || b.size < size) {
+      b?.destroy();
+      b = this[name] = this.dev.createBuffer({
+        size: Math.ceil((size * 1.3) / 4) * 4,
+        usage: usage | GPUBufferUsage.COPY_DST,
+      });
+      if (name === 'rows')
+        this.cellGroup = this.dev.createBindGroup({
+          layout: this.cells,
+          entries: [b, this.corners].map((buffer, binding) => ({ binding, resource: { buffer } })),
+        });
+    }
+    if (count) this.dev.queue.writeBuffer(b, 0, data, 0, count);
   }
   // ctx: контекст WebGPU холста, S: состояние из stateAt
   render(ctx, S) {
@@ -4374,12 +4655,23 @@ class Renderer {
     const from = performance.now();
     // пересобирать клетки нужно, только если изменилось что-то кроме камеры
     const key = JSON.stringify([S.ticks, S.cuts, S.look, S.color, S.appear]);
+    const { VERTEX, STORAGE, INDEX } = GPUBufferUsage;
     if (key !== this.built) {
       scene.build(S);
       this.built = key;
+      this.skinned = 0;
+      this.send('rows', STORAGE, scene.data, scene.count * FIELDS);
+      this.send('codes', VERTEX, scene.codes, scene.start[42]);
     }
-    scene.pack(cam.eye, this.pack);
-    if (scene.count) dev.queue.writeBuffer(this.inst, 0, this.pack, 0, scene.count * FIELDS);
+    // сколько точек экрана приходится на клетку в середине организма
+    const cellPx = (FOCAL * h) / cam.dist,
+      smooth = scene.solid > 2000 && cellPx < SMALL;
+    if (smooth && !this.skinned) {
+      const { points, tris, verts, count } = scene.skin();
+      this.send('skinVerts', VERTEX, points, verts * SKIN);
+      this.send('skinTris', INDEX, tris, count);
+      this.skinned = count;
+    }
     this.cellsMs = performance.now() - from; // сколько процессор собирал список клеток
 
     // свет привязан к камере: форма читается с любой стороны
@@ -4406,13 +4698,33 @@ class Renderer {
 
     const T = this.targets(w, h),
       e = dev.createCommandEncoder();
-    const draw = (p, pipe, from, count) => {
-      if (!count) return;
+    this.triangles = 0;
+    // Грани одного вида (0, 1 или 2, см. Scene.sides). Направление рисуется, если его нормаль смотрит в сторону
+    // look дальше предела limit, то есть хотя бы одна такая грань может быть видна
+    const group = (p, pipe, kind, look, limit) => {
       p.setPipeline(pipe);
-      p.setVertexBuffer(0, this.mesh);
-      p.setVertexBuffer(1, this.inst);
-      p.draw(this.verts, count, 0, from);
+      p.setBindGroup(1, this.cellGroup);
+      p.setIndexBuffer(this.fan, 'uint16');
+      p.setVertexBuffer(0, this.codes);
+      for (let d = 0; d < 14; d++) {
+        const s = NEAR14[d],
+          from = scene.start[14 * kind + d],
+          count = scene.start[14 * kind + d + 1] - from,
+          tris = d < 8 ? 4 : 2;
+        if (!count || s[0] * look[0] + s[1] * look[1] + s[2] * look[2] <= limit * Math.hypot(...s)) continue;
+        p.drawIndexed(tris * 3, count, 0, 0, from);
+        this.triangles += count * tris;
+      }
     };
+    const solid = (p, pipe, skinPipe, look, limit) => {
+      if (!smooth) return group(p, pipe, 0, look, limit);
+      p.setPipeline(skinPipe);
+      p.setVertexBuffer(0, this.skinVerts);
+      p.setIndexBuffer(this.skinTris, 'uint32');
+      p.drawIndexed(this.skinned);
+      this.triangles += this.skinned / 3;
+    };
+    const clock = this.clock; // счётчик времени видеокарты, ставит страница замера
     const depth = (view, keep) => ({
       view,
       depthClearValue: 1,
@@ -4422,9 +4734,12 @@ class Renderer {
     let p = e.beginRenderPass({
       colorAttachments: [],
       depthStencilAttachment: depth(this.shadow.createView(), true),
+      ...(clock && {
+        timestampWrites: { querySet: clock, beginningOfPassWriteIndex: 0, endOfPassWriteIndex: 1 },
+      }),
     });
     p.setBindGroup(0, this.gSmall);
-    draw(p, this.pShadow, 0, scene.solid);
+    solid(p, this.pFaceShadow, this.pSkinShadow, lz, 0);
     p.end();
     p = e.beginRenderPass({
       colorAttachments: [
@@ -4437,12 +4752,21 @@ class Renderer {
         },
       ],
       depthStencilAttachment: depth(T.depth),
+      ...(clock && {
+        timestampWrites: { querySet: clock, beginningOfPassWriteIndex: 2, endOfPassWriteIndex: 3 },
+      }),
     });
+    const look = cam.eye.map((x, j) => x - scene.mid[j]);
     p.setBindGroup(0, this.group);
     p.setPipeline(this.pBack);
     p.draw(3);
-    draw(p, this.pSolid, 0, scene.solid);
-    draw(p, this.pGlass, scene.solid, scene.count - scene.solid);
+    solid(p, this.pFace, this.pSkin, look, -scene.reach);
+    // Дальняя стенка, потом два вида стекла. Перед краской пишется глубина, поэтому в каждой точке ровно
+    // один ближний слой: сортировать нечего, и ступеньки тела не двоятся
+    const away = look.map((x) => -x);
+    for (const pipe of [this.pRearDepth, this.pRear]) group(p, pipe, 2, away, -scene.reach);
+    for (const kind of [1, 2])
+      for (const pipe of [this.pDepth, this.pGlass]) group(p, pipe, kind, look, -scene.reach);
     p.end();
     dev.queue.submit([e.finish()]);
     return cam;
