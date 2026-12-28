@@ -850,6 +850,33 @@ dialog label :is(select, input) {
   pointer-events: none;
 }
 
+#note {
+  position: fixed;
+  z-index: 20;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: min(520px, 94vw);
+  padding: 10px 16px;
+  border-radius: 10px;
+  background: #f0f0f2;
+  color: #17171a;
+}
+body.drop::after {
+  content: 'Отпусти, чтобы открыть';
+  position: fixed;
+  z-index: 19;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  font-size: 22px;
+  background: rgba(18, 18, 20, 0.8);
+  outline: 3px dashed var(--hot);
+  outline-offset: -14px;
+  pointer-events: none;
+}
+
 /* ---------- во весь экран ---------- */
 body.wide {
   grid: 'view' minmax(0, 1fr) / minmax(0, 1fr);
@@ -951,6 +978,20 @@ body.wide > :is(header, aside, footer) {
       ></label>
       <button id="own" data-i="genome" data-tip="Вставить текст генома и вырастить по нему">
         Свой геном
+      </button>
+      <button
+        id="load"
+        data-i="folder"
+        data-tip="Открыть файл с компьютера: работу, сценарий или геном. Можно просто бросить его в окно. Ctrl+O"
+      >
+        Открыть
+      </button>
+      <button
+        id="keep"
+        data-i="disk"
+        data-tip="Вся работа одним файлом: дорожки, титры, свой геном и картинка фона. Ctrl+S"
+      >
+        Сохранить работу
       </button>
       <span class="gap"></span>
       <button id="undo" class="ico" data-i="undo" aria-label="Отменить" data-tip="Отменить, Ctrl+Z"></button
@@ -1080,8 +1121,8 @@ body.wide > :is(header, aside, footer) {
         ></textarea>
         <p id="err" role="status"></p>
         <div class="row">
-          <button id="copy">Скопировать</button><button id="save">Сохранить файлом</button
-          ><button id="open">Открыть файл</button
+          <button id="copy">Скопировать</button
+          ><button id="save" data-tip="Только текст сценария, без картинки фона">Сохранить файлом</button
           ><button id="fresh" data-tip="Заменить сценарий примером. Можно отменить">Пример</button>
         </div>
         <details>
@@ -1200,7 +1241,9 @@ body.wide > :is(header, aside, footer) {
     </dialog>
     <dialog id="gdlg" aria-labelledby="gt">
       <h2 id="gt">Свой геном</h2>
-      <p>Вставь текст генома на нынешнем языке. Он сохранится вместе со сценарием.</p>
+      <p>
+        Вставь текст генома на нынешнем языке. Он сохранится вместе со сценарием. Дорожки начнутся заново.
+      </p>
       <textarea id="gsrc" spellcheck="false" aria-label="Текст генома"></textarea>
       <div class="row">
         <label>Тиков <input id="gticks" type="number" min="10" max="1020" value="300" /></label
@@ -1214,10 +1257,13 @@ body.wide > :is(header, aside, footer) {
       </div>
       <p id="gerr" role="status"></p>
       <div class="row end">
-        <button id="ggo" class="main">Вырастить</button><button id="gclose">Закрыть</button>
+        <button id="gopen">Открыть файл</button><button id="gsave">Сохранить файлом</button
+        ><span class="gap"></span><button id="ggo" class="main">Вырастить</button
+        ><button id="gclose">Закрыть</button>
       </div>
     </dialog>
-    <input id="file" type="file" accept=".txt,text/plain" hidden /><input
+    <div id="note" role="status" hidden></div>
+    <input id="file" type="file" accept=".json,.txt,application/json,text/plain" hidden /><input
       id="pic"
       type="file"
       accept="image/*"
@@ -3701,6 +3747,55 @@ function stateAt(sc, t, over = {}) {
     title: over.title ? { ...over.title, alpha: 1 } : titleAt(sc, t),
   };
 }
+// Файлы студии: что в них лежит и как узнать, что открыли. Ни экрана, ни видеокарты здесь нет.
+// Описание для человека: docs/scenario.md, раздел «Файлы».
+const WORK = 'studio-work',
+  WORK_VERSION = 1;
+
+// Вся работа одним файлом: сценарий (свой геном уже внутри него) и картинка фона, data URL или null
+const packWork = (scenario, image = null) =>
+  JSON.stringify({ format: WORK, version: WORK_VERSION, scenario, image }, null, 1) + '\n';
+
+// Геном отдельным файлом. Настройки роста лежат в заметке, поэтому файл понимает и sim-core
+const packGenome = ({ text, ticks, grid }) => `# studio ticks ${ticks} grid ${grid}\n${text.trim()}\n`;
+
+const GENOME_WORDS = ['substeps', 'morphogen', 'protein', 'gene', 'absorb', 'die', 'divide', 'start'];
+function unpackGenome(text) {
+  const m = /^# studio ticks (\d+) grid (\d+)[ \t]*\r?\n/.exec(text);
+  return {
+    kind: 'genome',
+    text: (m ? text.slice(m[0].length) : text).trim(),
+    ticks: m ? Math.max(10, Math.min(1020, +m[1])) : 300,
+    grid: m && +m[2] > 6 ? 7 : 6,
+  };
+}
+
+// Текст файла -> { kind: 'work', scenario, image } или { kind: 'genome', text, ticks, grid }.
+// Простой сценарий это работа без картинки. Ошибка вылетает раньше, чем что-то успеет поменяться.
+function readStudioFile(text) {
+  if (/^\s*\{/.test(text)) {
+    let f;
+    try {
+      f = JSON.parse(text);
+    } catch {
+      throw Error('файл повреждён или обрезан');
+    }
+    if (f.format !== WORK || typeof f.scenario !== 'string') throw Error('это не работа из студии');
+    if (!(f.version <= WORK_VERSION)) throw Error('файл записан более новой студией, обнови страницу');
+    if (f.image != null && !/^data:image\/[\w.+-]+;base64,/.test(f.image))
+      throw Error('картинка фона в файле повреждена');
+    parseScenario(f.scenario);
+    return { kind: 'work', scenario: f.scenario, image: f.image ?? null };
+  }
+  const first = text
+    .split('\n')
+    .map((l) => l.replace(/^\s*#.*/, '').trim())
+    .find(Boolean);
+  if (!first) throw Error('в файле пусто');
+  if (GENOME_WORDS.includes(first.split(/[\s:]/)[0])) return unpackGenome(text);
+  parseScenario(text);
+  return { kind: 'work', scenario: text, image: null };
+}
 // Прогоняет рост один раз и запоминает его целиком. Дальше просмотр и монтаж работают только с записью.
 // Это единственное место, которое знает, как расчёт раскладывает клетки и белки по буферам.
 const SNAP = 4; // раз в сколько тиков запоминаются белки, между снимками они плавно меняются
@@ -5074,6 +5169,8 @@ const ICON = {
   fit: 'M3 5v10M17 5v10M6 10h8M8 7.8L5.8 10 8 12.2M12 7.8l2.2 2.2-2.2 2.2',
   trash: 'M4 6h12M8 6V4h4v2M5.5 6l.8 10.5h7.4L14.5 6',
   down: 'M10 3.5v9M6.5 9.2l3.5 3.5 3.5-3.5M4 16.5h12',
+  folder: 'M3 15.5v-11h4.5l2 2H17v9z',
+  disk: 'M3.5 3.5h10l3 3v10h-13zM6.5 3.5v4h6v-4M6.5 16.5v-5h7v5',
   all: 'M10 2l3 3-3 3-3-3zM10 12l3 3-3 3-3-3zM3 10h14',
   key: 'M10 5l5 5-5 5-5-5z',
   genome: 'M6 3c0 5 8 5 8 10v4M14 3c0 5-8 5-8 10v4M7.5 5h5M7.5 15h5',
@@ -5113,6 +5210,7 @@ const KEYS = [
   ['K', 'запомнить точкой то, что сдвинуто'],
   ['Delete', 'удалить выбранную точку'],
   ['Ctrl+Z', 'отменить, с Shift вернуть'],
+  ['Ctrl+S, Ctrl+O', 'сохранить работу файлом и открыть файл'],
   ['1, 2', 'мышь двигает камеру или срез'],
   ['F', 'во весь экран'],
   ['Мышь в кадре', 'крутит, с Shift сдвигает, колесо приближает'],
@@ -5419,7 +5517,7 @@ function setValue(name, f, v, done) {
   }
   // подвинул место среза у выключенного: пусть сразу будет видно плоскость
   if (name === 'cut') setTool('cut');
-  if (name === 'back' && v === 'image' && !R?.hasImage) $('pic').click();
+  if (name === 'back' && v === 'image' && !photo) $('pic').click();
 }
 $('fields').oninput = (e) => {
   const at = e.target.dataset.f;
@@ -6034,17 +6132,6 @@ $('copy').onclick = () =>
       $('err').textContent = 'Текст выделен, нажми Ctrl+C.';
     },
   );
-$('open').onclick = () => $('file').click();
-$('file').onchange = async (e) => {
-  const f = e.target.files[0];
-  e.target.value = '';
-  if (!f) return;
-  try {
-    useText(await f.text(), false);
-  } catch (x) {
-    $('err').textContent = 'Файл не открылся: ' + x.message;
-  }
-};
 const example = (name) =>
   ORGANISMS[name].scenario ?? starter(name, ORGANISMS[name].ticks, ORGANISMS[name].main);
 $('fresh').onclick = () =>
@@ -6055,50 +6142,187 @@ $('fresh').onclick = () =>
       : example(sc.organism in ORGANISMS ? sc.organism : 'auricle'),
     false,
   );
-$('organism').onchange = (e) => e.target.value && useText(example(e.target.value), false);
+$('organism').onchange = (e) => {
+  if (!e.target.value) return;
+  workName = '';
+  useText(example(e.target.value), false);
+};
 
 // ---------- картинка фона ----------
-$('pic').onchange = async (e) => {
+let photo = null; // { blob, bitmap }: сам файл нужен, чтобы сохранить его вместе с работой
+async function readPhoto(blob) {
+  let b = await createImageBitmap(blob);
+  const k = Math.min(1, 3840 / Math.max(b.width, b.height));
+  if (k < 1)
+    b = await createImageBitmap(b, {
+      resizeWidth: Math.round(b.width * k),
+      resizeHeight: Math.round(b.height * k),
+      resizeQuality: 'high',
+    });
+  return { blob, bitmap: b };
+}
+function setPhoto(p) {
+  photo = p;
+  R?.setImage(p?.bitmap ?? null);
+  dirty = true;
+}
+const wantsPhoto = (s) => s.tracks.back.some((k) => k.v.image === 'image');
+async function usePicture(f) {
+  try {
+    setPhoto(await readPhoto(f));
+  } catch {
+    return note('Эта картинка не открылась, выбери другую.');
+  }
+  // картинка сразу в сценарии: у каждой точки фона
+  if (!sc.tracks.back.length)
+    sc.tracks.back.push({ t: 0, hold: 0, ease: 'smooth', v: defaults('back'), note: '' });
+  if (!wantsPhoto(sc)) for (const q of sc.tracks.back) q.v.image = 'image';
+  delete over.back;
+  edited();
+}
+$('pic').onchange = (e) => {
   const f = e.target.files[0];
   e.target.value = '';
-  if (!f) return;
-  try {
-    let b = await createImageBitmap(f);
-    const k = Math.min(1, 3840 / Math.max(b.width, b.height));
-    if (k < 1)
-      b = await createImageBitmap(b, {
-        resizeWidth: Math.round(b.width * k),
-        resizeHeight: Math.round(b.height * k),
-        resizeQuality: 'high',
-      });
-    R.setImage(b);
-    // картинка сразу в сценарии: у каждой точки фона
-    if (!sc.tracks.back.length)
-      sc.tracks.back.push({ t: 0, hold: 0, ease: 'smooth', v: defaults('back'), note: '' });
-    if (!sc.tracks.back.some((q) => q.v.image === 'image'))
-      for (const q of sc.tracks.back) q.v.image = 'image';
-    delete over.back;
-    edited();
-  } catch {
-    if ($('pick')) $('pick').textContent = 'Не картинка, выбери другую';
-  }
+  if (f) usePicture(f);
 };
 
-// ---------- свой геном ----------
-$('own').onclick = () => {
-  $('gsrc').value = sc.genome?.text ?? SRC[sc.organism] ?? SRC.auricle;
-  $('gticks').value = sc.genome?.ticks ?? ORGANISMS[sc.organism]?.ticks ?? 300;
-  $('ggrid').value = sc.genome?.grid ?? ORGANISMS[sc.organism]?.log ?? 6;
-  $('gerr').textContent = '';
-  $('gdlg').showModal();
+// ---------- файлы ----------
+let noteWait = 0;
+function note(text) {
+  clearTimeout(noteWait);
+  $('note').textContent = text;
+  $('note').hidden = false;
+  // пока открыто окно, видно только то, что лежит внутри него
+  (document.querySelector('dialog[open]') ?? document.body).append($('note'));
+  noteWait = setTimeout(() => ($('note').hidden = true), 4000 + text.length * 50);
+}
+let workName = ''; // имя открытого файла, под ним работа и сохранится
+const toDataUrl = (blob) =>
+  new Promise((ok, no) => {
+    const f = new FileReader();
+    f.onload = () => ok(f.result);
+    f.onerror = () => no(f.error);
+    f.readAsDataURL(blob);
+  });
+// без fetch: на опубликованной странице он может быть запрещён
+function fromDataUrl(url) {
+  const at = url.indexOf(',');
+  return new Blob([Uint8Array.from(atob(url.slice(at + 1)), (c) => c.charCodeAt(0))], {
+    type: url.slice(5, url.indexOf(';')),
+  });
+}
+const workText = async () =>
+  packWork(formatScenario(sc), wantsPhoto(sc) && photo ? await toDataUrl(photo.blob) : null);
+async function saveWork() {
+  try {
+    parseScenario($('src').value);
+  } catch (x) {
+    tab('text');
+    return note(`Не сохраняю: в тексте сценария ошибка, ${x.message}`);
+  }
+  if (document.activeElement === $('src')) applyText();
+  const lost = [
+    Object.keys(over).length ? 'Сдвинутое не по сценарию в файл не попало: сначала поставь точки.' : '',
+    wantsPhoto(sc) && !photo ? 'Картинки фона в файле нет: выбери её заново и сохрани ещё раз.' : '',
+  ].filter(Boolean);
+  try {
+    await saveFile(`${workName || sc.organism}.json`, new Blob([await workText()]));
+    note(['Работа отдана браузеру, смотри в загрузках.', ...lost].join(' '));
+  } catch (x) {
+    note(why(x));
+  }
+}
+// Открывает работу, сценарий или геном. Пока файл не разобран целиком, на экране ничего не меняется.
+async function openText(text, name = '') {
+  const f = readStudioFile(text);
+  if (f.kind === 'genome') {
+    genomeDialog(f);
+    return f.kind;
+  }
+  let p = null;
+  if (f.image) {
+    try {
+      p = await readPhoto(fromDataUrl(f.image));
+    } catch {
+      throw Error('картинка фона в файле повреждена');
+    }
+  }
+  $('gdlg').close();
+  workName = name;
+  setPhoto(p);
+  useText(f.scenario, false);
+  return f.kind;
+}
+async function openFile(f) {
+  if (f.type.startsWith('image/')) return usePicture(f);
+  try {
+    if (f.size > 2e8) throw Error('он слишком большой для работы из студии');
+    const kind = await openText(await f.text(), f.name.replace(/\.\w+$/, ''));
+    if (kind === 'work')
+      note(
+        `Открыто: ${f.name}. ` +
+          (wantsPhoto(sc) && !photo
+            ? 'В сценарии есть картинка фона, но в файле её нет: выбери её на дорожке «Фон».'
+            : 'Прежний сценарий вернёт Ctrl+Z.'),
+      );
+  } catch (x) {
+    note(`${f.name} не открылся: ${x.message}`);
+  }
+}
+$('keep').onclick = saveWork;
+$('load').onclick = $('gopen').onclick = () => $('file').click();
+$('file').onchange = (e) => {
+  const f = e.target.files[0];
+  e.target.value = '';
+  if (f) openFile(f);
 };
+// файл можно бросить в окно; пока пишется видео, менять работу нельзя
+const carries = (e) => e.dataTransfer?.types.includes('Files');
+addEventListener('dragover', (e) => {
+  if (!carries(e)) return;
+  e.preventDefault();
+  document.body.classList.add('drop');
+});
+addEventListener('dragleave', (e) => e.relatedTarget || document.body.classList.remove('drop'));
+addEventListener('drop', (e) => {
+  if (!carries(e)) return;
+  e.preventDefault();
+  document.body.classList.remove('drop');
+  if (!$('dlg').open && e.dataTransfer.files[0]) openFile(e.dataTransfer.files[0]);
+});
+
+// ---------- свой геном ----------
+function genomeDialog({ text, ticks, grid }) {
+  $('gsrc').value = text;
+  $('gticks').value = ticks;
+  $('ggrid').value = grid > 6 ? 7 : 6;
+  $('gerr').textContent = '';
+  if (!$('gdlg').open) $('gdlg').showModal();
+}
+$('own').onclick = () => {
+  const o = ORGANISMS[sc.organism];
+  genomeDialog(
+    sc.genome ?? { text: SRC[sc.organism] ?? SRC.auricle, ticks: o?.ticks ?? 300, grid: o?.log ?? 6 },
+  );
+};
+const typedGenome = () => ({
+  text: $('gsrc').value.trim(),
+  ticks: Math.max(10, Math.min(1020, Math.round(+$('gticks').value) || 300)),
+  grid: +$('ggrid').value,
+});
+// недописанный геном тоже можно сохранить, поэтому ошибки в нём не мешают
+$('gsave').onclick = () =>
+  saveFile(`${workName || sc.organism}-genome.txt`, packGenome(typedGenome())).then(
+    () => ($('gerr').textContent = 'Геном отдан браузеру, смотри в загрузках.'),
+    (x) => ($('gerr').textContent = why(x)),
+  );
 $('gclose').onclick = () => $('gdlg').close();
 $('ggo').onclick = () => {
   try {
-    const text = $('gsrc').value.trim(),
-      ticks = Math.max(10, Math.min(1020, Math.round(+$('gticks').value) || 300));
+    const { text, ticks, grid } = typedGenome();
     compileGenome(text);
-    useText(starter('own', ticks) + `\ngenome ticks ${ticks} grid ${$('ggrid').value}\n${text}`, false);
+    workName = '';
+    useText(starter('own', ticks) + `\ngenome ticks ${ticks} grid ${grid}\n${text}`, false);
     $('gdlg').close();
   } catch (x) {
     $('gerr').textContent = x.message[0].toUpperCase() + x.message.slice(1);
@@ -6127,7 +6351,7 @@ $('export').onclick = () => {
   if (![...$('vfps').options].some((o) => o.value === String(sc.fps))) $('vfps').add(new Option(sc.fps));
   $('vfps').value = sc.fps;
   dialogState('set');
-  const needsPic = sc.tracks.back.some((k) => k.v.image === 'image') && !R.hasImage;
+  const needsPic = wantsPhoto(sc) && !photo;
   $('dsay').textContent =
     `Ролик на ${+sc.length.toFixed(1)} с.` +
     (Object.keys(over).length
@@ -6193,6 +6417,14 @@ $('dlg').onclose = () => $('dvid').pause();
 
 // ---------- клавиши ----------
 addEventListener('keydown', (e) => {
+  // работают и в полях ввода, иначе браузер стал бы сохранять саму страницу
+  if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && (e.code === 'KeyS' || e.code === 'KeyO')) {
+    e.preventDefault();
+    const own = $('gdlg').open;
+    if (document.querySelector('dialog[open]') && !own) return;
+    (e.code === 'KeyO' ? $('load') : own ? $('gsave') : $('keep')).click();
+    return;
+  }
   if (e.target.matches('input:not([type=range]), textarea, select') || document.querySelector('dialog[open]'))
     return;
   const ctrl = e.ctrlKey || e.metaKey;
@@ -6284,6 +6516,7 @@ document.addEventListener('pointerdown', hideTip, true);
   try {
     g = await gpu();
     R = await Renderer.create(g.dev);
+    if (photo) R.setImage(photo.bitmap); // работу могли открыть, пока видеокарта запускалась
     gl = setupCanvas(g.dev, $('gl'));
     g.dev.lost.then(() => {
       rec = null;
@@ -6314,6 +6547,8 @@ globalThis.studio = {
     return rec ? null : $('waitt').textContent;
   },
   load: (text) => useText(text, false),
+  open: openText, // текст любого файла студии
+  work: workText,
   text: () => formatScenario(sc),
   seek,
   scene: (t) => {

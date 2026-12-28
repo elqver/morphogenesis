@@ -163,7 +163,10 @@ async function gpu() {
     need = {};
   for (const k of ['maxStorageBufferBindingSize', 'maxBufferSize', 'maxStorageBuffersPerShaderStage'])
     need[k] = L[k];
-  const dev = await ad.requestDevice({ requiredLimits: need });
+  const dev = await ad.requestDevice({
+    requiredLimits: need,
+    requiredFeatures: ad.features.has('timestamp-query') ? ['timestamp-query'] : [], // нужен страницам замера
+  });
   dev.lostInfo = null;
   dev.lost.then((i) => (dev.lostInfo = i.message));
   dev.addEventListener('uncapturederror', (e) => {
